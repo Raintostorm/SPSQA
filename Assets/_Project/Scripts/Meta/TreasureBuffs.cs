@@ -16,7 +16,7 @@ namespace Project.Meta
     /// </summary>
     public static class TreasureBuffs
     {
-        public static void Apply(TreasureDatabase db, GameBalance balance)
+        public static void Apply(TreasureDatabase db, GameBalance balance, bool includeRelicBuffs = true)
         {
             // Cap nang nhan vat: nap TRUOC khi kiem db, vi no khong phu
             // thuoc kho bau. Thieu dong nay thi mua cap xong vao tran linh
@@ -26,7 +26,7 @@ namespace Project.Meta
                 rows.Add(new KeyValuePair<string, int>(u.UnitId, u.Level));
             UnitUpgrades.Load(rows);
 
-            if (db == null) return;
+            if (!includeRelicBuffs || db == null) return;
 
             // Hai thang don vi khac nhau, va day la cho duy nhat doi chung.
             //   NHAN     : 50 (%)    -> 0.50 phan so, nhan vao chi so goc

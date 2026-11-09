@@ -16,7 +16,6 @@ namespace Project.Visual
         LineRenderer ring;
         LineRenderer outline;
         Material material;
-        float radius;
         public bool Dragging { get; set; }
         public bool EquipmentTarget { get; set; }
 
@@ -34,7 +33,6 @@ namespace Project.Visual
             unit = GetComponent<Unit>();
             body = GetComponent<FrameUnitVisual>()?.BodyRenderer;
             flow = FindAnyObjectByType<BattleFlow>();
-            radius = Mathf.Clamp(body != null ? body.bounds.size.y * .30f : .25f, .16f, .42f);
             var marker = new GameObject("PrepGroundRing");
             marker.transform.SetParent(transform, false);
             ring = marker.AddComponent<LineRenderer>();
@@ -65,11 +63,13 @@ namespace Project.Visual
                 unit.IsAlive && (body == null || body.enabled);
             outline.enabled = ring.enabled;
             if (!ring.enabled) return;
+            var fit = UnitEffectFit.For(unit);
+            float radius = fit.FootWidth * .5f;
             bool highlight = Dragging || EquipmentTarget || selected.Contains(unit);
             var color = EquipmentTarget ? new Color(.25f,1f,.45f) : ColorForRank(unit.Definition != null ? unit.Definition.Rank : Rank.Common);
             ring.startColor = ring.endColor = color;
-            ring.startWidth = ring.endWidth = radius * (highlight ? .22f : .16f);
-            outline.startWidth = outline.endWidth = ring.startWidth + radius * .09f;
+            ring.startWidth = ring.endWidth = Mathf.Clamp(radius * (highlight ? .22f : .16f), .018f, .08f);
+            outline.startWidth = outline.endWidth = ring.startWidth + Mathf.Clamp(radius * .09f, .008f, .035f);
             if (body != null)
             {
                 ring.sortingLayerID = body.sortingLayerID;
@@ -77,7 +77,7 @@ namespace Project.Visual
                 outline.sortingLayerID = ring.sortingLayerID;
                 outline.sortingOrder = ring.sortingOrder - 1;
             }
-            DrawRing();
+            DrawRing(fit.Feet, radius, fit.FootDepth * .5f);
         }
 
         public static Color ColorForRank(Rank rank) => rank switch
@@ -89,16 +89,13 @@ namespace Project.Visual
                 _ => Color.white,
             };
 
-        void DrawRing()
+        void DrawRing(Vector3 centre, float radius, float depth)
         {
-            // Root is the ground anchor. Do not follow the sprite's breathing,
-            // animation bounds, rotation or flipped local scale.
-            var centre = transform.position;
             for (int i = 0; i < ring.positionCount; i++)
             {
                 float angle = i * Mathf.PI * 2 / ring.positionCount;
                 ring.SetPosition(i, centre + new Vector3(Mathf.Cos(angle) * radius,
-                    Mathf.Sin(angle) * radius * .28f, 0));
+                    Mathf.Sin(angle) * depth, 0));
                 outline.SetPosition(i,ring.GetPosition(i));
             }
         }

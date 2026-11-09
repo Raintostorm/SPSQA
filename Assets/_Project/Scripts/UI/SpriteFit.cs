@@ -17,7 +17,7 @@ namespace Project.UI
     {
         static Dictionary<string, Rect> bounds;
 
-        static Rect Visible(Sprite sprite)
+        internal static Rect Visible(Sprite sprite)
         {
             if (bounds == null)
             {

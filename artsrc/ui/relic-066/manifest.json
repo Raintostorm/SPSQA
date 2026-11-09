@@ -1,0 +1,247 @@
+{
+  "rarities": [
+    "common",
+    "rare",
+    "epic",
+    "legendary"
+  ],
+  "border_lbrt": {
+    "common/frame": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "common/inner-bg": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "common/name-plate": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "common/shard-bar-bg": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "common/shard-bar-fill": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "common/level-tag": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "common/ornament": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rare/frame": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "rare/inner-bg": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "rare/name-plate": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "rare/shard-bar-bg": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "rare/shard-bar-fill": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "rare/level-tag": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "rare/ornament": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "epic/frame": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "epic/inner-bg": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "epic/name-plate": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "epic/shard-bar-bg": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "epic/shard-bar-fill": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "epic/level-tag": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "epic/ornament": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "legendary/frame": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "legendary/inner-bg": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "legendary/name-plate": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "legendary/shard-bar-bg": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "legendary/shard-bar-fill": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "legendary/level-tag": [
+      12,
+      12,
+      12,
+      12
+    ],
+    "legendary/ornament": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ribbon": [
+      90,
+      20,
+      90,
+      20
+    ],
+    "panel-frame": [
+      40,
+      40,
+      40,
+      40
+    ],
+    "stat-box": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "flavor-box": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "shard-bar": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "shard-fill": [
+      22,
+      22,
+      22,
+      22
+    ],
+    "btn-upgrade-ready": [
+      32,
+      40,
+      32,
+      40
+    ],
+    "btn-upgrade-poor": [
+      32,
+      40,
+      32,
+      40
+    ],
+    "btn-upgrade-max": [
+      32,
+      40,
+      32,
+      40
+    ],
+    "pedestal-glow": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pedestal": [
+      26,
+      24,
+      26,
+      24
+    ]
+  },
+  "mythic": "not present in relic catalog; no invented tier",
+  "reference": "existing HomeChrome/SmallButtons language",
+  "generated_by": "native PIL vector construction for stretch-safe UI; no baked text"
+}

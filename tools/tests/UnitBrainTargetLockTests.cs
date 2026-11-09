@@ -67,14 +67,14 @@ namespace Project.Visual
 }
 namespace Project.Battle
 {
- public class Unit:UnityEngine.MonoBehaviour{public bool IsAlive=true;public Project.Data.UnitTeam Team;public Project.Data.UnitDefinition Definition;public Combat Combat=new Combat();public Mythic Mythic=new Mythic();public Equipment Equipment=new Equipment();public EffectState Effects=new EffectState();public float AttackPower=10;public UnityEngine.Vector3 HitPoint=>transform.position;public int Hits;public event Action<Unit> Died;public void TakeDamage(float d,Unit u){Hits++;}}
+ public class Unit:UnityEngine.MonoBehaviour{public bool IsAlive=true;public Project.Data.UnitTeam Team;public Project.Data.UnitDefinition Definition;public Combat Combat=new Combat();public Mythic Mythic=new Mythic();public Equipment Equipment=new Equipment();public EffectState Effects=new EffectState();public float AttackPower=10;public UnityEngine.Vector3 HitPoint=>transform.position;public int Hits;public event Action<Unit> Died;public void TakeDamage(float d,Unit u,bool basicAttack=true,bool critical=false){Hits++;}}
  public class Combat:UnityEngine.Object{public bool Stunned,Casting;public float SpeedMultiplier=1;public bool TryCast(Unit u)=>false;}
  public class Mythic:UnityEngine.Object{public bool Casting,Charged,Active;public bool Deployed=true;public float SpeedMultiplier=1;public Project.Data.MythicKind Kind;public void AfterBasicAttack(Unit u,bool b){}}
  public class EffectState{public float SpeedMultiplier=1;}
  public class Equipment:UnityEngine.Object{public float SpeedBonus;}
  public static class RunBuffs{public static float Speed(Project.Data.UnitTeam t)=>0;public static float Crit(Project.Data.UnitTeam t)=>0;public static float CritMultiplier=>2;}
  public static class UnitRegistry{public static Unit Nearest;public static int Queries;public static Unit FindNearestEnemy(UnityEngine.Vector3 p,Project.Data.UnitTeam t){Queries++;return Nearest;}}
- public class Projectile:UnityEngine.Object{public void Launch(Unit u,float d,float s,float a,Unit owner){}}
+ public class Projectile:UnityEngine.Object{public void Launch(Unit u,float d,float s,float a,Unit owner,bool critical=false){}}
 }
 
 namespace Project.Battle { public static class RangedShotStyle { public static UnityEngine.Vector3 Origin(Unit unit,UnityEngine.Transform anchor)=>anchor!=null?anchor.position:unit.HitPoint; } }

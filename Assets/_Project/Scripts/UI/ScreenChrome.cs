@@ -89,7 +89,7 @@ namespace Project.UI
         /// Gắn art nút đã duyệt (Resources/Buttons, chat 002) theo vai trò, kèm trạng thái
         /// bấm/tắt. Dùng thay cho việc mỗi màn tự chọn một sprite trong BattleUiSkin.
         /// </summary>
-        public static Button Action(Button button, Role role)
+        public static Button Action(Button button, Role role, bool keepLabelContrast = false)
         {
             if (!button) return button;
             var image = button.targetGraphic as Image ?? button.GetComponent<Image>();
@@ -99,7 +99,8 @@ namespace Project.UI
             if (!button.GetComponent<Press>()) button.gameObject.AddComponent<Press>();
             // Sprite "disabled" chỉ thay mặt nút; chữ và icon bên trong vẫn sáng nguyên nên
             // nút tắt vẫn trông bấm được (OPEN ALL khi hết chìa, SOLD OUT trong Shop).
-            if (!button.GetComponent<DimWhenDisabled>()) button.gameObject.AddComponent<DimWhenDisabled>();
+            var dimmer = button.GetComponent<DimWhenDisabled>() ?? button.gameObject.AddComponent<DimWhenDisabled>();
+            if (keepLabelContrast) dimmer.KeepLabelsReadable();
             return button;
         }
 
@@ -183,6 +184,13 @@ namespace Project.UI
             Graphic[] parts;
             Color[] home;
             bool dimmed;
+            bool keepLabelsReadable;
+
+            internal void KeepLabelsReadable()
+            {
+                keepLabelsReadable = true;
+                Paint();
+            }
 
             void OnEnable() { button = GetComponent<Button>(); dimmed = !Ready(); Paint(); }
             bool Ready() => button && button.IsInteractable();
@@ -201,7 +209,8 @@ namespace Project.UI
                     for (int i = 0; i < parts.Length; i++) home[i] = parts[i].color;
                 }
                 for (int i = 0; i < parts.Length; i++)
-                    if (parts[i]) parts[i].color = dimmed ? home[i] * Off : home[i];
+                    if (parts[i])
+                        parts[i].color = dimmed && !(keepLabelsReadable && parts[i] is Text) ? home[i] * Off : home[i];
             }
         }
 

@@ -1,0 +1,37 @@
+{
+  "integration": "DEMO ONLY - user review required",
+  "wave-track": {
+    "size": [
+      900,
+      80
+    ],
+    "border": [
+      30,
+      24,
+      30,
+      24
+    ]
+  },
+  "wave-tick": {
+    "size": [
+      70,
+      50
+    ],
+    "layout": "ten separate children; never bake ticks into 9-slice stretch region"
+  },
+  "vfx": {
+    "RGB": "255,255,255 everywhere",
+    "hit-spark": [
+      55,
+      65,
+      70,
+      90
+    ],
+    "durations": "ms per frame; code may interpolate opacity/scale"
+  },
+  "reuse": [
+    "Badges/new",
+    "Badges/dot"
+  ],
+  "chapter": "Existing SharedUI/home valid; generated alternative for review only."
+}

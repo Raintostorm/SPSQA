@@ -1,6 +1,8 @@
-using System.Linq;
+using System;
 using Project.Battle;
 using Project.Data;
+using Project.Gacha;
+using Project.Meta;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +13,11 @@ namespace Project.UI
     {
         static BattleUnitInfo current;
         Unit unit; BattleFlow flow; Font font;
+        UnitBrain brain;
+        AllyStatPreview preBattle;
         readonly Text[] numbers=new Text[8];
+        readonly Text[] gains=new Text[8];
+        readonly Text[] totals=new Text[8];
         Text manaLabel; Image manaFill; float nextRefresh; int equipmentCount=-1; RectTransform equipment;
         public static void Show(Unit target)
         {
@@ -47,6 +53,10 @@ namespace Project.UI
             var panel=Box(safe,"Unit information",Vector2.zero,new Vector2(1050,2220));
             Canvas.ForceUpdateCanvases();float fit=Mathf.Min(1f,Mathf.Min(safe.rect.width/1090f,safe.rect.height/2260f));panel.localScale=Vector3.one*fit;
             var def=unit.Definition;
+            brain = unit.GetComponent<UnitBrain>();
+            var roll = FindFirstObjectByType<RollService>();
+            preBattle = roll ? roll.PreBattleStats(def, unit.Team)
+                : AllyStatPreview.Read(def, unit.Team == UnitTeam.Ally ? UnitUpgrades.LevelOf(def.UnitId) : 1, null, null);
             bool mythic=def.Rank==Rank.Mythic;
             bool usesMana=unit.Combat&&unit.Combat.UsesMana;
             // One outer frame, flat information surfaces: only actions look clickable.
@@ -76,13 +86,23 @@ namespace Project.UI
             string[] names={"HP","MAX MP","ATK","ATK SPD","CRIT CHANCE","CRIT DMG","REDUCTION","RANGE"};
             string[] icons={"hp","mp","atk","speed","crit_chance","crit_damage","defense","range"};
             float statTop=mythic||usesMana?310:220;
-            for(int row=0;row<=4;row++)Divider(panel,new Vector2(0,statTop+77-row*140),new Vector2(920,3));
-            for(int i=0;i<8;i++)
+            var headingColor = new Color(.7f,.79f,.9f);
+            Label(panel,"PRE-BATTLE",new Vector2(5,statTop+48),new Vector2(190,35),25).color=headingColor;
+            Label(panel,"IN-RUN Δ",new Vector2(188,statTop+48),new Vector2(174,35),25).color=headingColor;
+            Label(panel,"TOTAL",new Vector2(370,statTop+48),new Vector2(174,35),25).color=headingColor;
+            for(int i=0;i<names.Length;i++)
             {
-                var cell=Rect(panel,names[i],new Vector2(i%2==0?-242:242,statTop-i/2*140),new Vector2(465,130));
-                var icon=Rect(cell,"Stat icon",new Vector2(-160,0),new Vector2(94,94)).gameObject.AddComponent<RawImage>();icon.texture=ApprovedUiArt.StatTexture(icons[i]);icon.raycastTarget=false;
-                Label(cell,names[i],new Vector2(60,32),new Vector2(325,46),30).color=new Color(.7f,.79f,.9f);
-                numbers[i]=Label(cell,"",new Vector2(60,-24),new Vector2(325,68),52);
+                float y = statTop - i * 72;
+                var cell=Rect(panel,names[i],new Vector2(0,y),new Vector2(940,70));
+                var icon=Rect(cell,"Stat icon",new Vector2(-430,0),Vector2.one*58).gameObject.AddComponent<RawImage>();
+                icon.texture=ApprovedUiArt.StatTexture(icons[i]);icon.raycastTarget=false;
+                var name=Label(cell,names[i],new Vector2(-262,0),new Vector2(240,64),32);
+                name.alignment=TextAnchor.MiddleLeft;
+                name.color=headingColor;
+                numbers[i]=StatValue(cell,5);
+                gains[i]=StatValue(cell,188);
+                totals[i]=StatValue(cell,370);
+                Divider(panel,new Vector2(0,y-36),new Vector2(920,2));
             }
             float skillY=mythic?-435:-545;
             var skill=Box(panel,"Skill",new Vector2(0,skillY),new Vector2(950,330));
@@ -105,6 +125,27 @@ namespace Project.UI
         }
         void Divider(Transform parent,Vector2 position,Vector2 size)
         {var line=Rect(parent,"Divider",position,size).gameObject.AddComponent<Image>();line.color=new Color(.3f,.43f,.58f,.5f);line.raycastTarget=false;}
+        Text StatValue(Transform row, float x)
+        {
+            var label = Label(row, "", new Vector2(x,0), new Vector2(176,64), 38);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 26;
+            label.resizeTextMaxSize = 38;
+            return label;
+        }
+
+        void WriteStat(int row, float before, float currentValue, int decimals, string format, string suffix = "")
+        {
+            double roundedBefore = Math.Round(before, decimals, MidpointRounding.AwayFromZero);
+            double roundedCurrent = Math.Round(currentValue, decimals, MidpointRounding.AwayFromZero);
+            double delta = roundedCurrent - roundedBefore;
+            string deltaSuffix = suffix == "%" ? " pp" : suffix;
+            numbers[row].text = roundedBefore.ToString(format) + suffix;
+            totals[row].text = roundedCurrent.ToString(format) + suffix;
+            gains[row].text = delta == 0 ? "—" : (delta > 0 ? "+" : "−") + Math.Abs(delta).ToString(format) + deltaSuffix;
+            gains[row].color = delta > 0 ? new Color(.44f,1f,.76f) : delta < 0
+                ? new Color(1f,.55f,.55f) : new Color(.54f,.65f,.76f);
+        }
         void Update()
         {
             if(!unit||!unit.IsAlive||flow&&flow.Current!=BattleFlow.Phase.Prep){Close();return;}
@@ -113,9 +154,14 @@ namespace Project.UI
         void Refresh()
         {
             var def=unit.Definition;bool mana=unit.Combat&&unit.Combat.UsesMana;
-            var brain=unit.GetComponent<UnitBrain>();
-            string[] values={unit.MaxHp.ToString("N0"),mana?"100":"0",unit.AttackPower.ToString("N0"),(brain?brain.AttacksPerSecond:0).ToString("0.##")+"/s",(RunBuffs.Crit(unit.Team)*100).ToString("0.#")+"%",(unit.Team==UnitTeam.Ally?RunBuffs.CritMultiplier*100:200).ToString("0.#")+"%",(100-RunBuffs.DamageAfterArmor(100,unit.Team)).ToString("0.#")+"%",(brain?brain.EffectiveAttackRange:def.AttackRange).ToString("0.##")};
-            for(int i=0;i<8;i++)numbers[i].text=values[i];
+            WriteStat(0,unit.SummonedHp ?? preBattle.Hp,unit.MaxHp,0,"N0");
+            WriteStat(1,preBattle.Mana,mana ? LegendaryCombat.MaxMana : 0,0,"N0");
+            WriteStat(2,unit.SummonedAttack ?? preBattle.Attack,unit.AttackPower,0,"N0");
+            WriteStat(3,preBattle.AttackSpeed,brain ? brain.AttacksPerSecond : preBattle.AttackSpeed,2,"0.##","/s");
+            WriteStat(4,preBattle.CritChance*100,Mathf.Clamp01(RunBuffs.Crit(unit.Team))*100,1,"0.#","%");
+            WriteStat(5,preBattle.CritDamage*100,unit.Team==UnitTeam.Ally ? RunBuffs.CritMultiplier*100 : 200,1,"0.#","%");
+            WriteStat(6,preBattle.DamageReduction*100,100-RunBuffs.DamageAfterArmor(100,unit.Team),1,"0.#","%");
+            WriteStat(7,preBattle.Range,brain ? brain.EffectiveAttackRange : preBattle.Range,2,"0.##");
             if(manaLabel)manaLabel.text=mana?"MP  "+unit.Combat.Mana.ToString("0")+" / 100":def.Mythic==MythicKind.Undead?"PASSIVE · NO MANA":"NO MANA SKILL";
             if(manaFill)manaFill.rectTransform.sizeDelta=new Vector2(mana?940*Mathf.Clamp01(unit.Combat.Mana/100):0,60);
             if(!equipment)return;

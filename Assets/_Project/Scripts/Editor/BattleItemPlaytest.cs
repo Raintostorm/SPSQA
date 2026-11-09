@@ -19,10 +19,49 @@ namespace Project.EditorTools
                 bool first=inventory.Items.Count==1&&inventory.Items[0].Type==0;
                 wave.SetValue(flow,6);update.Invoke(inventory,null);update.Invoke(inventory,null);
                 bool second=inventory.Items.Count==2&&inventory.Items[1].Type==1;
-                bool combined=second&&inventory.Combine(inventory.Items[0].InstanceId,inventory.Items[1].InstanceId)&&inventory.Items.Count==1&&inventory.Items[0].Type==3;
-                bool noDuplicate=!inventory.Combine(-1,-2);update.Invoke(inventory,null);noDuplicate&=inventory.Items.Count==1;
-                Debug.Log("[StageItemAudit] wave3="+first+" wave6="+second+" combine="+combined+" noDuplicate="+noDuplicate);
+                update.Invoke(inventory,null);
+                bool noDuplicate=inventory.Items.Count==2;
+                Debug.Log("[StageItemAudit] wave3="+first+" wave6="+second+" noDuplicate="+noDuplicate);
             }finally{wave.SetValue(flow,old);}
+        }
+        [MenuItem("SpinSquad/Diagnostics/Audit forge on Mythic")]
+        static void AuditForge()
+        {
+            if (!Application.isPlaying || Project.Meta.GameProgress.CurrentLevel != 2) return;
+            var inventory = Object.FindFirstObjectByType<Project.Battle.BattleItemInventory>();
+            var mythic = Project.Battle.UnitRegistry.All.FirstOrDefault(u => u && u.Team == Project.Data.UnitTeam.Ally &&
+                u.Definition.Mythic == Project.Data.MythicKind.Guardian);
+            if (!inventory || !mythic || inventory.Items.Count != 0 || mythic.Equipment.Types.Count != 0)
+            {
+                Debug.LogError("[ItemForgeAudit] Use a fresh stage 1-2 and summon Dawn Guardian before running.");
+                return;
+            }
+
+            bool CheckRecipe(int a, int b, int result)
+            {
+                int previousCount = inventory.Items.Count;
+                if (!inventory.TryGrantBasic(a) || !inventory.TryGrantBasic(b)) return false;
+                int first = inventory.Items[previousCount].InstanceId;
+                int second = inventory.Items[previousCount + 1].InstanceId;
+                return !inventory.Combine(first, second)
+                    && inventory.Equip(first, mythic, out int firstResult) && firstResult == -1
+                    && inventory.Equip(second, mythic, out int forged) && forged == result
+                    && !inventory.Equip(second, mythic)
+                    && inventory.Items.Count == previousCount + 1
+                    && inventory.Items[previousCount].EquippedTo == mythic
+                    && inventory.Items[previousCount].Type == result
+                    && mythic.Equipment.Types[previousCount] == result;
+            }
+
+            bool runic = CheckRecipe(0, 1, 3);
+            bool twin = CheckRecipe(0, 0, 2);
+            bool heart = CheckRecipe(1, 1, 4);
+            bool stats = Mathf.Approximately(mythic.Equipment.SpeedBonus, .6f)
+                && Mathf.Approximately(mythic.Equipment.StartingMana, 60)
+                && Mathf.Approximately(mythic.Equipment.ManaGainMultiplier, 1.5f);
+            string message = $"[ItemForgeAudit] Runic={runic} Twin={twin} Heart={heart} Stats={stats}";
+            if (runic && twin && heart && stats) Debug.Log(message);
+            else Debug.LogError(message);
         }
         [MenuItem("SpinSquad/Diagnostics/Play stage 1-2 item test")]
         static void Open(){if(!Application.isPlaying)return;Project.Meta.GameProgress.CurrentLevel=2;SceneManager.LoadScene("CharacterLab");}

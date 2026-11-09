@@ -13,7 +13,7 @@ namespace Project.Battle
         readonly Queue<UnitDefinition> pendingAllies=new();readonly Queue<int> pendingItems=new();
         readonly System.Random random=new();
         RollService roll;BattleFlow flow;BattleBoard board;UnitPool pool;UnitSpawner spawner;BattleItemInventory inventory;float nextDelivery;
-        Project.UI.EffectBuffChoiceView view;bool selecting,openingQueued;int openingRemaining,openingTotal;
+        Project.UI.EffectBuffChoiceView view;bool selecting;
         public bool HasPendingChoice=>choices.Count>0||selecting;
         public bool CombatActive=>Fighting;
         public bool RescueArmed=>rescueArmed;
@@ -31,7 +31,7 @@ namespace Project.Battle
             gameObject.AddComponent<Project.UI.EffectBuffHud>().Bind(this);
         }
         void OnDestroy(){if(flow){flow.PhaseChanged-=Phase;flow.RunRestarted-=ResetRun;}if(view)Destroy(view.gameObject);if(Current==this)Current=null;ClearTiles();}
-        public void ResetRun(){harvest.Reset();paidWave=-1;openingQueued=false;openingRemaining=openingTotal=0;active.Clear();choices.Clear();pendingAllies.Clear();pendingItems.Clear();selecting=false;if(view)Destroy(view.gameObject);ClearTiles();rescueWave=-1;rescueArmed=false;foreach(var u in UnitRegistry.All)if(u)u.GetComponent<EffectBuffUnit>()?.ResetRun();}
+        public void ResetRun(){harvest.Reset();paidWave=-1;active.Clear();choices.Clear();pendingAllies.Clear();pendingItems.Clear();selecting=false;if(view)Destroy(view.gameObject);ClearTiles();rescueWave=-1;rescueArmed=false;foreach(var u in UnitRegistry.All)if(u)u.GetComponent<EffectBuffUnit>()?.ResetRun();}
 #if UNITY_EDITOR
         // Explicit diagnostic action: temporary run buffs only, never changes save data.
         public void PreviewGroundTiles()
@@ -56,24 +56,14 @@ namespace Project.Battle
             if(!flow||!roll)return;
             if(flow.Current==BattleFlow.Phase.Prep)
             {
-                if(!openingQueued)
-                {
-                    openingQueued=true;
-                    var opening=StageRollPreview.OpeningChoices(Project.Meta.GameProgress.CurrentLevel,flow.Wave);
-                    openingRemaining=openingTotal=opening.Length;
-                    foreach(var rank in opening)QueueChoice(rank);
-                }
                 if(Time.unscaledTime>=nextDelivery){nextDelivery=Time.unscaledTime+.15f;DeliverPending();}
                 if(!selecting&&choices.Count>0&&!roll.IsReelPresenting&&!Project.UI.SharedSettings.IsPaused)
                 {
-                    var rank=choices.Dequeue();var options=EffectBuffCatalog.Draw(rank,random,kind=>Allowed(kind)&&(openingRemaining<=0||(EffectBuffCatalog.Persistent(kind)&&!Has(kind))));
+                    var rank=choices.Dequeue();var options=EffectBuffCatalog.Draw(rank,random,Allowed);
                     if(options.Length>0)
                     {
-                        bool opening=openingRemaining>0;
-                        string progress=opening?"Opening buffs · "+(openingTotal-openingRemaining+1)+" / "+openingTotal:null;
-                        selecting=true;view=Project.UI.EffectBuffChoiceView.Show(options,kind=>{Apply(kind);if(opening)openingRemaining--;selecting=false;},progress);
+                        selecting=true;view=Project.UI.EffectBuffChoiceView.Show(options,kind=>{Apply(kind);selecting=false;});
                     }
-                    else if(openingRemaining>0)openingRemaining--;
                 }
             }
             TickTiles();
@@ -164,7 +154,7 @@ namespace Project.Battle
             var fallen=UnitRegistry.All.Where(u=>u&&!u.IsAlive&&u.Team==UnitTeam.Ally&&u.Mythic.Deployed).ToArray();
             if(fallen.Length==0)return false;
             rescueArmed=false;
-            foreach(var u in fallen){u.ReviveInBattle(1);Project.Visual.SkillEffects.Ring(u.transform.position,.45f,Color.green,.8f);}
+            foreach(var u in fallen){u.ReviveInBattle(1);Project.Visual.SkillEffects.FootRing(u, Color.green, .8f);}
             foreach(var u in UnitRegistry.All)if(u&&u.IsAlive&&u.Team==UnitTeam.Ally)u.Heal(u.MaxHp);
             return true;
         }

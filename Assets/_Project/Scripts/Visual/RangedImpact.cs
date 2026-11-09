@@ -30,6 +30,8 @@ namespace Project.Visual
         public static void Play(RangedImpactKind kind,Vector3 point,float width,int sortingLayer,int sortingOrder,BattleFlow battle,float seconds=Duration,bool mirror=false)
         {
             if(kind==RangedImpactKind.None||!Project.UI.SharedSettings.EffectsEnabled)return;
+            // Only generic slash and shield use the new kit; every unit-specific projectile/impact stays intact.
+            if((kind==RangedImpactKind.Slash||kind==RangedImpactKind.Shield)&&CombatAccent066.Play(kind==RangedImpactKind.Shield?"shield":"melee",point,width,sortingLayer,sortingOrder,battle,mirror))return;
             Prewarm();if(!clips.TryGetValue(kind,out var clip))return;
             RangedImpact effect=null;
             for(int i=pool.Count-1;i>=0;i--){if(!pool[i]){pool.RemoveAt(i);continue;}if(!pool[i].playing)effect=pool[i];}

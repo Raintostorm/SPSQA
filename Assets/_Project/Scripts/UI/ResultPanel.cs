@@ -114,7 +114,7 @@ namespace Project.UI
             Label(content,$"Chapter 1-{GameProgress.CurrentLevel}",new Vector2(.5f,1),new Vector2(0,-365),new Vector2(1000,80),48,Color.white);
             Art(content,"ResultIllustration",win?2:3,460,new Vector2(990,600));
             var stats=Rect("BattleSummary",content,new Vector2(.5f,1),new Vector2(0,-1090),new Vector2(1000,220));BattleUiSkin.Skin(stats.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
-            int total=flow?Mathf.Max(1,flow.TotalWaves):Mathf.Max(1,balance?balance.WavesForLevel(GameProgress.CurrentLevel):3);
+            int total=flow?Mathf.Max(1,flow.TotalWaves):Mathf.Max(1,balance?balance.WavesForLevel(GameProgress.CurrentLevel):Data.GameBalance.DefaultWavesForLevel(GameProgress.CurrentLevel));
             int cleared=win?total:Mathf.Clamp(flow?flow.Wave-1:0,0,total);
             Label(stats,"Waves Cleared",new Vector2(.5f,.5f),new Vector2(-250,55),new Vector2(460,70),36,new Color(.72f,.77f,.86f));
             Label(stats,$"{cleared} / {total}",new Vector2(.5f,.5f),new Vector2(-250,-35),new Vector2(460,110),76,Color.white);

@@ -78,7 +78,14 @@ namespace Project.Battle
                     foreach(var ally in Snapshot())if(ally&&ally.IsAlive&&ally.Team==unit.Team){ally.Mythic.buffUntil=Time.time+8;MythicEffect.Play("buff",ally,ally.transform.position,Mathf.Max(.5f,Mathf.Abs(ally.transform.lossyScale.x)*1.2f),8f,true,true);}break;
                 case MythicKind.Bear:until=Time.time+6;MythicEffect.Play("buff",unit,unit.transform.position,1.3f,.8f);break;
                 case MythicKind.Robot:
-                    foreach(var ally in Snapshot())if(ally&&ally.IsAlive&&ally.Team==unit.Team&&Distance(ally)<=2){ally.Mythic.shield=ally.MaxHp*.25f;ally.Mythic.shieldUntil=Time.time+6;MythicEffect.Play("shield",ally,ally.transform.position,Mathf.Max(.65f,Mathf.Abs(ally.transform.lossyScale.x)*1.6f),6,true,true);}break;
+                    foreach (var ally in Snapshot())
+                    {
+                        if (!ally || !ally.IsAlive || ally.Team != unit.Team || Distance(ally) > 2f) continue;
+                        ally.Mythic.shield = ally.MaxHp * .25f;
+                        ally.Mythic.shieldUntil = Time.time + 6f;
+                        ShieldVisual.PlayGrant(ally);
+                    }
+                    break;
                 case MythicKind.Clock:StartCoroutine(TimeField(centre));break;
                 case MythicKind.Mimic:
                     if(!Enemy(target))break;

@@ -121,6 +121,8 @@ namespace Project.Meta
         /// </summary>
         internal static SaveData Normalize(SaveData d)
         {
+            d.Events ??= new EventProgress();
+            d.Events.Normalize();
             d.Items ??= new System.Collections.Generic.List<SaveData.OwnedItem>();
             d.Units ??= new System.Collections.Generic.List<SaveData.UnitUpgrade>();
             d.DailyShopOffers ??= new System.Collections.Generic.List<SaveData.ShopOffer>();

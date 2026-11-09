@@ -17,9 +17,17 @@ namespace Project.Data
             new("runic_kunai","Runic Kunai",new Rect(590,735,295,225)),
             new("mana_heart","Mana Heart",new Rect(170,1115,285,200))};
         public static readonly int[][] Recipes={new[]{0,0,2},new[]{0,1,3},new[]{1,1,4}};
+        public static int ResultFor(int first, int second)
+        {
+            foreach (var recipe in Recipes)
+                if ((recipe[0] == first && recipe[1] == second) ||
+                    (recipe[0] == second && recipe[1] == first))
+                    return recipe[2];
+            return -1;
+        }
         public static string Effect(int type)=>type switch{
             0=>"ATK SPD +10%",1=>"Starting MP +20",2=>"ATK SPD ×1.5",
-            3=>"ATK SPD +10% · Starting MP +20\nOn kill: slash another enemy for 20% ATK",
+            3=>"ATK SPD +10% · Starting MP +20\nBasic attack kill: launch a sword at another enemy for 20% ATK on impact",
             4=>"Starting MP +40 · All mana gained +50%",_=>""};
         static Texture2D atlas;static readonly Sprite[] sprites=new Sprite[5];
         public static Sprite Icon(int index)

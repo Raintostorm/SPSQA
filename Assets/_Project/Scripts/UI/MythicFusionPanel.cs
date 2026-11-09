@@ -26,8 +26,9 @@ namespace Project.UI
         void Update()
         {
             if(itemOpen&&modal&&inventory&&itemRevision!=inventory.Revision)OpenItems();
-            if(!opener)return;bool prep=flow&&flow.Current==BattleFlow.Phase.Prep;opener.gameObject.SetActive(prep);itemButton.gameObject.SetActive(prep);if(ownedTray){ownedTray.gameObject.SetActive(prep);ownedTray.anchoredPosition=new Vector2(0,itemOpen&&modal?870:650);}
-            if(!prep){if(readyTray)readyTray.gameObject.SetActive(false);if(modal){Destroy(modal);selectedDetail=null;}signature=int.MinValue;return;}
+            if(!opener)return;bool prep=flow&&flow.Current==BattleFlow.Phase.Prep;opener.gameObject.SetActive(prep&&MythicFusion.Enabled);itemButton.gameObject.SetActive(prep);if(ownedTray){ownedTray.gameObject.SetActive(prep);ownedTray.anchoredPosition=new Vector2(0,itemOpen&&modal?700:650);}
+            if(!prep){if(readyTray)readyTray.gameObject.SetActive(false);if(modal){modal.SetActive(false);Destroy(modal);selectedDetail=null;}itemOpen=false;signature=int.MinValue;return;}
+            if (!MythicFusion.Enabled) return;
             if(Time.unscaledTime<nextPoll)return;nextPoll=Time.unscaledTime+.25f;
             int state=BoardSignature();if(state==signature)return;signature=state;
             RefreshReady();RefreshOwned();if(modal&&!itemOpen){if(selectedDetail)ShowDetail(selectedDetail);else Open();}
@@ -108,32 +109,72 @@ namespace Project.UI
         }
         void OpenItems()
         {
-            itemOpen=true;
-            if(modal){modal.SetActive(false);Destroy(modal);}selectedDetail=null;
-            itemRevision=inventory?inventory.Revision:0;
-            var root=Rect(transform,"Item inventory",new Vector2(0,610),new Vector2(1040,350));root.anchorMin=root.anchorMax=new Vector2(.5f,0);modal=root.gameObject;BattleChrome.Frame(root.gameObject.AddComponent<Image>());
-            BattleChrome.Draw(root,2,new Vector2(-460,135),new Vector2(48,48));
-            Label(root,"ITEMS",new Vector2(-325,135),new Vector2(180,60),32);
-            Label(root,"Drag onto a Mythic to equip",new Vector2(60,135),new Vector2(570,60),27);
-            var close=Button(root,"",new Vector2(450,135),new Vector2(115,115),()=>{itemOpen=false;Destroy(modal);});close.GetComponent<Image>().color=Color.clear;BattleChrome.Draw(close.transform,4,Vector2.zero,new Vector2(100,100));
-            var available=inventory?inventory.Items.Where(item=>!item.EquippedTo).ToArray():System.Array.Empty<BattleItemInventory.Item>();
-            if(available.Length==0)Label(root,"No items yet · Earn items from waves",new Vector2(0,235),new Vector2(980,65),32);
-            for(int i=0;i<10;i++)
-            {
-                var cell=Rect(root,"Inventory slot "+i,new Vector2(-400+i%5*200,55-i/5*135),new Vector2(180,120));BattleChrome.Cell(cell.gameObject.AddComponent<Image>());
-                if(i>=available.Length)continue;
-                var item=available[i];ItemRecipeIcon(cell,item.Type,new Vector2(0,7),new Vector2(122,110));Label(cell,"1",new Vector2(62,-38),new Vector2(35,35),25);
-                var drag=cell.gameObject.AddComponent<BattleItemDrag>();drag.Inventory=inventory;drag.Id=item.InstanceId;drag.Changed=OpenItems;drag.Inspect=()=>{foreach(Transform sibling in root)if(sibling.name.StartsWith("Inventory slot"))BattleChrome.Cell(sibling.GetComponent<Image>());BattleUiSkin.Skin(cell.GetComponent<Image>(),BattleUiSkin.Blue);ShowItemEffect(root,item.Type);};
-            }
+            if (!flow || flow.Current != BattleFlow.Phase.Prep) return;
+            if (modal) { modal.SetActive(false); Destroy(modal); }
+            itemOpen = true;
+            selectedDetail = null;
+            itemRevision = inventory ? inventory.Revision : 0;
 
+            const int columns = 5;
+            const float slotSize = 166f;
+            const float columnStep = 198f;
+            const float rowStep = 184f;
+            var root = Rect(transform, "Item inventory", new Vector2(0, 230), new Vector2(1060, 460));
+            root.anchorMin = root.anchorMax = new Vector2(.5f, 0);
+            modal = root.gameObject;
+            BattleChrome.Frame(root.gameObject.AddComponent<Image>());
+
+            var available = inventory ? inventory.Items.Where(item => !item.EquippedTo).ToArray()
+                : System.Array.Empty<BattleItemInventory.Item>();
+            BattleChrome.Draw(root, 2, new Vector2(-462, 183), new Vector2(48, 48));
+            Label(root, "ITEMS", new Vector2(-350, 183), new Vector2(170, 58), 32);
+            string hint = available.Length == 0 ? "Empty · Earn items from waves"
+                : MythicFusion.Enabled ? "Drop on a Mythic to equip or combine" : "Drag onto another item to combine";
+            Label(root, hint, new Vector2(49, 183), new Vector2(610, 58), 27);
+            var close = Button(root, "", new Vector2(461, 181), Vector2.one * 86, CloseItems);
+            close.GetComponent<Image>().color = Color.clear;
+            BattleChrome.Draw(close.transform, 4, Vector2.zero, Vector2.one * 78);
+
+            var slots = new Image[10];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var position = new Vector2((i % columns - 2) * columnStep, 62 - i / columns * rowStep);
+                var cell = Rect(root, "Inventory slot " + i, position, Vector2.one * slotSize);
+                var frame = cell.gameObject.AddComponent<Image>();
+                slots[i] = frame;
+                BattleChrome.Cell(frame);
+                if (i >= available.Length) continue;
+
+                var item = available[i];
+                ItemRecipeIcon(cell, item.Type, Vector2.zero, Vector2.one * 118);
+                var drag = cell.gameObject.AddComponent<BattleItemDrag>();
+                drag.Inventory = inventory;
+                drag.Id = item.InstanceId;
+                drag.Changed = OpenItems;
+                drag.Inspect = () =>
+                {
+                    foreach (var slot in slots) slot.color = Color.white;
+                    frame.color = new Color(.55f, .84f, 1f);
+                    ShowItemEffect(root, item.Type);
+                };
+            }
+        }
+
+        void CloseItems()
+        {
+            itemOpen = false;
+            if (!modal) return;
+            modal.SetActive(false);
+            Destroy(modal);
+            modal = null;
         }
         void ShowItemEffect(RectTransform parent,int type)
         {
             var old=parent.Find("Item effect");if(old){old.gameObject.SetActive(false);Destroy(old.gameObject);}
-            var tip=Rect(parent,"Item effect",new Vector2(0,280),new Vector2(1040,185));var background=tip.gameObject.AddComponent<Image>();BattleChrome.Frame(background);background.raycastTarget=false;
-            ItemRecipeIcon(tip,type,new Vector2(-435,0),new Vector2(100,100));
-            Label(tip,BattleItemRecipes.Items[type].Name,new Vector2(50,55),new Vector2(810,55),36);
-            Label(tip,BattleItemRecipes.Effect(type),new Vector2(50,-30),new Vector2(810,105),30).color=new Color(.6f,1f,.75f);
+            var tip=Rect(parent,"Item effect",new Vector2(0,304),new Vector2(1040,138));var background=tip.gameObject.AddComponent<Image>();BattleChrome.Frame(background);background.raycastTarget=false;
+            ItemRecipeIcon(tip,type,new Vector2(-435,0),new Vector2(90,90));
+            Label(tip,BattleItemRecipes.Items[type].Name,new Vector2(50,38),new Vector2(810,48),34);
+            Label(tip,BattleItemRecipes.Effect(type),new Vector2(50,-25),new Vector2(810,70),28).color=new Color(.6f,1f,.75f);
         }
         void Open()
         {
@@ -199,7 +240,7 @@ namespace Project.UI
             }
             Label(root,"+",new Vector2(-170,100),new Vector2(55,65),46);Label(root,"=",new Vector2(170,100),new Vector2(55,65),46);
             var effect=BattleItemRecipes.Effect(recipe[2]).Split('\n');
-            if(effect.Length>1){Label(root,"On kill",new Vector2(0,-25),new Vector2(950,50),32).color=new Color(1,.82f,.4f);Label(root,effect[1].Replace("On kill: ",""),new Vector2(0,-85),new Vector2(950,75),32);Label(root,effect[0],new Vector2(0,-165),new Vector2(970,65),29).color=new Color(.6f,1,.78f);}
+            if(effect.Length>1){Label(root,"Basic attack kill",new Vector2(0,-25),new Vector2(950,50),32).color=new Color(1,.82f,.4f);Label(root,effect[1].Replace("Basic attack kill: ",""),new Vector2(0,-85),new Vector2(950,75),32);Label(root,effect[0],new Vector2(0,-165),new Vector2(970,65),29).color=new Color(.6f,1,.78f);}
             else Label(root,effect[0],new Vector2(0,-80),new Vector2(950,130),36).color=new Color(.6f,1,.78f);
             for(int i=0;i<3;i++)
             {int selected=i;var button=Button(root,"",new Vector2((i-1)*320,-325),new Vector2(300,170),()=>{itemRecipe=selected;Open();});BattleUiSkin.Skin(button.GetComponent<Image>(),i==itemRecipe?BattleUiSkin.Blue:BattleUiSkin.Navy);

@@ -32,9 +32,14 @@ namespace Project.EditorTools
             var twin=Spawn(UnitTeam.Ally,101);twin.Equipment.Add(2);Test(Mathf.Approximately(1+twin.Equipment.SpeedBonus,1.5f),"Twin Fang attack speed x1.5");
             var runic=twin;runic.transform.position=new Vector3(110,0);runic.Equipment.Add(3);var victim=Spawn(UnitTeam.Enemy,110.3f,1);var next=Spawn(UnitTeam.Enemy,110.5f);
             yield return null;victim.TakeDamage(10000,runic,false);yield return null;yield return null;
-            Test(Mathf.Approximately(next.DamageTaken,20),"Runic kill slashes nearest surviving enemy for 20 percent ATK");
+            Test(next.DamageTaken==0,"Skill kill does not proc Runic Kunai");
+            var basicVictim=Spawn(UnitTeam.Enemy,110.3f,1);
+            yield return null;basicVictim.TakeDamage(10000,runic,true);yield return null;yield return null;
+            Test(next.DamageTaken==0,"Basic attack kill does not damage before sword contact");
+            yield return new WaitForSeconds(.3f);
+            Test(Mathf.Approximately(next.DamageTaken,20),"Sword hits nearest surviving enemy for 20 percent ATK");
             next.SetSummonedStats(1,100);var untouched=Spawn(UnitTeam.Enemy,110.8f);yield return null;
-            var victim2=Spawn(UnitTeam.Enemy,110.4f,1);yield return null;victim2.TakeDamage(10000,runic,false);yield return null;yield return null;yield return null;
+            var victim2=Spawn(UnitTeam.Enemy,110.4f,1);yield return null;victim2.TakeDamage(10000,runic,true);yield return new WaitForSeconds(.4f);
             Test(!next.IsAlive&&untouched.DamageTaken==0,"Secondary slash cannot recursively proc itself");
             Debug.Log("[ItemEffectAudit]\n"+string.Join("\n",log));Object.Destroy(root);
         }

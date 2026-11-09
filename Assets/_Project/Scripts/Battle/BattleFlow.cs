@@ -85,18 +85,42 @@ namespace Project.Battle
         float SpawnInterval => balance != null ? balance.WaveSpawnInterval : 0.7f;
         float PostBattlePause => balance != null ? balance.PostBattlePause : 1.5f;
         int WavesPerLevel => balance != null ? balance.WavesForLevel(Project.Meta.GameProgress.CurrentLevel) :
-            (Project.Meta.GameProgress.CurrentLevel == 2 ? 10 : 3);
+            GameBalance.DefaultWavesForLevel(Project.Meta.GameProgress.CurrentLevel);
 
         /// <summary>Wave thứ mấy, đếm từ 1. Tăng khi quay lại chuẩn bị.</summary>
         public int Wave { get; private set; } = 1;
         public int TotalWaves => WavesPerLevel;
 
         float finishedTimer;
+        int enemiesDefeated;
+        bool restarting;
+
+        void RecordEnemyDefeat(Unit enemy)
+        {
+            enemy.LifeEnded -= RecordEnemyDefeat;
+            if (enemy.Team == UnitTeam.Enemy && (Current == Phase.Fighting || Current == Phase.Marching))
+                enemiesDefeated++;
+        }
+
+        void SaveWaveProgress(bool won)
+        {
+            if (!won && enemiesDefeated == 0) return;
+            int defeated = enemiesDefeated;
+            enemiesDefeated = 0;
+            Project.Meta.SaveSystem.Transact(save =>
+            {
+                save.Events.RecordWave(won, defeated, DateTime.UtcNow);
+                return true;
+            });
+        }
+
+        void OnDestroy() => SaveWaveProgress(false);
 
         void Start() { BattleContribution.Reset(); EnterPrep(); }
 
         void Update()
         {
+            if (restarting) return;
             if (Current == Phase.Prep)
             {
                 // Giữ phím Space song song với nút bấm — tiện lúc thử nhanh.
@@ -250,6 +274,9 @@ namespace Project.Battle
         /// </summary>
         public void RestartRun()
         {
+            if (restarting) return;
+            restarting = true;
+            SaveWaveProgress(false);
             foreach (var u in new List<Unit>(AllUnits()))
             {
                 if (u == null) continue;
@@ -271,6 +298,7 @@ namespace Project.Battle
             BattleContribution.Reset();
             RunRestarted?.Invoke();
             EnterPrep();
+            restarting = false;
             Debug.Log("[BattleFlow] Chơi lại từ wave 1.", this);
         }
 
@@ -308,6 +336,7 @@ namespace Project.Battle
             Winner = ally > 0 || drawRescued ? UnitTeam.Ally
                    : enemy > 0 ? UnitTeam.Enemy
                    : (UnitTeam?)null;
+            SaveWaveProgress(Winner == UnitTeam.Ally);
             SetPhase(Phase.Finished);
             finishedTimer = Winner == UnitTeam.Ally ? 2f : PostBattlePause;
             Debug.Log($"[BattleFlow] Hết trận wave {Wave} — {(Winner?.ToString() ?? "hoà")}. " +
@@ -452,6 +481,7 @@ namespace Project.Battle
                 if (u == null || !u.IsAlive) continue;
 
                 u.Mythic.Deployed=true;
+                if (team == UnitTeam.Enemy) u.LifeEnded += RecordEnemyDefeat;
                 // Rut khoi luoi TRUOC khi doi cho — khong thi BattleBoard van
                 // tuong no dang dung trong o va se keo no ve moi lan Reflow.
                 board?.Remove(u);

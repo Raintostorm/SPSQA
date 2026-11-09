@@ -116,13 +116,15 @@ class SaveTransactionTests
             Assert(GameProgress.TryOpenChest(10,Db(true),new GameBalance(),new Random(7),out var got)&&got.Count==10,"open 10");
             Assert(got.Any(r=>r.Item.Tier>=Rank.Epic),"x10 floor still applied");
             Fresh();var disk=SaveSystem.Current;
+            Assert(disk.Events.Lifetime.Relics==10,"relic quest progress shares chest transaction");
             Assert(disk.TreasureKeys==2&&disk.Items.Sum(i=>i.Shards)==10,"debit + 10 shards persisted together");
 
             // 11. Level clear returns the exact grant; replay pays the replay rate.
             Reset();s=SaveSystem.Current;s.Gold=0;s.TreasureKeys=0;s.Gems=0;s.HighestLevelUnlocked=1;SaveSystem.Save();
             var first=GameProgress.Clear(1,new GameBalance());
             Assert(first.Saved&&first.FirstTime&&first.Gold==1000&&first.Keys==3&&first.Gems==80,"first clear reward");
-            Fresh();Assert(SaveSystem.Current.Gold==1000&&SaveSystem.Current.HighestLevelUnlocked==2,"clear persisted");
+            Fresh();Assert(SaveSystem.Current.Events.Lifetime.Victories==1,"victory quest progress shares clear transaction");
+            Assert(SaveSystem.Current.Gold==1000&&SaveSystem.Current.HighestLevelUnlocked==2,"clear persisted");
             var again=GameProgress.Clear(1,new GameBalance());
             Assert(again.Saved&&!again.FirstTime&&again.Gold==400&&SaveSystem.Current.Gold==1400,"replay reward");
 
@@ -131,6 +133,36 @@ class SaveTransactionTests
             var lost=GameProgress.Clear(2,new GameBalance());
             Assert(!lost.Saved&&lost.Gold==0&&SaveSystem.Current.Gold==1400&&SaveSystem.Current.HighestLevelUnlocked==2,"failed clear rolled back");
 
+            // Live event balances, window boundaries and failed spins on an isolated save.
+            Reset();
+            var sunday = new DateTime(2026,11,8,16,59,59,DateTimeKind.Utc);
+            var monday = sunday.AddSeconds(1);
+            Assert(SaveSystem.Current.Events.Bones==0&&SaveSystem.Current.Events.Clover==0,"no demo balances");
+            int clover=new[]{Rank.Common,Rank.Rare,Rank.Epic,Rank.Legendary,Rank.Mythic}.Sum(EventProgress.CloverFor);
+            Assert(clover==228,"rank clover rewards");
+            Assert(SaveSystem.Transact(d=>
+            {
+                d.Events.RecordBattleRoll(clover,sunday);
+                d.Events.RecordBattleRoll(0,sunday);
+                d.Events.RecordWave(false,3,sunday);
+                for(int i=0;i<5;i++) d.Events.RecordWave(true,i==0?5:0,sunday);
+                d.Events.Quest(0,sunday,true).Claimed.Add(0);
+                return true;
+            }),"battle progress saved");
+            Fresh(); var ev=SaveSystem.Current.Events;
+            Assert(ev.Bones==100&&ev.Clover==228,"only won waves pay +20 and clover persists");
+            Assert(ev.Daily.Rolls==2&&ev.Daily.Waves==5&&ev.Daily.Enemies==8,"quest progress from live metrics");
+            Assert(ev.Quest(0,monday).Claimed.Count==0&&ev.Quest(0,monday).Waves==0,"daily reset");
+            Assert(ev.Quest(1,monday).Waves==0&&ev.Lifetime.Waves==5,"weekly reset preserves achievements");
+            Assert(!SaveSystem.Transact(d=>d.Events.TrySpin(250,500))&&ev.Bones==100,"unaffordable spin");
+            Assert(SaveSystem.Transact(d=>d.Events.TrySpin(100,200)),"single x2 spin");
+            Fresh();ev=SaveSystem.Current.Events;
+            Assert(ev.Bones==0&&ev.SpinPoints==200,"spin debit and points persist together");
+            Assert(!SaveSystem.Transact(d=>{d.Events.SpinClaimed.Add(0);d.Gold+=500;return false;}),"abort reward");
+            Assert(SaveSystem.Current.Events.SpinClaimed.Count==0,"rollback claims");
+            Assert(SaveSystem.Transact(d=>{d.Events.SpinClaimed.Add(0);d.Gold+=500;return true;}),"claim with wallet");
+            Fresh();Assert(SaveSystem.Current.Events.SpinClaimed.Contains(0),"reward claim persists");
+            Console.WriteLine("PASS: live event balances, period resets, spin debit and points, claim persistence.");
             Console.WriteLine("PASS: atomic replace keeps prev copy; recovery from .tmp/.prev; corrupt file archived; load normalization; transaction rollback on false/exception/disk failure; chest debit+grant+pity commit together (incl. audit empty-pool repro); level clear returns exact persisted reward.");
         }
         finally{Directory.Delete(dir,true);}

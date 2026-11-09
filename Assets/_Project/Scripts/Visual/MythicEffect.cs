@@ -1,10 +1,12 @@
 using Project.Battle;
 using Project.Data;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Project.Visual
 {
     /// <summary>Independent VFX lifetime: never cancels gameplay, follows game time and effect settings.</summary>
+    [DefaultExecutionOrder(10010)]
     public sealed class MythicEffect : MonoBehaviour
     {
         Sprite[] frames;SpriteRenderer art;Unit owner;BattleFlow flow;Vector3 origin;float life,elapsed,width;bool loop,follow;string effectKey;
@@ -18,14 +20,25 @@ namespace Project.Visual
         }
         void Phase(BattleFlow.Phase p){if(p!=BattleFlow.Phase.Fighting&&p!=BattleFlow.Phase.Marching)Destroy(gameObject);}
         void OnDestroy(){if(flow)flow.PhaseChanged-=Phase;}
-        void Update(){elapsed+=Time.deltaTime;if(elapsed>=life || follow&&(!owner||!owner.IsAlive) || effectKey=="shield"&&owner&&owner.Mythic.Shield<=0){Destroy(gameObject);return;}Draw();}
+        void LateUpdate(){elapsed+=Time.deltaTime;if(elapsed>=life || follow&&(!owner||!owner.IsAlive) || effectKey=="shield"&&owner&&owner.Mythic.Shield<=0){Destroy(gameObject);return;}Draw();}
         void Draw()
         {
             art.enabled=Project.UI.SharedSettings.EffectsEnabled;
             art.sprite=frames[loop?(int)(elapsed/.16f)%frames.Length:Mathf.Min(frames.Length-1,(int)(elapsed/life*frames.Length))];
-            transform.position=follow?owner.transform.position:origin;
-            float spriteWidth=art.sprite.bounds.size.x;transform.localScale=Vector3.one*(width/Mathf.Max(.01f,spriteWidth));
-            art.sortingOrder=145;art.color=new Color(1,1,1,Mathf.Min(effectKey=="buff"?.65f:1,(life-elapsed)/.15f));
+            art.sortingOrder=145;
+            if (effectKey == "shield" && owner)
+            {
+                // Fit the dome, not the particles beyond it. All four frames share this registration.
+                UnitEffectFit.For(owner).PlaceShield(transform, art.sprite, new Vector2(.86f,.61f), new Vector2(.5f,.45f));
+                var group=owner.GetComponent<SortingGroup>();
+                if(group){art.sortingLayerID=group.sortingLayerID;art.sortingOrder=group.sortingOrder+2;}
+            }
+            else
+            {
+                transform.position=follow?owner.transform.position:origin;
+                float spriteWidth=art.sprite.bounds.size.x;transform.localScale=Vector3.one*(width/Mathf.Max(.01f,spriteWidth));
+            }
+            art.color=new Color(1,1,1,Mathf.Min(effectKey=="buff"?.65f:1,(life-elapsed)/.15f));
         }
         public static void Lightning(Vector3 a,Vector3 b)
         {

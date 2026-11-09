@@ -82,7 +82,7 @@ namespace Project.UI
             walletKeys=T(reviewRoot,"",380,25,200,85,48);
             // Vom tuong (RelicVault/gallery) nam TRONG noi dung cuon, nen cuon cung relic thay vi dung yen
             // va cat ngang hang the o mep 520. Khung cuon vi the bat dau ngay duoi thanh vi.
-            var viewport=R(reviewRoot,"RelicScroll",0,170,1125,2050);viewport.gameObject.AddComponent<RectMask2D>();
+            var viewport=R(reviewRoot,"RelicScroll",0,250,1125,1970);viewport.gameObject.AddComponent<RectMask2D>();
             var hit=viewport.gameObject.AddComponent<Image>();hit.color=new Color(0,0,0,.001f);
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.viewport=viewport;
             collection=R(viewport,"Content",0,0,1125,2000);scroll.content=collection;CollectionScrollHint.Install(scroll);scroll.scrollSensitivity=60;
@@ -108,7 +108,8 @@ namespace Project.UI
                 var wall=Resources.Load<Sprite>("RelicVault/"+tier.ToString().ToLowerInvariant());
                 var section=B(collection,"VaultWall_"+tier,0,sectionTop,1125,100,Color.white);
                 section.sprite=wall;section.type=Image.Type.Sliced;section.raycastTarget=false;
-                ScreenChrome.PinTop(ScreenChrome.Title(collection,TierName(tier).ToUpperInvariant(),Vector2.zero,420,ScreenChrome.Banner.Section),0,y);y+=110;
+                var title=ScreenChrome.Title(collection,TierName(tier).ToUpperInvariant(),Vector2.zero,570,ScreenChrome.Banner.Section,100);
+                ScreenChrome.PinTop(title,0,y);RelicChrome066.Apply(title.transform.parent.GetComponent<Image>(),"ribbon",RelicChrome066.Tint(tier));y+=120;
                 var entries=database.Items.Select((item,index)=>new{item,index}).Where(e=>e.item.Tier==tier).ToArray();
                 for(int j=0;j<entries.Length;j++)
                 {
@@ -116,19 +117,24 @@ namespace Project.UI
                     // Same roster tiles as Mercenaries (chat 006): icon window top, name + shards in the band.
                     float x=(j%3-1)*345,row=y+j/3*360;
                     var card=Btn(collection,item.Id,x,row,300,334,owned==null?new Color(.25f,.22f,.31f):TierColor(tier),()=>ShowRelicDetail(index));
-                    var tile=Resources.Load<Sprite>("RosterTilesV1/tile-"+(owned==null?"locked":tier switch{Rank.Rare=>"rare",Rank.Epic=>"epic",Rank.Legendary=>"legendary",_=>"common"}));
-                    if(tile){var face=card.GetComponent<Image>();face.sprite=tile;face.type=Image.Type.Simple;face.color=Color.white;}
+                    string skin=RelicChrome066.Key(tier);
+                    var face=card.GetComponent<Image>();RelicChrome066.Apply(face,skin+"/inner-bg");face.raycastTarget=true;
+                    var backing=B(card.transform,"Portrait backdrop",0,18,264,194,Color.white);RelicChrome066.Apply(backing,skin+"/inner-bg");
+                    var plate=B(card.transform,"Name plate",0,214,268,58,Color.white);RelicChrome066.Apply(plate,skin+"/name-plate");
+                    var frame=B(card.transform,"Rarity frame",0,0,300,334,Color.white);RelicChrome066.Apply(frame,skin+"/frame");
+                    if(tier==Rank.Epic||tier==Rank.Legendary){var ornament=Icon(card.transform,RelicChrome066.Get(skin+"/ornament"),0,-12,96);ornament.rectTransform.sizeDelta=new Vector2(96,52);}
                     var window=R(card.transform,"IconWindow",0,20,268,187);
                     var ic=SpriteFit.Place(window,item.Icon,new Vector2(268,187),.8f,.85f,false);if(owned==null)ic.color=new Color(.45f,.45f,.48f);
                     var nameLabel=T(card.transform,item.DisplayName,0,216,270,40,26);nameLabel.resizeTextForBestFit=true;nameLabel.resizeTextMinSize=16;nameLabel.resizeTextMaxSize=26;
                     if(owned==null)T(card.transform,"Not owned",0,260,260,36,26);
                     else
                     {
-                        var lv=T(card.transform,"Lv."+owned.Level,-66,24,140,42,30);lv.alignment=TextAnchor.MiddleLeft;
+                        var tag=B(card.transform,"Level tag",-88,16,86,38,Color.white);RelicChrome066.Apply(tag,skin+"/level-tag");
+                        var lv=T(tag.transform,"Lv."+owned.Level,0,0,84,38,26);
                         bool max=owned.Level>=item.MaxLevel;int need=TreasureItem.ShardsToNext(owned.Level);
-                        Progress(card.transform,0,260,260,36,max?1:(float)owned.Shards/need,max?"MAX":owned.Shards+" / "+need,28);
+                        Progress(card.transform,0,282,264,36,max?1:(float)owned.Shards/need,max?"MAX":owned.Shards+" / "+need,28,tier);
                         // Enough shards for the next level (gold is checked on the detail page).
-                        if(!max&&owned.Shards>=need)Icon(card.transform,Resources.Load<Sprite>("Badges/upgrade"),112,4,62);
+                        if(!max&&owned.Shards>=need)Icon(card.transform,Resources.Load<Sprite>("Badges/upgrade"),112,10,48);
                     }
                 }
                 y+=Mathf.CeilToInt(entries.Length/3f)*360+15;
@@ -137,12 +143,16 @@ namespace Project.UI
             collection.sizeDelta=new Vector2(1125,y);
         }
         static Color TierColor(Rank tier)=>tier switch{Rank.Rare=>new Color(.07f,.43f,.66f),Rank.Epic=>new Color(.48f,.15f,.69f),Rank.Legendary=>new Color(.75f,.52f,.04f),_=>new Color(.43f,.36f,.30f)};
-        void Progress(Transform p,float x,float y,float w,float h,float fill,string text,int size)
+        void Progress(Transform p,float x,float y,float w,float h,float fill,string text,int size,Rank tier=Rank.Common,bool pulse=false)
         {
-            var track=B(p,"ShardTrack",x,y,w,h,new Color(.06f,.07f,.1f));
-            var bar=B(track.transform,"ShardFill",0,0,w*Mathf.Clamp01(fill),h,green);
-            bar.rectTransform.pivot=new Vector2(0,1);bar.rectTransform.anchoredPosition=new Vector2(-w/2,0);
-            T(track.transform,text,0,0,w,h,size);
+            var track=B(p,"ShardTrack",x,y,w,h,Color.white);
+            RelicChrome066.Apply(track,h>40?"shard-bar":RelicChrome066.Key(tier)+"/shard-bar-bg");
+            float padding=h>40?8:4;
+            var bar=B(track.transform,"ShardFill",0,padding,(w-padding*2)*Mathf.Clamp01(fill),h-padding*2,Color.white);
+            RelicChrome066.Apply(bar,h>40?"shard-fill":RelicChrome066.Key(tier)+"/shard-bar-fill",h>40?RelicChrome066.Tint(tier):(Color?)null);
+            bar.rectTransform.pivot=new Vector2(0,1);bar.rectTransform.anchoredPosition=new Vector2(-w/2+padding,-padding);
+            if(pulse)RelicShardPulse066.Install(bar);
+            T(track.transform,text,0,0,w-padding*2,h,size);
         }
         void ShowRelicDetail(int index)
         {
@@ -150,73 +160,58 @@ namespace Project.UI
             relicStats.Clear();
             selectedRelic=(index+database.Items.Length)%database.Items.Length;
             var item=database.Items[selectedRelic];var owned=SaveSystem.Current.FindItem(item.Id);
-            bool max=owned!=null && owned.Level>=item.MaxLevel;
+            int level=owned?.Level??1;bool max=owned!=null&&level>=item.MaxLevel;
+            int required=owned==null?1:TreasureItem.ShardsToNext(level);
+            int price=owned==null?0:TreasureRoll.UpgradeCost(item,level);
             var overlay=B(reviewRoot,"RelicDetails",0,0,1125,2436,new Color(0,0,0,.72f));reviewModal=overlay.gameObject;
-            var modalCanvas=overlay.gameObject.AddComponent<Canvas>();modalCanvas.overrideSorting=true;modalCanvas.sortingOrder=400;
-            overlay.gameObject.AddComponent<GraphicRaycaster>();
-            // One stable frame: only the stats body scrolls, never the price or material bar.
+            var canvas=overlay.gameObject.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=400;overlay.gameObject.AddComponent<GraphicRaycaster>();
             var safe=R(overlay.transform,"SafeArea",0,0,0,0);var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);
-            safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
-            const float panelHeight=1650;
-            var panel=B(safe,"DetailFrame",0,0,970,panelHeight,Color.white);BattleUiSkin.Skin(panel,BattleUiSkin.Navy);if(!relicIcon)UiPop.Play(panel);
-            panel.rectTransform.anchorMin=panel.rectTransform.anchorMax=panel.rectTransform.pivot=Vector2.one*.5f;
-            panel.rectTransform.anchoredPosition=Vector2.zero;
-            Canvas.ForceUpdateCanvases();
-            panel.rectTransform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,(safe.rect.width-30)/970,(safe.rect.height-40)/panelHeight));
-            T(panel.transform,TierName(item.Tier).ToUpperInvariant(),0,25,650,65,40);
-            var close=Btn(panel.transform,"Close",405,12,130,130,Color.white,()=>{Destroy(reviewModal);reviewModal=null;});
-            ApprovedUiArt.Apply(close.GetComponent<Image>(),"close");
-            relicIcon=Icon(panel.transform,item.Icon,0,100,260);
-            T(panel.transform,item.DisplayName,0,365,820,90,52);
-            relicLevel=T(panel.transform,owned==null?"Not owned":max?"Lv."+owned.Level+"  MAX":"Lv."+owned.Level+"  <color=#61ee80>+1</color>",0,455,800,80,54);
-            int required=owned==null?1:TreasureItem.ShardsToNext(owned.Level);
-            Progress(panel.transform,0,555,840,85,owned==null?0:max?1:(float)owned.Shards/required,max?"MAX":"Shards  "+(owned?.Shards??0)+" / "+required,46);
-            var viewport=R(panel.transform,"StatViewport",0,685,860,530);
-            viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.viewport=viewport;
-            scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=65;
-            float contentHeight=Mathf.Max(530,item.Stats.Length*285);
-            var statContent=R(viewport,"StatContent",0,0,840,contentHeight);scroll.content=statContent;
-            statContent.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);
-            CollectionScrollHint.Install(scroll);
-            if(contentHeight>530)
-            {
-                var track=B(panel.transform,"StatScrollbar",440,685,12,530,new Color(.02f,.04f,.07f));
-                var scrollbar=track.gameObject.AddComponent<Scrollbar>();scrollbar.direction=Scrollbar.Direction.BottomToTop;
-                var handle=B(track.transform,"Handle",0,0,12,80,new Color(.4f,.58f,.75f));
-                handle.rectTransform.anchorMin=Vector2.zero;handle.rectTransform.anchorMax=Vector2.one;handle.rectTransform.offsetMin=handle.rectTransform.offsetMax=Vector2.zero;
-                scrollbar.handleRect=handle.rectTransform;scrollbar.targetGraphic=handle;scroll.verticalScrollbar=scrollbar;
-            }
-            float y=0;
+            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
+            float statHeight=Mathf.Min(480,Mathf.Max(160,item.Stats.Length*160));
+            float panelHeight=1050+statHeight;
+            var panel=B(safe,"DetailFrame066",0,0,970,panelHeight,Color.white);RelicChrome066.Apply(panel,"panel-frame");if(!relicIcon)UiPop.Play(panel);
+            panel.rectTransform.anchorMin=panel.rectTransform.anchorMax=panel.rectTransform.pivot=Vector2.one*.5f;panel.rectTransform.anchoredPosition=Vector2.zero;
+            Canvas.ForceUpdateCanvases();panel.rectTransform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,(safe.rect.width-30)/970,(safe.rect.height-40)/panelHeight));
+            var ribbon=B(panel.transform,"Rarity ribbon",0,-20,720,120,Color.white);RelicChrome066.Apply(ribbon,"ribbon",RelicChrome066.Tint(item.Tier));T(ribbon.transform,TierName(item.Tier).ToUpperInvariant(),0,12,570,74,46);
+            var close=Btn(panel.transform,"Close",402,28,100,100,Color.white,()=>{Destroy(reviewModal);reviewModal=null;});
+            close.GetComponent<Image>().sprite=Resources.Load<Sprite>("Glyphs/close");close.GetComponent<Image>().color=Color.white;close.transition=Selectable.Transition.ColorTint;
+            var glow=Icon(panel.transform,RelicChrome066.Get("pedestal-glow"),0,245,600);glow.rectTransform.sizeDelta=new Vector2(600,200);glow.color=RelicChrome066.Tint(item.Tier);
+            var pedestal=B(panel.transform,"Pedestal",0,335,420,60,Color.white);RelicChrome066.Apply(pedestal,"pedestal");
+            var portraitWindow=R(panel.transform,"PortraitWindow",0,105,300,260);
+            relicIcon=SpriteFit.Place(portraitWindow,item.Icon,new Vector2(300,260),.9f,.9f,false);
+            T(panel.transform,item.DisplayName,0,400,820,85,52);
+            relicLevel=T(panel.transform,owned==null?"Not owned":max?"Lv."+level+"  MAX":"Lv."+level,owned!=null&&!max?-125:0,490,400,65,46);
+            if(owned!=null&&!max){Icon(panel.transform,Resources.Load<Sprite>("Glyphs/next"),0,500,40);T(panel.transform,"Lv."+(level+1),125,490,230,65,46).color=new Color(.38f,.94f,.5f);}
+            Progress(panel.transform,0,580,840,80,max?1:owned==null?0:(float)owned.Shards/required,max?"MAX":"Shards   "+(owned?.Shards??0)+" / "+required,44,item.Tier,owned!=null&&!max&&owned.Shards>=required);
+            Icon(panel.transform,Resources.Load<Sprite>("Anim/Chest/shard"),-360,596,48);
+            var viewport=R(panel.transform,"StatViewport",0,690,860,statHeight);viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);viewport.gameObject.AddComponent<RectMask2D>();
+            var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.viewport=viewport;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=65;
+            var statContent=R(viewport,"StatContent",0,0,840,Mathf.Max(statHeight,item.Stats.Length*160));scroll.content=statContent;CollectionScrollHint.Install(scroll);
+            int row=0;
             foreach(var entry in item.Stats)
             {
-                if(y>0)B(statContent,"Divider",0,y-10,800,2,new Color(.18f,.3f,.43f));
-                string statIcon=entry.Stat switch{TreasureStat.Atk=>"atk",TreasureStat.Hp=>"hp",TreasureStat.AtkSpeed=>"speed",TreasureStat.CritDamage=>"crit_damage",TreasureStat.CritChance=>"crit_chance",TreasureStat.LifeSteal=>"lifesteal",_=>"defense"};
-                var art=R(statContent,"StatIcon",-350,y+60,85,85).gameObject.AddComponent<RawImage>();
-                art.texture=entry.Stat==TreasureStat.MythicCapacity && item.Icon ? item.Icon.texture : ApprovedUiArt.StatTexture(statIcon);art.raycastTarget=false;
-                T(statContent,(entry.Stat==TreasureStat.MythicCapacity?"Battle · ":"All allies · ")+StatName(entry.Stat),50,y+12,690,55,38);
-                string suffix=entry.Stat==TreasureStat.MythicCapacity?" slots":entry.Stat==TreasureStat.Armor?" pts":"%";
-                float delta=item.ValueAt(entry.Stat,(owned?.Level??1)+1)-item.ValueAt(entry.Stat,owned?.Level??1);
-                relicStats.Add((T(statContent,"+"+item.ValueAt(entry.Stat,owned?.Level??1).ToString("0.#")+suffix,50,y+65,650,90,66),entry.Stat,suffix));
-                string next=entry.Stat==TreasureStat.MythicCapacity?"<size=30>At Lv."+(((owned?.Level??1)/2+1)*2)+"</size>\n<color=#61ee80>+1 slot</color>":"<size=30>Next Level</size>\n<color=#61ee80>+"+delta.ToString("0.#")+suffix+"</color>";
-                T(statContent,max?"MAX":owned==null?"Not owned":next,0,y+155,700,105,40);
-                y+=285;
+                var box=B(statContent,"Stat row",0,row++*160,840,150,Color.white);RelicChrome066.Apply(box,"stat-box");
+                string iconName=entry.Stat switch{TreasureStat.Atk=>"atk",TreasureStat.Hp=>"hp",TreasureStat.AtkSpeed=>"speed",TreasureStat.CritDamage=>"crit_damage",TreasureStat.CritChance=>"crit_chance",TreasureStat.LifeSteal=>"lifesteal",_=>"defense"};
+                Icon(box.transform,entry.Stat==TreasureStat.MythicCapacity?item.Icon:Resources.Load<Sprite>("StatIcons/"+iconName),-350,38,75);
+                var caption=T(box.transform,(entry.Stat==TreasureStat.MythicCapacity?"Battle":"All allies")+"\n"+(entry.Stat==TreasureStat.MythicCapacity?"Mythic limit":StatName(entry.Stat)),-175,25,230,100,32);caption.font=UiFonts.Body;caption.alignment=TextAnchor.MiddleLeft;
+                string suffix=entry.Stat==TreasureStat.MythicCapacity?" slots":entry.Stat is TreasureStat.Armor or TreasureStat.CritChance or TreasureStat.LifeSteal?" pts":"%";
+                var current=T(box.transform,"+"+item.ValueAt(entry.Stat,level).ToString("0.#")+suffix,65,35,200,80,40);relicStats.Add((current,entry.Stat,suffix));
+                if(owned!=null&&!max){Icon(box.transform,Resources.Load<Sprite>("Glyphs/next"),190,59,32);T(box.transform,"+"+item.ValueAt(entry.Stat,level+1).ToString("0.#")+suffix,300,35,190,80,40).color=new Color(.38f,.94f,.5f);}
+                else T(box.transform,max?"MAX":"Lv.1",285,40,200,70,32);
             }
-            if(owned!=null && !max)
-            {
-                int price=TreasureRoll.UpgradeCost(item,owned.Level);
-                var buy=Btn(panel.transform,"UpgradeRelic",0,1420,840,150,new Color(1,.76f,.08f),()=>{int before=owned.Level;if(TreasureRoll.Upgrade(item)){RefreshReviewUi();ShowRelicDetail(selectedRelic);RelicUpgraded(item,before);}});
-                Icon(buy.transform,ApprovedUiArt.Get("coin"),-215,24,80);T(buy.transform,price.ToString("N0"),65,0,550,150,64);
-                buy.interactable=owned.Shards>=required && GameProgress.Gold>=price;
-                T(panel.transform,owned.Shards<required?"Not enough shards":GameProgress.Gold<price?"Not enough gold":"Ready to upgrade",0,1320,820,70,34);
-            }
-            else T(panel.transform,max?"MAX LEVEL":"Not owned",0,1390,840,100,44);
+            float bottom=690+statHeight;
+            var flavor=B(panel.transform,"Relic description",0,bottom+18,840,90,Color.white);RelicChrome066.Apply(flavor,"flavor-box");
+            var description=T(flavor.transform,item.Stats.Any(e=>e.Stat==TreasureStat.MythicCapacity)?"Raises the Mythic limit by 1 every 2 levels.":"Passive bonuses apply to all allies.\nCollect shards and gold to strengthen this relic.",0,8,800,74,28);description.font=UiFonts.Body;
+            var buy=Btn(panel.transform,"UpgradeRelic",0,bottom+140,720,150,Color.white,()=>{if(owned==null||max)return;int before=owned.Level;if(TreasureRoll.Upgrade(item)){RefreshReviewUi();ShowRelicDetail(selectedRelic);RelicUpgraded(item,before);}});
+            bool affordable=owned!=null&&GameProgress.Gold>=price,ready=owned!=null&&owned.Shards>=required&&affordable&&!max;
+            RelicChrome066.Apply(buy.GetComponent<Image>(),"btn-upgrade-"+(max?"max":ready?"ready":"poor"));buy.GetComponent<Image>().raycastTarget=true;
+            var dim=buy.GetComponent<ScreenChrome.DimWhenDisabled>();if(dim)dim.enabled=false;buy.transition=Selectable.Transition.ColorTint;var colors=buy.colors;colors.normalColor=Color.white;colors.disabledColor=Color.white;colors.pressedColor=new Color(.8f,.8f,.8f);buy.colors=colors;buy.interactable=ready;
+            if(max)T(buy.transform,"MAX",0,0,680,150,64);
+            else if(owned==null)T(buy.transform,"NOT OWNED",0,0,680,150,48);
+            else{Icon(buy.transform,Resources.Load<Sprite>("HomeChrome/coin"),-190,37,76);var cost=T(buy.transform,price.ToString("N0"),55,0,490,150,64);cost.color=affordable?Color.white:new Color(1,.36f,.32f);}
+            var previous=Btn(panel.transform,"Previous",-390,220,100,110,Color.white,()=>ShowRelicDetail(selectedRelic-1));previous.GetComponent<Image>().sprite=Resources.Load<Sprite>("Glyphs/back");previous.GetComponent<Image>().color=Color.white;previous.transition=Selectable.Transition.ColorTint;
+            var next=Btn(panel.transform,"Next",390,220,100,110,Color.white,()=>ShowRelicDetail(selectedRelic+1));next.GetComponent<Image>().sprite=Resources.Load<Sprite>("Glyphs/next");next.GetComponent<Image>().color=Color.white;next.transition=Selectable.Transition.ColorTint;
             Canvas.ForceUpdateCanvases();statContent.anchoredPosition=Vector2.zero;scroll.verticalNormalizedPosition=1;
-            var previous=Btn(panel.transform,"Previous",-400,255,130,135,Color.white,()=>ShowRelicDetail(selectedRelic-1));
-            var nextButton=Btn(panel.transform,"Next",400,255,130,135,Color.white,()=>ShowRelicDetail(selectedRelic+1));
-            ApprovedUiArt.Apply(previous.GetComponent<Image>(),"previous");ApprovedUiArt.Apply(nextButton.GetComponent<Image>(),"next");
         }
         GameObject ShowRelicResults(System.Collections.Generic.List<TreasureRoll.Result> got,int opened,Action continued)
         {

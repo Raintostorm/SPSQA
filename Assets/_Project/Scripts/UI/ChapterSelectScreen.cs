@@ -97,7 +97,7 @@ namespace Project.UI
             enter=Button(content,"CONFIRM",new Vector2(0,-1060),new Vector2(570,150),()=>{if(selected<=GameProgress.Unlocked)confirm(selected);});
             ScreenChrome.Action(enter,ScreenChrome.Role.Primary);
         }
-        int Waves(int level)=>balance?balance.WavesForLevel(level):level==2?10:3;
+        int Waves(int level)=>balance?balance.WavesForLevel(level):Data.GameBalance.DefaultWavesForLevel(level);
         public void Refresh(int level){selected=Mathf.Clamp(level,1,Mathf.Min(3,GameProgress.Unlocked));Draw();}
         void Select(int level){if(level>GameProgress.Unlocked)return;selected=level;Draw();}
         void Draw()

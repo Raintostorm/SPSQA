@@ -96,8 +96,7 @@ namespace Project.Battle
         {
             shield = unit.MaxHp * .5f;
             shieldUntil = Time.time + 8f; // refresh; never stack
-            LegendSkillArt.Play("machine-shield", unit, unit.HitPoint,
-                Mathf.Max(.65f, Mathf.Abs(unit.transform.lossyScale.x) * 1.6f), 8f, true);
+            ShieldVisual.PlayGrant(unit);
         }
         public void RoarBuff()
         {
@@ -108,7 +107,7 @@ namespace Project.Battle
                 roarVisual.Refresh(roarUntil);
             }
         }
-        public void Freeze() { frozenUntil = Mathf.Max(frozenUntil, Time.time + 2f); SkillEffects.Ring(unit.transform.position, .7f, Color.cyan, 2f); }
+        public void Freeze() { frozenUntil = Mathf.Max(frozenUntil, Time.time + 2f); SkillEffects.FootRing(unit, Color.cyan, 2f); }
         public void KnockUp() { knockUntil = Time.time + .6f; }
         public void MarkTemporary() { Temporary = true; }
         void PhaseChanged(BattleFlow.Phase phase)
@@ -218,7 +217,7 @@ namespace Project.Battle
                 case Race.Monster:
                     LegendSkillArt.Play("monster-roar", unit, unit.HitPoint + Vector3.up * .45f, 1.4f, .9f);
                     foreach (var ally in UnitRegistry.All)
-                        if (ally && ally.IsAlive && ally.Team == unit.Team) { ally.Combat.RoarBuff(); SkillEffects.Ring(ally.transform.position, .55f, Color.red, .8f); }
+                        if (ally && ally.IsAlive && ally.Team == unit.Team) { ally.Combat.RoarBuff(); SkillEffects.FootRing(ally, Color.red, .8f); }
                     break;
             }
         }

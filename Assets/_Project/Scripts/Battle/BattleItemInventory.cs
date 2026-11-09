@@ -6,14 +6,35 @@ using Project.Meta;
 using UnityEngine;
 namespace Project.Battle
 {
-    /// <summary>Temporary stage 1-2 playtest grants. Nothing is written to the meta save.</summary>
+    /// <summary>Owns items and wave grants for the current run.</summary>
     public sealed class BattleItemInventory:MonoBehaviour
     {
         public sealed class Item {public int InstanceId,Type;public Unit EquippedTo;}
         public readonly List<Item> Items=new();public int Revision{get;private set;}
         BattleFlow flow;bool starter;readonly HashSet<int> awarded=new();int nextId;
-        void Start(){flow=FindFirstObjectByType<BattleFlow>();if(flow)flow.RunRestarted+=ResetRun;}
-        void OnDestroy(){if(flow)flow.RunRestarted-=ResetRun;}
+        void Start()
+        {
+            flow = FindFirstObjectByType<BattleFlow>();
+            if (!flow) return;
+            flow.RunRestarted += ResetRun;
+            flow.PhaseChanged += OnPhase;
+            OnPhase(flow.Current);
+        }
+
+        void OnDestroy()
+        {
+            if (!flow) return;
+            flow.RunRestarted -= ResetRun;
+            flow.PhaseChanged -= OnPhase;
+        }
+
+        void OnPhase(BattleFlow.Phase phase)
+        {
+            if (phase != BattleFlow.Phase.Prep || !GameBalance.IsChapterThree(GameProgress.CurrentLevel)) return;
+            int wave = flow.Wave;
+            if (GameBalance.IsChapterThreeBossWave(wave) && awarded.Add(wave))
+                Add((wave / GameBalance.ChapterThreeBossInterval - 1) % 2);
+        }
         void ResetRun(){starter=false;awarded.Clear();Items.Clear();Revision++;}
         void Update()
         {
@@ -28,7 +49,7 @@ namespace Project.Battle
             if(type<0||type>1||Items.Count(i=>!i.EquippedTo)>=10)return false;
             Add(type);return true;
         }
-        void Add(int type){Items.Add(new Item{InstanceId=++nextId,Type=type});Revision++;Debug.Log("[BattleItems] Stage 1-2 received "+BattleItemRecipes.Items[type].Name);}
+        void Add(int type){Items.Add(new Item{InstanceId=++nextId,Type=type});Revision++;Debug.Log("[BattleItems] Received "+BattleItemRecipes.Items[type].Name);}
         bool GrantStarter()
         {
             var board=FindObjectsByType<BattleBoard>(FindObjectsSortMode.None).FirstOrDefault(x=>x.name.ToLowerInvariant().Contains("ally"));
@@ -45,10 +66,28 @@ namespace Project.Battle
             Debug.Log("[BattleItems] Stage 1-2: Crescent Mage + 2 Sickle Militia ready for Dawn Guardian.");return true;
             void Rollback(){foreach(var u in made){board.Remove(u);u.gameObject.SetActive(false);Destroy(u.gameObject);}}
         }
-        public bool Equip(int id,Unit target)
+        public bool Equip(int id,Unit target) => Equip(id,target,out _);
+
+        public bool Equip(int id,Unit target,out int craftedType)
         {
-            if(!flow||flow.Current!=BattleFlow.Phase.Prep||Project.UI.SharedSettings.IsPaused||!target||!target.IsAlive||target.Team!=UnitTeam.Ally||target.Definition.Rank!=Rank.Mythic)return false;
+            craftedType = -1;
+            if(!MythicFusion.Enabled||!flow||flow.Current!=BattleFlow.Phase.Prep||Project.UI.SharedSettings.IsPaused||!target||!target.IsAlive||target.Team!=UnitTeam.Ally||target.Definition.Rank!=Rank.Mythic)return false;
             var item=Items.FirstOrDefault(i=>i.InstanceId==id);if(item==null||item.EquippedTo)return false;
+            for (int i = 0; i < Items.Count; i++)
+            {
+                var equipped = Items[i];
+                if (equipped.EquippedTo != target) continue;
+                int result = BattleItemRecipes.ResultFor(equipped.Type, item.Type);
+                if (result < 0) continue;
+                if (!target.Equipment.Replace(equipped.Type, result)) return false;
+
+                equipped.Type = result;
+                Items.Remove(item);
+                craftedType = result;
+                Revision++;
+                return true;
+            }
+
             item.EquippedTo=target;target.Equipment.Add(item.Type);Revision++;return true;
         }
         public Unit TargetAt(Vector2 screen)
@@ -65,10 +104,11 @@ namespace Project.Battle
         }
         public bool Combine(int source,int target)
         {
-            if(source==target||!flow||flow.Current!=BattleFlow.Phase.Prep||Project.UI.SharedSettings.IsPaused)return false;
+            if(MythicFusion.Enabled||source==target||!flow||flow.Current!=BattleFlow.Phase.Prep||Project.UI.SharedSettings.IsPaused)return false;
             var a=Items.FirstOrDefault(i=>i.InstanceId==source);var b=Items.FirstOrDefault(i=>i.InstanceId==target);if(a==null||b==null||a.EquippedTo||b.EquippedTo)return false;
-            var recipe=BattleItemRecipes.Recipes.FirstOrDefault(r=>(r[0]==a.Type&&r[1]==b.Type)||(r[1]==a.Type&&r[0]==b.Type));if(recipe==null)return false;
-            Items.Remove(a);Items.Remove(b);Add(recipe[2]);return true;
+            int result = BattleItemRecipes.ResultFor(a.Type, b.Type);
+            if (result < 0) return false;
+            Items.Remove(a);Items.Remove(b);Add(result);return true;
         }
     }
 }

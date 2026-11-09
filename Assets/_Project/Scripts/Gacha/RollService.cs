@@ -36,7 +36,13 @@ namespace Project.Gacha
         public bool IsReelPresenting => presenting;
         public bool IsPresenting => presenting || effects && effects.HasPendingChoice;
         RollPayout pending;
-        int successfulRolls;
+        bool AllowBuffs => !GameBalance.IsChapterThree(Meta.GameProgress.CurrentLevel);
+
+        internal Meta.AllyStatPreview PreBattleStats(UnitDefinition definition, UnitTeam team) =>
+            Meta.AllyStatPreview.Read(definition,
+                team == UnitTeam.Ally ? Battle.UnitUpgrades.LevelOf(definition.UnitId) : 1,
+                team == UnitTeam.Ally ? balance : null,
+                team == UnitTeam.Ally && AllowBuffs ? treasures : null);
 
         /// <summary>Bắn khi bấm roll mà không đủ tiền.</summary>
         public event Action NotEnoughCoins;
@@ -63,11 +69,10 @@ namespace Project.Gacha
         void NewRun()
         {
             pending = null;
-            successfulRolls = 0;
             presenting = false;
             if (balance != null) Run?.Reset(balance);
             // SAU Reset: Reset xoá RunBuffs về 0.
-            Meta.TreasureBuffs.Apply(treasures, balance);
+            Meta.TreasureBuffs.Apply(treasures, balance, AllowBuffs);
         }
 
         void Awake()
@@ -80,8 +85,12 @@ namespace Project.Gacha
             }
             rng = seed == 0 ? new System.Random() : new System.Random(seed);
             Run = new RunState(balance);
-            effects=gameObject.AddComponent<Project.Battle.EffectBuffSystem>();effects.Bind(this);
-            Meta.TreasureBuffs.Apply(treasures, balance);
+            if (AllowBuffs)
+            {
+                effects = gameObject.AddComponent<Project.Battle.EffectBuffSystem>();
+                effects.Bind(this);
+            }
+            Meta.TreasureBuffs.Apply(treasures, balance, AllowBuffs);
         }
 
         /// <summary>
@@ -99,9 +108,7 @@ namespace Project.Gacha
                 return null;
             }
 
-            var cells = StageRollPreview.FirstEpicBuff(Project.Meta.GameProgress.CurrentLevel,successfulRolls)
-                ?? SixSlotRollGenerator.Generate(rng, balance.AllyCountWeights);
-            successfulRolls++;
+            var cells = SixSlotRollGenerator.Generate(rng, balance.AllyCountWeights, AllowBuffs);
             var payout = RollResolver.Resolve(cells, balance, rng);
 
             pending = payout;
@@ -121,8 +128,17 @@ namespace Project.Gacha
             pending = null; // Clear before invoking listeners: exactly-once commit.
             Run.AddCoins(payout.CoinAwarded);
             Project.Battle.BattleContribution.Roll(payout);
-            foreach (var b in payout.BuffAdds)
-                if(b.Rank>=Rank.Epic)effects.QueueChoice(b.Rank);else Run.Apply(b);
+            int clover = 0;
+            foreach (var grant in payout.AllyGrants) clover += Meta.EventProgress.CloverFor(grant.Rank);
+            Meta.SaveSystem.Transact(save =>
+            {
+                save.Events.RecordBattleRoll(clover, DateTime.UtcNow);
+                return true;
+            });
+            if (effects)
+                foreach (var b in payout.BuffAdds)
+                    if (b.Rank >= Rank.Epic) effects.QueueChoice(b.Rank);
+                    else Run.Apply(b);
             RewardReady?.Invoke(payout);
         }
         public void FinishPresentation() { presenting = false; }

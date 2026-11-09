@@ -109,7 +109,25 @@ namespace Project.Data
         public int GoldPerLevelReplay = 1000;
         public int KeysPerLevelReplay = 3;
 
-        public int WavesForLevel(int level) => level == 2 ? 10 : WavesPerLevel;
+        public const int ChapterThreeEnemyCount = 8;
+        public const int ChapterThreeBossInterval = 5;
+        public const int ChapterThreeBossMultiplier = 20;
+
+        public static bool IsChapterThree(int level) => level == 3;
+        public static bool IsChapterThreeBossWave(int wave) => wave >= ChapterThreeBossInterval
+            && wave <= DefaultWavesForLevel(3) && wave % ChapterThreeBossInterval == 0;
+        public static int ChapterThreeRegularEnemies(int wave) =>
+            ChapterThreeEnemyCount - (IsChapterThreeBossWave(wave) ? 1 : 0);
+        public static int ChapterThreeHpBonus(int wave) => System.Math.Max(0, wave - 1) * 50;
+        public static int ChapterThreeAttackBonus(int wave) => System.Math.Max(0, wave - 1) * 10;
+
+        public static int DefaultWavesForLevel(int level, int defaultWaves = 3) => level switch
+        {
+            2 => 10,
+            3 => 20,
+            _ => defaultWaves
+        };
+        public int WavesForLevel(int level) => DefaultWavesForLevel(level, WavesPerLevel);
         public int GoldForLevel(int level, bool firstClear) => level == 2 ? 5000 :
             (firstClear ? GoldPerLevelClear : GoldPerLevelReplay);
         public int KeysForLevel(int level, bool firstClear) => level == 2 ? 30 :

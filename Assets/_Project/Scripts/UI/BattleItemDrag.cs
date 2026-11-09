@@ -26,14 +26,15 @@ namespace Project.UI
         public void OnEndDrag(PointerEventData e)
         {
             bool equipped=false;Unit equippedUnit=null;
+            int craftedType = -1;
             if(ghost&&!SharedSettings.IsPaused)
             {
                 var hit=e.pointerCurrentRaycast.gameObject;
                 // Never equip through an inventory/control panel to a unit behind it.
                 if(!hit||(!hit.transform.IsChildOf(transform.parent)&&!hit.GetComponentInParent<Button>()&&hit.name!="Item inventory"))
-                {equippedUnit=Inventory.TargetAt(e.position);equipped=Inventory.Equip(Id,equippedUnit);}
+                {equippedUnit=Inventory.TargetAt(e.position);equipped=Inventory.Equip(Id,equippedUnit,out craftedType);}
             }
-            Cleanup();if(equipped){BattleItemFeedback.Equipped(equippedUnit);Changed?.Invoke();}
+            Cleanup();if(equipped){BattleItemFeedback.Equipped(equippedUnit,craftedType);Changed?.Invoke();}
         }
         void ClearTarget(){if(hovered){var ring=hovered.GetComponent<Project.Visual.PrepUnitRing>();if(ring)ring.EquipmentTarget=false;}hovered=null;}
         void Cleanup(){ClearTarget();IsDragging=false;if(ghost)Destroy(ghost);ghost=null;}

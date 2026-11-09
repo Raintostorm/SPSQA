@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpinSquadAgain · Events UI Review</title>
+<link rel="stylesheet" href="style.css">
+<main class="phone">
+<header><span>SPINSQUAD AGAIN</span><small>UI DEMO</small></header>
+<nav aria-label="Screens">
+ <button data-screen="quest"><img src="quest.png" alt="">Quest</button>
+ <button data-screen="spin" aria-current="page"><img src="spin.png" alt="">Spin!</button>
+ <button data-screen="lucky"><img src="lucky.png" alt="">Lucky Reward</button>
+</nav>
+<section id="quest" hidden>
+ <h1>QUEST</h1>
+ <div class="tabs" id="questTabs"><button>Daily</button><button>Weekly</button><button>Achievement</button></div>
+ <div class="label" id="questTimer"></div>
+ <div id="questMilestones" class="milestones"></div>
+ <div id="questList"></div>
+</section>
+<section id="spin">
+ <h1>SPIN! <button class="info" id="spinGuide" aria-label="Spin guide">i</button></h1>
+ <div class="label">EVENT PREVIEW · 1d 22h</div>
+ <div class="card stage"><div><strong id="stageLabel"></strong><span id="spinProgress"></span></div><div class="meter"><i id="spinMeter"></i></div><button id="preview">Reward Preview</button></div>
+ <div class="wheelBox"><div class="pointer"></div><div class="wheel" id="wheel"></div><img class="hub" src="bone.png" alt=""></div>
+ <div class="wallet"><img src="bone.png" alt=""> <span id="bones"></span> Bone Coin</div>
+ <div class="stepper"><button id="less" aria-label="Lower multiplier">−</button><strong id="multi"></strong><button id="more" aria-label="Raise multiplier">+</button></div>
+ <button id="go" class="primary"></button>
+ <p id="spinResult" class="feedback" aria-live="polite"></p>
+ <button class="sample" id="wave">Simulate wave win · +2 Bone Coin</button>
+</section>
+<section id="lucky" hidden>
+ <h1>LUCKY REWARD <button class="info" id="luckyGuide" aria-label="Lucky Reward guide">i</button></h1>
+ <div class="label">EVENT PREVIEW · 10h 23m</div>
+ <div class="pond"><div id="lilyTrack" tabindex="0" aria-label="Scrollable Lucky Reward milestones"></div></div>
+ <div class="wallet"><img src="lucky.png" alt=""> <span id="clovers"></span> Clover</div>
+ <button id="claimAll" class="primary green">Claim All</button>
+ <p id="luckyResult" class="feedback" aria-live="polite"></p>
+ <div class="label">SIMULATE BATTLE ROLL</div>
+ <div class="tabs" id="rolls"></div>
+</section>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 id="modalTitle"></h2><form method="dialog"><button aria-label="Close">×</button></form></div><div id="modalBody"></div></dialog>
+<script src="demo.js"></script>
+</html>

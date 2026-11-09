@@ -300,18 +300,18 @@ namespace Project.Battle
 
             // Quay chí mạng MỘT LẦN cho cả hai lối đánh. Quay riêng trong
             // FireProjectile thì cận chiến và đánh xa thành hai luật khác nhau.
-            var damage = RollDamage();
-            if (def.IsRanged) FireProjectile(damage, victim);
-            else {victim.TakeDamage(damage, self);self.Mythic.AfterBasicAttack(victim,empoweredAttack);}
+            var damage = RollDamage(out bool critical);
+            if (def.IsRanged) FireProjectile(damage, victim, critical);
+            else {victim.TakeDamage(damage, self, true, critical);self.Mythic.AfterBasicAttack(victim,empoweredAttack);}
         }
 
         /// <summary>Sát thương một nhát, đã quay chí mạng.</summary>
-        float RollDamage()
+        float RollDamage(out bool critical)
         {
             var dmg = self.AttackPower;
             var crit = RunBuffs.Crit(self.Team);
-            if (crit > 0f && Random.value < crit)
-                dmg *= RunBuffs.CritMultiplier;
+            critical=crit > 0f && Random.value < crit;
+            if (critical) dmg *= RunBuffs.CritMultiplier;
             return dmg;
         }
 
@@ -337,14 +337,14 @@ namespace Project.Battle
             cooldownTimer = Cooldown;
         }
 
-        void FireProjectile(float damage, Unit victim)
+        void FireProjectile(float damage, Unit victim, bool critical)
         {
             if (def.ProjectilePrefab == null && self.Mythic.Active)
             {
                 var bolt=new GameObject("Mythic energy bolt");bolt.transform.position=RangedShotStyle.Origin(self,muzzle);
                 var image=bolt.AddComponent<SpriteRenderer>();image.sortingOrder=151;bolt.transform.localScale=Vector3.one*.45f;
                 bolt.AddComponent<MythicProjectileArt>().Bind(self.Mythic.Kind==MythicKind.Clock?"clock-bolt":"elf-bolt");
-                bolt.AddComponent<Projectile>().Launch(victim,damage,8,0,self);return;
+                bolt.AddComponent<Projectile>().Launch(victim,damage,8,0,self,critical);return;
             }
             if (def.ProjectilePrefab == null)
             {
@@ -383,7 +383,7 @@ namespace Project.Battle
             // Truyen "self" de dan biet ai ban: ghi cong luc TRUNG chu khong
             // luc ban. Ghi luc ban thi cu truot van duoc tinh diem.
             p.Launch(victim, damage,
-                     def.ProjectileSpeed, def.ProjectileArcHeight, self);
+                     def.ProjectileSpeed, def.ProjectileArcHeight, self, critical);
         }
 
         void OnSelfDied(Unit _)

@@ -10,19 +10,52 @@ namespace Project.Battle
         readonly List<SpriteRenderer> badges=new();Unit unit;
         public float SpeedBonus{get;private set;}public float StartingMana{get;private set;}
         public float ManaGainMultiplier{get;private set;}=1;
-        bool slashRunning,resolvingSlash;readonly Queue<Vector3> kills=new();
+        static Sprite runicSword;
+        bool slashRunning;readonly Queue<Vector3> kills=new();
         public void Add(int type)
         {
             types.Add(type);
-            switch(type){case 0:SpeedBonus+=.1f;break;case 1:StartingMana+=20;break;case 2:SpeedBonus+=.5f;break;case 3:SpeedBonus+=.1f;StartingMana+=20;break;case 4:StartingMana+=40;ManaGainMultiplier+=.5f;break;}
+            RefreshBonuses();
+        }
+
+        internal bool Replace(int component, int result)
+        {
+            int index = types.IndexOf(component);
+            if (index < 0) return false;
+            types[index] = result;
+            if (index < badges.Count)
+            {
+                badges[index].sprite = Project.Data.BattleItemRecipes.Icon(result);
+                badges[index].name = "Equipped " + Project.Data.BattleItemRecipes.Items[result].Name;
+            }
+            RefreshBonuses();
+            return true;
+        }
+
+        void RefreshBonuses()
+        {
+            SpeedBonus = 0;
+            StartingMana = 0;
+            ManaGainMultiplier = 1;
+            foreach (int type in types)
+            {
+                switch (type)
+                {
+                    case 0: SpeedBonus += .1f; break;
+                    case 1: StartingMana += 20; break;
+                    case 2: SpeedBonus += .5f; break;
+                    case 3: SpeedBonus += .1f; StartingMana += 20; break;
+                    case 4: StartingMana += 40; ManaGainMultiplier += .5f; break;
+                }
+            }
             GetComponent<MythicCombat>()?.RefreshStartingMana();
         }
-        public void OnKill(Unit victim)
+        public void OnBasicAttackKill(Unit victim)
         {
-            if(resolvingSlash||!types.Contains(3)||!victim)return;
+            if(!types.Contains(3)||!victim)return;
             if(!unit)unit=GetComponent<Unit>();
             if(!unit.IsAlive||victim.Team==unit.Team)return;
-            kills.Enqueue(victim.transform.position);if(!slashRunning)StartCoroutine(SlashKills());
+            kills.Enqueue(victim.HitPoint);if(!slashRunning)StartCoroutine(SlashKills());
         }
         IEnumerator SlashKills()
         {
@@ -35,11 +68,37 @@ namespace Project.Battle
                 Unit target=null;float distance=float.MaxValue;
                 foreach(var enemy in UnitRegistry.All)
                 {if(!enemy||!enemy.IsAlive||enemy.Team==unit.Team||!enemy.Mythic.Deployed)continue;float d=(enemy.transform.position-point).sqrMagnitude;if(d<distance){distance=d;target=enemy;}}
-                if(target){Project.Visual.MythicEffect.Play("slash",unit,target.HitPoint,.7f,.25f);resolvingSlash=true;try{target.TakeDamage(unit.AttackPower*.2f,unit,false);}finally{resolvingSlash=false;}}
+                if(target)LaunchRunicSword(point,target);
             }
             kills.Clear();slashRunning=false;
         }
-        void OnDisable(){StopAllCoroutines();kills.Clear();slashRunning=resolvingSlash=false;}
+        void LaunchRunicSword(Vector3 origin,Unit target)
+        {
+            var shot=new GameObject("Runic Kunai projectile");
+            shot.transform.position=origin;
+            var contact=RangedShotStyle.Contact(target,origin);
+            var delta=contact-origin;
+            shot.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(delta.y,delta.x)*Mathf.Rad2Deg);
+            if(Project.UI.SharedSettings.EffectsEnabled)
+            {
+                if(!runicSword)runicSword=Resources.Load<Sprite>("BattleItems/Vfx/runic-sword");
+                if(runicSword)
+                {
+                    var art=shot.AddComponent<SpriteRenderer>();
+                    var body=unit.GetComponent<Project.Visual.FrameUnitVisual>()?.BodyRenderer;
+                    var group=unit.GetComponent<UnityEngine.Rendering.SortingGroup>();
+                    art.sprite=runicSword;
+                    art.sortingLayerID=group?group.sortingLayerID:body?body.sortingLayerID:0;
+                    art.sortingOrder=(group?group.sortingOrder:body?body.sortingOrder:150)+12;
+                    shot.transform.localScale=Vector3.one*(.95f/runicSword.bounds.size.x);
+                }
+            }
+            // Even point-blank kills give the sword time to travel visibly.
+            shot.AddComponent<Projectile>().Launch(target,unit.AttackPower*.2f,12f,.06f,unit,
+                basicAttack:false,impact:Project.Visual.RangedImpactKind.DarkSlash,minFlightTime:.18f);
+        }
+
+        void OnDisable(){StopAllCoroutines();kills.Clear();slashRunning=false;}
         void LateUpdate()
         {
             if(!unit)unit=GetComponent<Unit>();

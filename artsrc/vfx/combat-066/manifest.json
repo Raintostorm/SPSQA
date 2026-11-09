@@ -1,0 +1,72 @@
+{
+  "melee": {
+    "source": "melee-source.png",
+    "cells": 5,
+    "native_y_crop": [
+      165,
+      510
+    ],
+    "common_scale": 0.48068669527896996,
+    "clean_frames_used": 4,
+    "replaced_noisy_endpoints": 1,
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "impact": {
+    "source": "impact-source.png",
+    "cells": 4,
+    "native_y_crop": [
+      118,
+      546
+    ],
+    "common_scale": 0.38956521739130434,
+    "clean_frames_used": 3,
+    "replaced_noisy_endpoints": 1,
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "crit": {
+    "source": "crit-source.png",
+    "cells": 6,
+    "native_y_crop": [
+      197,
+      532
+    ],
+    "common_scale": 0.7309644670050761,
+    "clean_frames_used": 4,
+    "replaced_noisy_endpoints": 2,
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "shield": {
+    "source": "shield-source.png",
+    "cells": 4,
+    "native_y_crop": [
+      145,
+      568
+    ],
+    "common_scale": 0.38956521739130434,
+    "clean_frames_used": 3,
+    "replaced_noisy_endpoints": 1,
+    "pivot": [
+      0.5,
+      0.5
+    ]
+  },
+  "heal": {
+    "vector_rebuild": "rounded colored plus layers, generated sheet is style reference; discard noisy fade art",
+    "size": 256,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "ground_ring": "stationary",
+    "small_pluses": 3
+  }
+}

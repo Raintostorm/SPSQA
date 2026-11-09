@@ -13,7 +13,7 @@ namespace Project.Visual
             var frame=unit.GetComponent<FrameUnitVisual>();if(!frame||!frame.BodyRenderer)return;
             var fx=unit.gameObject.AddComponent<MergeReveal>();fx.body=frame.BodyRenderer;
             fx.size=fx.body.transform.localScale;
-            SkillEffects.RecruitArrival(unit.transform.position,.8f,PrepUnitRing.ColorForRank(unit.Definition.Rank),.55f);
+            SkillEffects.RecruitArrival(unit,PrepUnitRing.ColorForRank(unit.Definition.Rank),.55f);
             fx.Draw(0);
         }
         void Update()

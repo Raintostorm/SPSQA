@@ -85,6 +85,8 @@ namespace Project.Visual
         // Consumers must use the animated body, not the empty legacy renderer
         // on the prefab root or the health-bar renderers.
         public SpriteRenderer BodyRenderer => target;
+        internal Vector3 RestBodyPosition => target && target.transform != transform
+            ? target.transform.parent.TransformPoint(restLocal) : transform.position;
         public bool EmpoweredAttack { get; set; }
         UnitAnimationSet.Clip AttackClip => EmpoweredAttack && set != null && set.EmpoweredAttack != null && set.EmpoweredAttack.IsValid ? set.EmpoweredAttack : set?.Attack;
 

@@ -61,6 +61,13 @@ namespace Project.UI
         // Text → đã chọn Body chưa. Xoá mỗi lần nạp scene nên Text đã huỷ không đọng lại.
         static readonly Dictionary<Text, bool> roles = new();
 
+        public static void SetRole(Text text, bool isBody = false)
+        {
+            roles[text] = isBody;
+            text.font = isBody ? Body : Display;
+            text.fontStyle = FontStyle.Normal;
+        }
+
         public static void Apply(Text t)
         {
             if (!t || string.IsNullOrEmpty(t.text)) return;

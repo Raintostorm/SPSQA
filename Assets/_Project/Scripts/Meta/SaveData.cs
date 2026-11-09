@@ -40,6 +40,7 @@ namespace Project.Meta
         /// </summary>
         public int RollsSinceLegendary;
         public int SummonsSinceLegendary;
+        public EventProgress Events = new();
         public string DailyShopDay;
         public List<ShopOffer> DailyShopOffers = new();
         [Serializable] public sealed class ShopOffer

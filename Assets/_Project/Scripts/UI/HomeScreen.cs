@@ -107,16 +107,14 @@ namespace Project.UI
         {
             var go=new GameObject("SelectChapter",typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(transform,false);
             selectChapterButton=go.GetComponent<Button>();
-            // UI-009: truoc day la lieu + chu troi giua bai co, trong nhu vat trang tri. Gio la nut tron
-            // (cung bo SmallButtons) dung canh BATTLE, ro la nut bam.
-            var plate=go.GetComponent<Image>();plate.sprite=Resources.Load<Sprite>("SmallButtons/navy");plate.preserveAspect=true;plate.color=plate.sprite?Color.white:Color.clear;
-            selectChapterButton.transition=Selectable.Transition.SpriteSwap;selectChapterButton.spriteState=new SpriteState{pressedSprite=Resources.Load<Sprite>("SmallButtons/navy-pressed")};
+            go.GetComponent<Image>().color = Color.clear;
             Place(selectChapterButton,new Vector2(.5f,0),new Vector2(-445,240),new Vector2(170,170));
             selectChapterButton.onClick.AddListener(()=>{selecting=true;Refresh();});
             var icon=new GameObject("Tent",typeof(RectTransform),typeof(Image)).GetComponent<Image>();icon.transform.SetParent(go.transform,false);icon.sprite=Resources.Load<Sprite>("SharedUI/home");icon.preserveAspect=true;icon.raycastTarget=false;
-            Place(icon,Vector2.one*.5f,new Vector2(0,6),new Vector2(112,112));
+            selectChapterButton.targetGraphic = icon;
+            Place(icon,Vector2.one*.5f,new Vector2(0,17),new Vector2(112,112));
             var label=new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();label.transform.SetParent(go.transform,false);label.font=UiFonts.Display;label.text="Chapters";label.fontSize=32;label.fontStyle=FontStyle.Bold;label.color=Color.white;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
-            Place(label,Vector2.one*.5f,new Vector2(0,-108),new Vector2(240,46));OutlineText(label);
+            Place(label,Vector2.one*.5f,new Vector2(0,-54),new Vector2(170,46));OutlineText(label);
         }
 
         void SetSecondaryStyle(Button button)
@@ -231,7 +229,7 @@ namespace Project.UI
         void Refresh()
         {
             if (chapterLabel != null) chapterLabel.text = $"Chapter 1-{selectedLevel}";
-            if(waveCount){waveCount.text=$"{(balance?balance.WavesForLevel(selectedLevel):selectedLevel==2?10:3)}";waveCount.gameObject.SetActive(!selecting);}
+            if(waveCount){waveCount.text=$"{(balance?balance.WavesForLevel(selectedLevel):Data.GameBalance.DefaultWavesForLevel(selectedLevel))}";waveCount.gameObject.SetActive(!selecting);}
             if(waveHeading)waveHeading.gameObject.SetActive(!selecting);
             if(chapterBadge)chapterBadge.gameObject.SetActive(!selecting);
             if(selectChapterButton)selectChapterButton.gameObject.SetActive(!selecting);

@@ -94,7 +94,7 @@ namespace Project.Battle
             if(!flow||flow.Current!=BattleFlow.Phase.Fighting){healTimer=0;return;}
             healTimer+=Time.deltaTime;
             if(healTimer<1)return;healTimer-=1;
-            foreach(var u in UnitRegistry.All)if(Inside(u,EffectBuffKind.BloodTile)){u.Heal(u.MaxHp*EffectBuffMath.HealFraction(Level(EffectBuffKind.BloodTile)),true);Project.Visual.SkillEffects.Ring(u.transform.position,.23f,new Color(.2f,1,.4f),.35f);}
+            foreach(var u in UnitRegistry.All)if(Inside(u,EffectBuffKind.BloodTile))u.Heal(u.MaxHp*EffectBuffMath.HealFraction(Level(EffectBuffKind.BloodTile)),true);
         }
         void TilePhase(BattleFlow.Phase phase)
         {

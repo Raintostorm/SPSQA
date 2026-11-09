@@ -79,6 +79,7 @@ namespace Project.Meta
                 save.TreasureKeys = checked(save.TreasureKeys + reward.Keys);
                 save.Gems = checked(save.Gems + reward.Gems);
                 if (reward.FirstTime) save.HighestLevelUnlocked = level + 1;
+                save.Events.RecordVictory(System.DateTime.UtcNow);
                 return true;
             });
             if (!reward.Saved) reward = new ClearReward { FirstTime = reward.FirstTime };
@@ -114,7 +115,9 @@ namespace Project.Meta
             {
                 if (save.TreasureKeys < count) return false;
                 save.TreasureKeys -= count;
-                return TreasureRoll.RollInto(save, count, db, balance, rng, got);
+                if (!TreasureRoll.RollInto(save, count, db, balance, rng, got)) return false;
+                save.Events.RecordRelics(count, System.DateTime.UtcNow);
+                return true;
             });
             results = ok ? got : new List<TreasureRoll.Result>();
             return ok;

@@ -49,8 +49,12 @@ namespace Project.Battle
         public LegendaryCombat Combat { get; private set; }
         public EffectBuffUnit Effects { get; private set; }
         public MythicCombat Mythic { get; private set; }
+        public float Shield => (Effects ? Effects.Shield : 0f)
+            + (Combat ? Combat.Shield : 0f) + (Mythic ? Mythic.Shield : 0f);
         bool finalRemoval;
         float summonedHp = -1f, summonedAttack = -1f;
+        internal float? SummonedHp => summonedHp >= 0f ? summonedHp : null;
+        internal float? SummonedAttack => summonedAttack >= 0f ? summonedAttack : null;
 
         // Nhân buff TẠI CHỖ ĐỌC, không nhân một lần lúc spawn: buff mua ở
         // wave 3 phải ăn vào cả lính đã đứng trên sân từ wave 1. Nhân lúc
@@ -182,15 +186,15 @@ namespace Project.Battle
             CurrentHp = Mathf.Min(MaxHp, CurrentHp + amount);
             float restored=CurrentHp-before;
             Healing += restored;
-            if(restored>0)Project.Visual.DamagePopup.ShowHealing(HitPoint,restored);
-            else if(showWhenFull)Project.Visual.DamagePopup.ShowHealingFull(HitPoint,amount);
+            if(restored>0){Project.Visual.DamagePopup.ShowHealing(HitPoint,restored);Project.Visual.CombatAccent066.PlayHealing(this); }
+            else if(showWhenFull){Project.Visual.DamagePopup.ShowHealingFull(HitPoint,amount);Project.Visual.CombatAccent066.PlayHealing(this);}
         }
 
         /// <summary>
         /// <paramref name="source"/> là con gây ra đòn này — dùng để ghi công
         /// vào bảng chỉ số. Truyền null cho sát thương không của ai (bẫy, độc).
         /// </summary>
-        public void TakeDamage(float amount, Unit source = null, bool basicAttack = true)
+        public void TakeDamage(float amount, Unit source = null, bool basicAttack = true, bool critical = false, bool projectileImpact = false)
         {
             // Hai con cùng đánh trúng trong một frame: cú thứ hai phải rơi vào
             // hư không. Thiếu dòng này thì Died bắn hai lần và mọi thứ đang
@@ -208,9 +212,13 @@ namespace Project.Battle
                 source.Combat?.BasicHit();
                 Combat?.ReceiveBasicHit();
             }
+            float beforeShield=amount;
             amount=Effects.Absorb(amount);
             if (Combat != null) amount = Combat.Absorb(amount);
             if (Mythic != null) amount = Mythic.Absorb(amount);
+            if(amount<beforeShield&&!projectileImpact&&(!basicAttack||source==null||!source.Definition||!source.Definition.IsRanged))
+                Project.Visual.CombatAccent066.Play("shield",HitPoint+Vector3.right*(source&&source.transform.position.x<transform.position.x?-.2f:.2f),.7f);
+            // Ranged shield feedback is emitted at the projectile contact snapshot, exactly once.
             if (amount <= 0f) return;
 
             // Ghi cong theo so MAU THAT SU MAT, khong theo so dinh gay: con
@@ -229,6 +237,9 @@ namespace Project.Battle
             // thi truoc day khong bao gio thay damage cua allies. Skill van mau tim.
             // Already-dead targets return at the top, before any feedback or damage bookkeeping.
             Project.Visual.DamagePopup.Show(HitPoint,real,team,!basicAttack);
+            if(critical)Project.Visual.CombatAccent066.Play("crit",HitPoint,1.05f);
+            else if(basicAttack&&source&&source.Definition&&!source.Definition.IsRanged)
+                Project.Visual.CombatAccent066.Play("impact",HitPoint,.5f);
 
             // Hut mau theo MAU THAT MAT, khong theo so dinh gay. Danh vao
             // con sap chet con 5 mau ma hoi theo 200 thi hut mau thanh ra
@@ -252,7 +263,7 @@ namespace Project.Battle
             CurrentHp = 0f;
             Die();
             if(source&&source!=this&&source.Team!=team&&EffectBuffSystem.Current)EffectBuffSystem.Current.OnDamage(source,this,basicAttack,!IsAlive);
-            if(!IsAlive&&source&&source!=this&&source.Team!=team)source.Equipment?.OnKill(this);
+            if(basicAttack&&!IsAlive&&source&&source!=this&&source.Team!=team)source.Equipment?.OnBasicAttackKill(this);
         }
 
         public void Promote(UnitDefinition next)

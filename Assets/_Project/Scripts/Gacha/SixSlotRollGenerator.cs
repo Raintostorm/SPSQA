@@ -15,11 +15,9 @@ namespace Project.Gacha
     public static class SixSlotRollGenerator
     {
         public static RollCellKind[] Generate(
-        Random rng,
-        int[] allyCountWeights
-)
+            Random rng, int[] allyCountWeights, bool allowBuffs = true)
         {
-            var (coin, ally, buff) = PickPartitionTripleWeighted(rng, allyCountWeights);
+            var (coin, ally, buff) = PickPartitionTripleWeighted(rng, allyCountWeights, allowBuffs);
 
             var kinds = new List<RollCellKind>(6);
             for (var i = 0; i < coin; i++)
@@ -38,8 +36,7 @@ namespace Project.Gacha
         }
 
         static (int coin, int ally, int buff) PickPartitionTripleWeighted(
-        Random rng,
-        int[] allyCountWeights
+        Random rng, int[] allyCountWeights, bool allowBuffs
 )
 {
         if (allyCountWeights == null || allyCountWeights.Length != 7)
@@ -56,7 +53,7 @@ namespace Project.Gacha
         {
             for (var a = 0; a <= 6; a++)
             {
-                for (var b = 0; b <= 6; b++)
+                for (var b = 0; b <= (allowBuffs ? 6 : 0); b++)
                 {
                 if (c + a + b != 6)
                     continue;

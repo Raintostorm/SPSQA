@@ -46,6 +46,7 @@ namespace Project.UI
         GameObject infoPopup;
         int selected, step, direction = 1;
         float timer, pixelsPerUnit;
+        UnitLevelUp upgradeFx;
         UnitAnimationSet.Clip clip;
 
         public static bool Install(Transform parent, UnitDefinition[] roster, GameBalance balance, TreasureDatabase treasures)
@@ -225,6 +226,7 @@ namespace Project.UI
         }
         void Select(int index)
         {
+            ClearUpgradeFx();
             selected=index;step=0;direction=1;timer=0;
             var def=units[index];clip=def.Animations?.Idle;
             var first=clip!=null&&clip.IsValid?clip.FrameAt(0):def.Portrait;
@@ -290,10 +292,25 @@ namespace Project.UI
             var dim=Box(page,"StatInfoPopup",0,0,1040,2200,new Color(0,0,0,.8f));infoPopup=dim.gameObject;
             var panel=Box(dim.transform,"InfoPanel",0,650,920,680,Color.white);BattleUiSkin.Skin(panel,BattleUiSkin.Navy);UiPop.Play(panel);
             Label(panel.transform,"STAT DETAILS",0,45,840,90,48);
-            Label(panel.transform,"Permanent stats include relics.\nTemporary battle buffs are excluded.\n\nATK SPD: attacks per second,\nincluding animation and cooldown.\nGreen + values show next-level gains.",0,165,820,350,36);
+            Label(panel.transform,"Pre-battle totals include current\nunit level and relics.\n\nATK SPD includes animation and cooldown.\nGreen + values show next-level gains.",0,165,820,350,36);
             var close=ScreenChrome.Action(Button(panel.transform,"Close",0,525,800,120,BattleUiSkin.Blue,()=>{Destroy(infoPopup);infoPopup=null;}),ScreenChrome.Role.Cancel);Label(close.transform,"Close",0,0,780,120,42);
         }
-        void Buy(){if(AllySummon.TryUpgrade(units[selected].UnitId,balance)){Refresh();UnitLevelUp.Play(actor);UiPulse.Play(level);}}
+        void ClearUpgradeFx()
+        {
+            if (!upgradeFx) return;
+            upgradeFx.gameObject.SetActive(false);
+            Destroy(upgradeFx.gameObject);
+            upgradeFx = null;
+        }
+
+        void Buy()
+        {
+            if (!AllySummon.TryUpgrade(units[selected].UnitId,balance)) return;
+            Refresh();
+            ClearUpgradeFx();
+            upgradeFx = UnitLevelUp.Play(actor, clip != null && clip.IsValid ? clip.FrameAt(0) : actor.sprite, pixelsPerUnit);
+            UiPulse.Play(level);
+        }
         void Update()
         {
             if(page)

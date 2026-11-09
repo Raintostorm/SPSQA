@@ -38,20 +38,29 @@ namespace Project.UI
         RectTransform ground, pillar, chevron; readonly List<RectTransform> stars = new List<RectTransform>();
         readonly List<float> angles = new List<float>();
         float s, head, elapsed;
+        Image actor;
 
         // actor: Image nhan vat, pivot dat o chan (AllyUpgradeView.Draw lay pivot that cua frame).
-        public static void Play(Image actor)
+        public static UnitLevelUp Play(Image actor, Sprite idle, float previewPixelsPerUnit)
         {
-            if (!actor || !actor.enabled) return;
+            if (!actor || !actor.enabled || !idle || !SharedSettings.EffectsEnabled) return null;
             var at = actor.rectTransform;
-            var root = Fx.Overlay(actor, "UnitLevelUp", at.position); if (!root) return;
+            var root = Fx.Overlay(actor, "UnitLevelUp", at.position); if (!root) return null;
             var fx = root.gameObject.AddComponent<UnitLevelUp>();
-            // Doi toa do preview (than quan cao ~220px) sang co that cua quan tren man.
-            float height = at.rect.height * (1 - at.pivot.y) * at.lossyScale.y / root.lossyScale.y;
-            fx.s = Mathf.Max(.4f, height / 220f); fx.head = height;
-            fx.pillar = Fx.Layer(root, Fx.Load("LevelUp/lu-pillar"), new Vector2(210, 420) * fx.s, Gold);
+            fx.actor = actor;
+            float pxX = previewPixelsPerUnit * Mathf.Abs(at.lossyScale.x / root.lossyScale.x);
+            float pxY = previewPixelsPerUnit * Mathf.Abs(at.lossyScale.y / root.lossyScale.y);
+            float width = idle.bounds.size.x * pxX;
+            float height = idle.bounds.size.y * pxY;
+            fx.s = Mathf.Max(.2f, height / 220f); fx.head = idle.bounds.max.y * pxY;
+            fx.pillar = Fx.Layer(root, Fx.Load("LevelUp/lu-pillar"), new Vector2(width * 1.12f, height * 1.65f), Gold);
             if (fx.pillar) { fx.pillar.pivot = new Vector2(.5f, 0); fx.pillar.anchoredPosition = new Vector2(0, -10 * fx.s); }
-            fx.ground = Fx.Layer(root, Fx.Load("LevelUp/lu-ground"), new Vector2(260, 87) * fx.s, Gold);
+            // The visible ellipse covers 640 × 152 pixels of the 768 × 256 canvas.
+            float footWidth = width * .88f;
+            float footDepth = Mathf.Min(footWidth * .28f, height * .30f);
+            var ringCanvas = new Vector2(footWidth * 1.14f * 768f / 640f,
+                footDepth * 1.14f * 256f / 152f);
+            fx.ground = Fx.Layer(root, Fx.Load("LevelUp/lu-ground"), ringCanvas, Gold);
             if (fx.ground) fx.ground.SetAsFirstSibling();
             var big = Fx.Load("LevelUp/lu-star"); var small = Fx.Load("LevelUp/lu-star-small") ?? big;
             for (int i = 0; i < 8; i++)
@@ -61,9 +70,16 @@ namespace Project.UI
             }
             fx.chevron = Fx.Layer(root, Fx.Load("LevelUp/lu-chevron"), Vector2.one * 70 * fx.s, Color.white);
             fx.Tick(0);
+            return fx;
         }
 
-        void Update() { elapsed += Time.unscaledDeltaTime; Tick(elapsed); if (elapsed >= Duration) Destroy(gameObject); }
+        void Update()
+        {
+            if (!actor || !actor.isActiveAndEnabled || !SharedSettings.EffectsEnabled) { Destroy(gameObject); return; }
+            transform.position = actor.rectTransform.position;
+            elapsed += Time.unscaledDeltaTime; Tick(elapsed);
+            if (elapsed >= Duration) Destroy(gameObject);
+        }
 
         void Tick(float t)
         {
@@ -93,7 +109,7 @@ namespace Project.UI
     public sealed class RelicShine : MonoBehaviour
     {
         const float Duration = .72f;
-        RectTransform stripe, glint; float width, elapsed;
+        RectTransform stripe, glint; float width, elapsed; Vector2 center;
 
         public static void Play(Image icon)
         {
@@ -104,11 +120,13 @@ namespace Project.UI
             mask.SetParent(r, false); mask.anchorMin = Vector2.zero; mask.anchorMax = Vector2.one; mask.offsetMin = mask.offsetMax = Vector2.zero;
             var m = mask.GetComponent<Image>(); m.sprite = icon.sprite; m.preserveAspect = icon.preserveAspect; m.raycastTarget = false;
             mask.GetComponent<Mask>().showMaskGraphic = false;
-            var fx = mask.gameObject.AddComponent<RelicShine>(); fx.width = r.rect.width;
-            fx.stripe = Fx.Layer(mask, Fx.Load("Relic/shine-sweep"), new Vector2(r.rect.width * .5f, r.rect.height * 1.4f), new Color(1, 1, 1, .8f));
+            var visible = SpriteFit.Visible(icon.sprite);
+            var fx = mask.gameObject.AddComponent<RelicShine>(); fx.width = r.rect.width * visible.width;
+            fx.center = Vector2.Scale(visible.center - Vector2.one * .5f, r.rect.size);
+            fx.stripe = Fx.Layer(mask, Fx.Load("Relic/shine-sweep"), new Vector2(fx.width * .5f, r.rect.height * visible.height * 1.4f), new Color(1, 1, 1, .8f));
             if (fx.stripe) fx.stripe.localEulerAngles = new Vector3(0, 0, -30);
             fx.glint = Fx.Layer(r, Fx.Load("Relic/glint"), Vector2.one * 35, Color.white);
-            if (fx.glint) fx.glint.anchoredPosition = new Vector2(r.rect.width * .38f, r.rect.height * .38f);
+            if (fx.glint) fx.glint.anchoredPosition = Vector2.Scale(visible.max - Vector2.one * .5f, r.rect.size);
             fx.Tick(0);
         }
 
@@ -116,7 +134,7 @@ namespace Project.UI
 
         void Tick(float t)
         {
-            if (stripe) { stripe.anchoredPosition = new Vector2(Mathf.Lerp(-.6f, .6f, Fx.Smooth(0, .35f, t)) * width, 0); Fx.Alpha(stripe, t < .35f ? .8f : 0); }
+            if (stripe) { stripe.anchoredPosition = center + new Vector2(Mathf.Lerp(-.7f, .7f, Fx.Smooth(0, .35f, t)) * width, 0); Fx.Alpha(stripe, t < .35f ? .8f : 0); }
             if (glint)
             {
                 float u = Mathf.Clamp01((t - .30f) / .35f), wave = Mathf.Sin(u * Mathf.PI);

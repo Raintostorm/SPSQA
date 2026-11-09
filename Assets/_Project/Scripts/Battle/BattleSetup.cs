@@ -38,7 +38,15 @@ namespace Project.Battle
         [SerializeField] bool useChapterOneSlimes = true;
         ChapterOneSlimes slimeRoster;
 
-        void OnDestroy() => slimeRoster?.Dispose();
+        Unit waveBoss;
+        UnitDefinition fallbackBoss;
+        static bool ChapterThree => GameBalance.IsChapterThree(Project.Meta.GameProgress.CurrentLevel);
+
+        void OnDestroy()
+        {
+            slimeRoster?.Dispose();
+            if (fallbackBoss) Destroy(fallbackBoss);
+        }
 
         UnitDefinition EnemyFor(int slot, int wave, bool special)
         {
@@ -84,6 +92,8 @@ namespace Project.Battle
         /// </summary>
         void OnPhase(BattleFlow.Phase phase)
         {
+            if (phase == BattleFlow.Phase.Marching && ChapterThree)
+                SetBossStats();
             if (phase != BattleFlow.Phase.Prep) return;
             if (flow.Wave <= 1) return;          // wave 1 da sinh o Awake
             if (enemyBoard == null || spawner == null) return;
@@ -102,6 +112,11 @@ namespace Project.Battle
         {
             var multiplier = Project.Meta.GameProgress.CurrentLevel == 2 ? 2 : 1;
             if (enemies == null || enemies.Length == 0) return;
+            if (ChapterThree)
+            {
+                SpawnChapterThree(wave);
+                return;
+            }
             var baseWave = new List<Entry>();
             for (var i = 0; i < enemies.Length; i++)
             {
@@ -123,6 +138,53 @@ namespace Project.Battle
                 pick.Add(new Entry { definition = EnemyFor(i % enemies.Length,wave,false), count = multiplier });
             }
             SpawnSide(pick.ToArray(), enemyBoard, UnitTeam.Enemy);
+        }
+
+        void SpawnChapterThree(int wave)
+        {
+            waveBoss = null;
+            bool bossWave = GameBalance.IsChapterThreeBossWave(wave);
+            int regularCount = GameBalance.ChapterThreeRegularEnemies(wave);
+            for (int i = 0; i < regularCount; i++)
+            {
+                var definition = EnemyFor(i, wave, false);
+                var unit = SpawnSide(new[] { new Entry { definition = definition, count = 1 } }, enemyBoard, UnitTeam.Enemy);
+                if (unit)
+                    unit.SetSummonedStats(definition.BaseHp + GameBalance.ChapterThreeHpBonus(wave),
+                        definition.BaseAttack + GameBalance.ChapterThreeAttackBonus(wave));
+            }
+            if (!bossWave) return;
+
+            var boss = slimeRoster?.Pick(0, wave, wave, true);
+            if (!boss)
+            {
+                if (!fallbackBoss)
+                {
+                    fallbackBoss = Instantiate(EnemyFor(0, wave, false));
+                    fallbackBoss.EnemyTier = UnitDefinition.EnemyClass.Boss;
+                    fallbackBoss.DisplayName = "Boss";
+                }
+                boss = fallbackBoss;
+            }
+            waveBoss = SpawnSide(new[] { new Entry { definition = boss, count = 1 } }, enemyBoard, UnitTeam.Enemy);
+            SetBossStats();
+        }
+
+        void SetBossStats()
+        {
+            if (!waveBoss) return;
+            float hp = 0, attack = 0;
+            for (int row = 0; row < allyBoard.Grid.Rows; row++)
+            for (int col = 0; col < allyBoard.Grid.Cols; col++)
+            foreach (var unit in allyBoard.UnitsAt(row, col))
+            {
+                if (!unit || !unit.IsAlive || unit.Team != UnitTeam.Ally) continue;
+                hp = Mathf.Max(hp, unit.MaxHp);
+                attack = Mathf.Max(attack, unit.AttackPower);
+            }
+            if (hp > 0)
+                waveBoss.SetSummonedStats(hp * GameBalance.ChapterThreeBossMultiplier,
+                    attack * GameBalance.ChapterThreeBossMultiplier);
         }
 
         void Awake()
@@ -147,15 +209,6 @@ namespace Project.Battle
                 slimeRoster = new ChapterOneSlimes(templates);
             }
             SpawnSide(allies,  allyBoard,  UnitTeam.Ally);
-            // Temporary Chapter 1-3 starter requested for live buff / mana VFX testing.
-            // Run-only unit: no unlock, shards, level or save changes.
-            if (Project.Meta.GameProgress.CurrentLevel == 3)
-                foreach (var definition in MythicCatalog.All)
-                    if (definition.Mythic == MythicKind.Guardian)
-                    {
-                        SpawnSide(new[]{new Entry{definition=definition,count=1}},allyBoard,UnitTeam.Ally);
-                        break;
-                    }
             SpawnEnemies(1);
         }
 

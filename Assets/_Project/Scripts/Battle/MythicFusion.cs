@@ -11,6 +11,7 @@ namespace Project.Battle
         [Serializable] public class Recipe {public string mythic;public string[] ingredients;}
         [Serializable] class Book {public Recipe[] recipes;}
         static Recipe[] recipes;
+        public static bool Enabled => !GameBalance.IsChapterThree(GameProgress.CurrentLevel);
         public static int Limit=>2+Mathf.Max(0,SaveSystem.Current.FindItem(CapacityRelic)?.Level??0)/2;
         public static int Count {get{int n=0;foreach(var u in UnitRegistry.All)if(u&&u.Team==UnitTeam.Ally&&u.Definition&&u.Definition.Rank==Rank.Mythic)n++;return n;}}
         public static Recipe For(UnitDefinition output)
@@ -21,6 +22,7 @@ namespace Project.Battle
         public static bool CanFuse(BattleBoard board,UnitDefinition output,out List<Unit> chosen,out string reason)
         {
             chosen=new List<Unit>();if(!board||!output||output.Rank!=Rank.Mythic){reason="Invalid fusion request";return false;}var flow=UnityEngine.Object.FindFirstObjectByType<BattleFlow>();
+            if(!Enabled){reason="Mythic unavailable in this chapter";return false;}
             if(!flow||flow.Current!=BattleFlow.Phase.Prep){reason="Preparation only";return false;}
             if(Count>=Limit){reason="Mythic limit reached";return false;}
             if(!MatchIngredients(board,output,out chosen,out reason))return false;

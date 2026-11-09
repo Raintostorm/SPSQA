@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 namespace Project.Visual
 {
     /// <summary>Generated effect-only sprites. Gameplay remains in LegendaryCombat.</summary>
+    [DefaultExecutionOrder(10010)]
     public sealed class LegendSkillArt : MonoBehaviour
     {
         Sprite[] frames;
@@ -40,7 +41,7 @@ namespace Project.Visual
             { gameObject.SetActive(false); Destroy(gameObject); }
         }
         void OnDestroy() { if (flow) flow.PhaseChanged -= OnPhase; }
-        void Update()
+        void LateUpdate()
         {
             elapsed += Time.deltaTime;
             if (!owner || !owner.IsAlive || elapsed >= duration ||
@@ -53,8 +54,8 @@ namespace Project.Visual
             var step = shield ? (elapsed < .3f ? Mathf.Min(3, (int)(elapsed/.075f)) :
                 4 + (int)((elapsed-.3f)/.3f)%2) : Mathf.Min(5,(int)(elapsed/duration*6));
             image.sprite = frames[step];
-            transform.position = shield ? owner.HitPoint : origin;
-            transform.localScale = Vector3.one * width;
+            if (shield) UnitEffectFit.For(owner).PlaceShield(transform, image.sprite, Vector2.one, Vector2.one * .5f);
+            else { transform.position = origin; transform.localScale = Vector3.one * width; }
             var sorting = owner.GetComponent<SortingGroup>();
             if (sorting) { image.sortingLayerID = sorting.sortingLayerID; image.sortingOrder = sorting.sortingOrder + 2; }
             image.color = new Color(1,1,1,shield ? .65f : 1f);

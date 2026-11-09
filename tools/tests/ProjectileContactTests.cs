@@ -22,6 +22,11 @@ class ProjectileContactTests
   RangedImpact.Reset();var shooter=new Unit();enemy=Enemy();shot=Shot(enemy,shooter);shooter.IsAlive=false;shot.Advance(1.1f);Check(enemy.Hits==1,"shooter death does not cancel its shot");
   RangedImpact.Reset();enemy=Enemy();shot=Shot(enemy);enemy.Team=Project.Data.UnitTeam.Ally;shot.Advance(1.1f);Check(enemy.Hits==0&&RangedImpact.Count==0,"no damage after allegiance change");
   UnityEngine.Object.Flow=new BattleFlow{Current=BattleFlow.Phase.Prep};enemy=Enemy();shot=Shot(enemy);shot.Advance(2);Check(enemy.Hits==0&&shot.gameObject.Destroyed,"no projectile leaks into Prep");
+  UnityEngine.Object.Flow=null;RangedImpact.Reset();enemy=Enemy();var criticalShot=new Projectile();criticalShot.Launch(enemy,20,10,0,new Unit(),true);criticalShot.Advance(1.1f);Check(enemy.Hits==1&&enemy.LastCritical,"critical visual metadata survives flight and arrives once");
+  RangedImpact.Reset();enemy=Enemy(.03f);var itemShot=new Projectile();
+  itemShot.Launch(enemy,20,12,0,new Unit(),basicAttack:false,impact:RangedImpactKind.Arrow,minFlightTime:.18f);
+  itemShot.Advance(.09f);Check(enemy.Hits==0&&RangedImpact.Count==0,"nearby target still waits for visible item flight");
+  itemShot.Advance(.1f);Check(enemy.Hits==1&&!enemy.LastBasic&&enemy.LastProjectile&&enemy.LastDamage==20,"secondary damage arrives once and is not a basic hit");
   Console.WriteLine("PASS: actual Projectile follows moving original target; single contact; death endpoint; instant revival protection; shield impact; lethal hit; shooter death; allegiance and phase cleanup.");
  }
  static void ObjectForTest(){UnityEngine.Object.Flow=null;RangedImpact.Reset();}
@@ -46,7 +51,7 @@ namespace Project.Battle
 {
  public class BattleFlow:UnityEngine.Object{public enum Phase{Prep,Marching,Fighting}public Phase Current;}
  public class Mythic{public bool Deployed=true;}
- public class Unit:UnityEngine.MonoBehaviour{public bool IsAlive=true,Shield,Lethal;public int Hits;public Project.Data.UnitTeam Team;public Mythic Mythic=new Mythic();public Project.Data.UnitDefinition Definition=new Project.Data.UnitDefinition();public UnityEngine.Vector3 HitPoint=>transform.position;public event Action<Unit> LifeEnded;public void EndLife(bool revive){LifeEnded?.Invoke(this);IsAlive=revive;}public void TakeDamage(float d,Unit s){Hits++;Shield=false;if(Lethal)EndLife(false);}}
+ public class Unit:UnityEngine.MonoBehaviour{public bool IsAlive=true,Shield,Lethal;public int Hits;public bool LastCritical,LastBasic,LastProjectile;public float LastDamage;public Project.Data.UnitTeam Team;public Mythic Mythic=new Mythic();public Project.Data.UnitDefinition Definition=new Project.Data.UnitDefinition();public UnityEngine.Vector3 HitPoint=>transform.position;public event Action<Unit> LifeEnded;public void EndLife(bool revive){LifeEnded?.Invoke(this);IsAlive=revive;}public void TakeDamage(float d,Unit s,bool basicAttack=true,bool critical=false,bool projectileImpact=false){Hits++;LastBasic=basicAttack;LastProjectile=projectileImpact;LastDamage=d;LastCritical=critical;Shield=false;if(Lethal)EndLife(false);}}
  public static class RangedShotStyle{public static RangedImpactKind Kind(Project.Data.UnitDefinition d)=>RangedImpactKind.Arrow;public static bool Shielded(Unit u)=>u.Shield;public static UnityEngine.Vector3 Contact(Unit u,UnityEngine.Vector3 from)=>u.HitPoint+(u.Shield?new UnityEngine.Vector3(-.25f,0,0):new UnityEngine.Vector3());}
 }
 namespace Project.Visual

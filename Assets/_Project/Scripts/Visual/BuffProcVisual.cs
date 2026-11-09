@@ -11,7 +11,7 @@ namespace Project.Visual
         readonly Dictionary<EffectBuffKind,Slot> slots=new();readonly List<EffectBuffKind> shown=new();
         Unit unit;FrameUnitVisual visual;SpriteRenderer orbit;SpriteRenderer[] bars;
         bool orbitActive;float orbitAge;
-        static readonly EffectBuffKind[] kinds={EffectBuffKind.EmberTouch,EffectBuffKind.ManaFlow,EffectBuffKind.Bodyguard,EffectBuffKind.FrostTouch,EffectBuffKind.MythicMight,EffectBuffKind.SoulHarvest};
+        static readonly EffectBuffKind[] kinds={EffectBuffKind.EmberTouch,EffectBuffKind.ManaFlow,EffectBuffKind.FrostTouch,EffectBuffKind.MythicMight,EffectBuffKind.SoulHarvest};
         void Awake(){unit=GetComponent<Unit>();}
         void Start(){visual=GetComponent<FrameUnitVisual>();var health=GetComponentInChildren<HealthBar>(true);bars=health?health.GetComponentsInChildren<SpriteRenderer>(true):System.Array.Empty<SpriteRenderer>();}
         public static void Play(Unit target,EffectBuffKind kind)
@@ -38,7 +38,6 @@ namespace Project.Visual
         bool Persistent(EffectBuffKind kind)=>kind switch
         {
             EffectBuffKind.EmberTouch=>unit.Effects&&unit.Effects.Burning,
-            EffectBuffKind.Bodyguard=>unit.Effects&&unit.Effects.Shield>0||unit.Combat&&unit.Combat.Shield>0||unit.Mythic&&unit.Mythic.Shield>0,
             EffectBuffKind.FrostTouch=>unit.Effects&&unit.Effects.Slowed,
             _=>false
         };
@@ -76,10 +75,11 @@ namespace Project.Visual
             if(p>=1){orbitActive=false;if(orbit)orbit.enabled=false;return;}
             if(!orbit){orbit=Renderer("Mana orbit");orbit.sprite=BuffStatusArt.Get("mana-orb");}
             float angle=p*Mathf.PI*2-Mathf.PI,radius=p<.78f?1:Mathf.Clamp01((1-p)/.22f);
-            var center=new Vector3(bounds.center.x,bounds.min.y+bounds.size.y*.45f,transform.position.z);
-            orbit.transform.position=center+new Vector3(Mathf.Cos(angle)*Mathf.Clamp(bounds.size.x*.85f,.28f,.65f)*radius,Mathf.Sin(angle)*bounds.size.y*.23f*radius,0);
+            var fit=UnitEffectFit.For(unit);
+            var center=fit.Center-Vector3.up*(fit.Height*.05f);
+            orbit.transform.position=center+new Vector3(Mathf.Cos(angle)*fit.Width*.72f*radius,Mathf.Sin(angle)*fit.Height*.23f*radius,0);
             orbit.sortingLayerID=body?body.sortingLayerID:0;orbit.sortingOrder=(body?body.sortingOrder:150)+(Mathf.Sin(angle)>=0?2:-1);
-            Scale(orbit.transform,Mathf.Clamp(bounds.size.y*.3f,.16f,.28f),orbit.sprite);
+            Scale(orbit.transform,Mathf.Clamp(fit.Height*.3f,.13f,.32f),orbit.sprite);
             orbit.transform.rotation=Quaternion.Euler(0,0,-angle*Mathf.Rad2Deg-35);
             orbit.color=new Color(1,1,1,Mathf.Min(1,(1-p)*7));orbit.enabled=visible;
         }

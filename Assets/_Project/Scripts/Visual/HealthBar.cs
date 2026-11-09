@@ -25,10 +25,13 @@ namespace Project.Visual
         [SerializeField] Color enemyColor = new Color(0.90f, 0.35f, 0.30f);
 
 
+        const float OpeningDisplaySeconds = 1.25f;
         float fullWidth;
+        float showOpeningUntil;
+        bool wasActive;
         UnitTeam? shownTeam;        // phe ma mau hien tai dang the hien
         UnitBrain brain;
-        SpriteRenderer manaFill, manaBackground;
+        SpriteRenderer manaFill, manaBackground, shieldFill;
 
         void Awake()
         {
@@ -45,6 +48,13 @@ namespace Project.Visual
             // Nhớ bề ngang lúc đầu rồi nhân theo tỉ lệ — KHÔNG gán scale = tỉ lệ.
             // Gán thẳng thì mọi chỉnh tay về bề ngang trong Inspector bị xoá sạch.
             fullWidth = fill.transform.localScale.x;
+            shieldFill = Instantiate(fill, fill.transform.parent);
+            shieldFill.name = "ShieldFill";
+            shieldFill.transform.localPosition = fill.transform.localPosition
+                + Vector3.right * (fill.sprite.bounds.size.x * fullWidth);
+            shieldFill.sortingOrder = fill.sortingOrder + 1;
+            shieldFill.color = new Color(.77f, .80f, .84f);
+            shieldFill.enabled = false;
             manaBackground = Instantiate(background != null ? background : fill, transform);
             manaBackground.name = "ManaBackground";
             // Background has a centred pivot; fill has a left-edge pivot.
@@ -95,7 +105,7 @@ namespace Project.Visual
             var parent = transform.parent;
             if (parent != null)
             {
-                var sign = Mathf.Sign(parent.lossyScale.x);
+                var sign = Mathf.Sign(parent.TransformVector(Vector3.right).x);
                 var l = transform.localScale;
                 var want = Mathf.Abs(l.x) * sign;
                 if (!Mathf.Approximately(l.x, want))
@@ -105,19 +115,26 @@ namespace Project.Visual
                 }
             }
 
-            // Health is visible only while wounded; mana remains independent.
             var active = unit.IsAlive && brain != null && brain.enabled;
-            var visible = active && unit.CurrentHp < max;
+            // Release enables each unit as it enters the wave. Use real time so the
+            // opening bar stays readable at all battle speeds.
+            if (active && !wasActive)
+                showOpeningUntil = Time.unscaledTime + OpeningDisplaySeconds;
+            wasActive = active;
+            var shieldRatio = Mathf.Clamp01(unit.Shield / max);
+            var shieldScale = shieldFill.transform.localScale;
+            // Same left-pivot sprite, flipped about the right endpoint of the HP track.
+            shieldScale.x = -fullWidth * shieldRatio;
+            shieldFill.transform.localScale = shieldScale;
+            shieldFill.enabled = active && shieldRatio > 0f;
+            var visible = active && (Time.unscaledTime < showOpeningUntil || unit.CurrentHp < max || shieldFill.enabled);
             var showMana = active && unit.Combat && unit.Combat.UsesMana;
             manaFill.enabled = manaBackground.enabled = showMana;
             var ms = manaFill.transform.localScale;
             ms.x = fullWidth * (unit.Combat ? unit.Combat.Mana / LegendaryCombat.MaxMana : 0f);
             manaFill.transform.localScale = ms;
-            if (fill.enabled != visible)
-            {
-                fill.enabled = visible;
-                if (background != null) background.enabled = visible;
-            }
+            fill.enabled = visible;
+            if (background != null) background.enabled = visible;
         }
 
         void Recolor()
@@ -128,6 +145,7 @@ namespace Project.Visual
         void OnUnitDied(Unit _)
         {
             fill.enabled = false;
+            if (shieldFill) shieldFill.enabled = false;
             if (manaFill) manaFill.enabled = manaBackground.enabled = false;
             if (background != null) background.enabled = false;
         }
@@ -142,6 +160,7 @@ namespace Project.Visual
         {
             bool visible = unit && unit.IsAlive && unit.CurrentHp < unit.MaxHp && brain && brain.enabled;
             fill.enabled = visible;
+            if (shieldFill) shieldFill.enabled = false;
             if (background != null) background.enabled = visible;
         }
     }

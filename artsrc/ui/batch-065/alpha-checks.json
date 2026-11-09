@@ -1,0 +1,266 @@
+[
+  {
+    "file": "badge-dot.png",
+    "size": [
+      96,
+      96
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      5,
+      3,
+      91,
+      93
+    ],
+    "alpha_centroid": [
+      47.62,
+      47.5
+    ],
+    "white_RGB_only": false
+  },
+  {
+    "file": "badge-new-base.png",
+    "size": [
+      96,
+      96
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      4,
+      3,
+      92,
+      93
+    ],
+    "alpha_centroid": [
+      47.9,
+      47.64
+    ],
+    "white_RGB_only": false
+  },
+  {
+    "file": "chapters-source.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      19,
+      1232,
+      1254
+    ],
+    "alpha_centroid": [
+      636.24,
+      776.84
+    ],
+    "white_RGB_only": false
+  },
+  {
+    "file": "chapters.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      13,
+      11,
+      227,
+      246
+    ],
+    "alpha_centroid": [
+      130.77,
+      154.4
+    ],
+    "white_RGB_only": false
+  },
+  {
+    "file": "crit-burst.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      24,
+      24,
+      232,
+      232
+    ],
+    "alpha_centroid": [
+      127.5,
+      127.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "heal-plus.png",
+    "size": [
+      128,
+      128
+    ],
+    "alpha_extrema": [
+      0,
+      254
+    ],
+    "bbox": [
+      21,
+      21,
+      107,
+      107
+    ],
+    "alpha_centroid": [
+      63.5,
+      63.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "hit-spark-0.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      229
+    ],
+    "bbox": [
+      102,
+      102,
+      154,
+      154
+    ],
+    "alpha_centroid": [
+      127.5,
+      127.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "hit-spark-1.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      63,
+      63,
+      193,
+      193
+    ],
+    "alpha_centroid": [
+      127.5,
+      127.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "hit-spark-2.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      191
+    ],
+    "bbox": [
+      34,
+      34,
+      222,
+      222
+    ],
+    "alpha_centroid": [
+      127.5,
+      127.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "hit-spark-3.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_extrema": [
+      0,
+      63
+    ],
+    "bbox": [
+      15,
+      15,
+      241,
+      241
+    ],
+    "alpha_centroid": [
+      127.5,
+      127.5
+    ],
+    "white_RGB_only": true
+  },
+  {
+    "file": "wave-tick.png",
+    "size": [
+      70,
+      50
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      70,
+      50
+    ],
+    "alpha_centroid": [
+      34.66,
+      24.66
+    ],
+    "white_RGB_only": false
+  },
+  {
+    "file": "wave-track.png",
+    "size": [
+      900,
+      80
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      900,
+      80
+    ],
+    "alpha_centroid": [
+      449.67,
+      39.67
+    ],
+    "white_RGB_only": false
+  }
+]

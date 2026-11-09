@@ -1,11 +1,11 @@
 using UnityEngine;
+using Project.Visual;
 namespace Project.Battle
 {
     // Per-instance combat state, never stored on shared definition assets.
     [DefaultExecutionOrder(50)]
     public sealed class EffectBuffUnit:MonoBehaviour
     {
-        LineRenderer shieldArt;static Material material;
         Unit unit;int hits,shieldWave=-1;float shield,slowUntil,slowAmount;
         Unit burnSource;float burnDamage;readonly BurnClock burn=new();
         public bool Burning=>unit&&unit.IsAlive&&unit.Mythic&&unit.Mythic.Deployed&&EffectBuffSystem.Current&&EffectBuffSystem.Current.CombatActive&&burn.Active(Time.time);
@@ -25,19 +25,20 @@ namespace Project.Battle
         public void ResetRun(){burn.Clear();burnSource=null;hits=0;shieldWave=-1;shield=0;slowUntil=0;GetComponent<Project.Visual.BuffProcVisual>()?.Clear();}
         public void Slow(float amount){slowAmount=amount;slowUntil=Time.time+2;}
         public void WaveShield(int wave)
-        {if(shieldWave==wave||!unit.IsAlive)return;shieldWave=wave;shield=unit.MaxHp*EffectBuffMath.ShieldFraction(EffectBuffSystem.Current?EffectBuffSystem.Current.Level(EffectBuffKind.Bodyguard):0);Project.Visual.SkillEffects.Ring(unit.transform.position,.4f,Color.cyan,1f);}
-        public float Absorb(float damage){float used=Mathf.Min(shield,damage);shield-=used;return damage-used;}
-        void LateUpdate()
         {
-            bool visible=unit&&unit.IsAlive&&unit.Mythic&&unit.Mythic.Deployed&&Project.UI.SharedSettings.EffectsEnabled;
-            if(visible&&shield>0&&!shieldArt)
-            {
-                var go=new GameObject("Bodyguard Shield");go.transform.SetParent(transform,false);shieldArt=go.AddComponent<LineRenderer>();
-                if(!material)material=new Material(Shader.Find("Sprites/Default"));shieldArt.sharedMaterial=material;shieldArt.useWorldSpace=false;shieldArt.loop=true;shieldArt.positionCount=32;shieldArt.startWidth=shieldArt.endWidth=.035f;
-                shieldArt.startColor=shieldArt.endColor=new Color(.2f,.8f,1,.7f);
-                for(int i=0;i<32;i++){float a=i*Mathf.PI*2/32;shieldArt.SetPosition(i,new Vector3(Mathf.Cos(a)*.3f,Mathf.Sin(a)*.4f+.35f,0));}
-            }
-            if(shieldArt)shieldArt.enabled=visible&&shield>0;
+            if (shieldWave == wave || !unit.IsAlive) return;
+            shieldWave = wave;
+            var effects = EffectBuffSystem.Current;
+            int level = effects ? effects.Level(EffectBuffKind.Bodyguard) : 0;
+            shield = unit.MaxHp * EffectBuffMath.ShieldFraction(level);
+            if (shield > 0f) ShieldVisual.PlayGrant(unit);
+        }
+
+        public float Absorb(float damage)
+        {
+            float used = Mathf.Min(shield, damage);
+            shield -= used;
+            return damage - used;
         }
         public void BasicHit(Unit victim)
         {

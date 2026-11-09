@@ -12,6 +12,7 @@ namespace Project.UI
         int shownGems=-1;
         Image alliesDot,relicsDot;
         float dotTimer;
+        readonly EventPreviewScreen.Session eventPreview = new();
         void Update()
         {
             if(gemLabel && shownGems!=GameProgress.Gems){shownGems=GameProgress.Gems;AnimatedCounter.Wallet(gemLabel,shownGems,"gems");}
@@ -60,8 +61,81 @@ namespace Project.UI
                 if(i==4)button.onClick.AddListener(SharedSettings.OpenHomeMenu);
                 if(i<4){var line=self.Rect("Divider",dock,Vector2.one*.5f,new Vector2(x+110,0),new Vector2(3,115));var separator=line.gameObject.AddComponent<Image>();separator.color=new Color(.1f,.08f,.18f);separator.raycastTarget=false;}
             }
+            self.EventButton(parent, r, "Quest", "quest", EventPreviewScreen.Page.Quest, new Vector2(.5f, 0), new Vector2(-445, 500));
+            self.BuildEventList(parent);
             return self;
         }
+
+        void BuildEventList(Transform home)
+        {
+            const float width = 204, rowHeight = 164, footerHeight = 88, inset = 10;
+            var list = Rect("Events", transform, Vector2.one, new Vector2(-30, -790), new Vector2(width, 0));
+            var background = list.gameObject.AddComponent<Image>();
+            BattleUiSkin.Skin(background, BattleUiSkin.Neutral);
+            background.color = new Color(.08f, .12f, .22f, .94f);
+            background.raycastTarget = false;
+
+            var top = new Vector2(.5f, 1);
+            var entries = Rect("Event entries", list, top, new Vector2(0, -inset), new Vector2(width, rowHeight * 2));
+            EventButton(home, entries, "Lucky Reward", "lucky", EventPreviewScreen.Page.Lucky, top, Vector2.zero);
+            EventButton(home, entries, "Spin!", "spin", EventPreviewScreen.Page.Spin, top, new Vector2(0, -rowHeight));
+
+            var footer = Rect("Toggle events", list, top, Vector2.zero, new Vector2(width - inset * 2, footerHeight));
+            var touch = footer.gameObject.AddComponent<Image>();
+            var toggle = footer.gameObject.AddComponent<Button>();
+            toggle.targetGraphic = touch;
+            var caption = EventLabel(footer, "Events", new Vector2(0, 16), new Vector2(160, 38), 29);
+            var arrow = Rect("Chevron", footer, Vector2.one * .5f, Vector2.zero, Vector2.one * 40).gameObject.AddComponent<Image>();
+            arrow.sprite = Resources.Load<Sprite>("Glyphs/back");
+            arrow.preserveAspect = true;
+            arrow.raycastTarget = false;
+            ScreenChrome.ButtonArt(touch, "slate");
+
+            void SetExpanded(bool expanded)
+            {
+                float rows = expanded ? rowHeight * 2 : 0;
+                entries.gameObject.SetActive(expanded);
+                list.sizeDelta = new Vector2(width, rows + footerHeight + inset * 2);
+                footer.anchoredPosition = new Vector2(0, -rows - inset);
+                caption.gameObject.SetActive(!expanded);
+                arrow.rectTransform.anchoredPosition = new Vector2(0, expanded ? 0 : -17);
+                arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, expanded ? -90 : 90);
+            }
+
+            toggle.onClick.AddListener(() => SetExpanded(!entries.gameObject.activeSelf));
+            SetExpanded(true);
+        }
+
+        void EventButton(Transform home, Transform parent, string title, string icon,
+            EventPreviewScreen.Page page, Vector2 anchor, Vector2 position)
+        {
+            var rect = Rect(title, parent, anchor, position, new Vector2(184, 150));
+            var background = rect.gameObject.AddComponent<Image>();
+            var art = Rect("Art", rect, Vector2.one * .5f, new Vector2(0, 18), new Vector2(82, 82)).gameObject.AddComponent<Image>();
+            art.sprite = Resources.Load<Sprite>("EventPreview/" + icon);
+            art.enabled = art.sprite;
+            art.preserveAspect = true;
+            art.raycastTarget = false;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.onClick.AddListener(() => EventPreviewScreen.Show(home, page, eventPreview));
+            EventLabel(rect, title, new Vector2(0, -43), new Vector2(158, 36), 29);
+            ScreenChrome.Action(button, ScreenChrome.Role.Cancel);
+        }
+
+        Text EventLabel(Transform parent, string title, Vector2 position, Vector2 size, int fontSize)
+        {
+            var label = Label(parent, title, position, size, fontSize);
+            UiFonts.SetRole(label);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 21;
+            label.resizeTextMaxSize = fontSize;
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(.06f, .08f, .12f);
+            outline.effectDistance = new Vector2(2, -2);
+            return label;
+        }
+
         void Wallet(Text value,string icon,Vector2 position,Vector2 size)
         {
             if(!value)return;
@@ -77,8 +151,8 @@ namespace Project.UI
         {var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);BattleUiSkin.Place(r,anchor,pos,size);return r;}
         void Art(Transform parent,string icon,Vector2 pos,Vector2 size)
         {var im=Rect(icon,parent,Vector2.one*.5f,pos,size).gameObject.AddComponent<Image>();im.sprite=Resources.Load<Sprite>((icon=="orb"||icon=="gem"?"Summon/":"HomeChrome/")+icon);im.preserveAspect=true;im.raycastTarget=false;}
-        void Label(Transform parent,string text,Vector2 pos,Vector2 size,int fontSize)
-        {var label=Rect("Label",parent,Vector2.one*.5f,pos,size).gameObject.AddComponent<Text>();label.font=font;label.text=text;label.fontSize=fontSize;label.fontStyle=FontStyle.Bold;label.alignment=TextAnchor.MiddleCenter;label.color=Color.white;label.raycastTarget=false;}
+        Text Label(Transform parent,string text,Vector2 pos,Vector2 size,int fontSize)
+        {var label=Rect("Label",parent,Vector2.one*.5f,pos,size).gameObject.AddComponent<Text>();label.font=font;label.text=text;label.fontSize=fontSize;label.fontStyle=FontStyle.Bold;label.alignment=TextAnchor.MiddleCenter;label.color=Color.white;label.raycastTarget=false;return label;}
         void ShowNotice(string heading,string message)
         {
             if(notice)return;

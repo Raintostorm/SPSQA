@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Project.Visual
 {
     /// <summary>Small world-space effects; use game time so pause freezes all VFX.</summary>
+    [DefaultExecutionOrder(10010)]
     public sealed class SkillEffects : MonoBehaviour
     {
         static Material material;
@@ -18,8 +19,20 @@ namespace Project.Visual
         void Start(){cachedRenderers=GetComponentsInChildren<Renderer>();}
         void LateUpdate()
         {
-            if(presentation)return;
-            if(cachedRenderers!=null)foreach(var renderer in cachedRenderers)if(renderer)renderer.enabled=Project.UI.SharedSettings.EffectsEnabled;
+            if (presentation) return;
+            if (mode == 4) DrawArrival(elapsed / duration);
+            if (mode == 5 && follow && follow.IsAlive)
+            {
+                var fit = UnitEffectFit.For(follow);
+                float expand = Mathf.Lerp(.76f, 1.14f, elapsed / duration);
+                line.startWidth = line.endWidth = Mathf.Clamp(fit.FootWidth * .05f, .015f, .045f);
+                DrawEllipse(fit.Feet, fit.FootWidth * .5f * expand,
+                    fit.FootDepth * .5f * expand, line.positionCount);
+            }
+            if (cachedRenderers != null)
+                foreach (var renderer in cachedRenderers)
+                    if (renderer && (mode != 4 || renderer != line))
+                        renderer.enabled = Project.UI.SharedSettings.EffectsEnabled;
         }
         SpriteRenderer rewardSprite;
         LineRenderer innerWave;
@@ -73,6 +86,15 @@ namespace Project.Visual
         {
             var fx = Create(color, seconds); fx.origin = point; fx.radius = size; fx.mode = 0; fx.line.positionCount = 49; fx.line.loop = true;
         }
+        public static void FootRing(Unit unit, Color color, float seconds)
+        {
+            if (!unit || !Project.UI.SharedSettings.EffectsEnabled) return;
+            var fx = Create(color, seconds);
+            fx.mode = 5; fx.follow = unit; fx.line.positionCount = 40; fx.line.loop = true;
+            fx.line.startWidth = fx.line.endWidth = .035f;
+            var group = unit.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            if (group) { fx.line.sortingLayerID = group.sortingLayerID; fx.line.sortingOrder = group.sortingOrder - 1; }
+        }
         public static void Beam(Vector3 start, Vector3 finish, Color color, float seconds)
         {
             var fx = Create(color, seconds); fx.origin = start; fx.end = finish; fx.mode = 1; fx.line.positionCount = 2;
@@ -82,10 +104,33 @@ namespace Project.Visual
             var fx = Create(color, seconds); fx.origin = start; fx.end = finish; fx.mode = 1; fx.line.positionCount = 2; fx.presentation = true; fx.line.startWidth = .12f;
             fx.SetRewardSprite(0,.42f);
         }
-        public static void RecruitArrival(Vector3 point,float size,Color color,float seconds)
+        public static void RecruitArrival(Unit unit, Color color, float seconds)
         {
-            var fx=Create(color,seconds);fx.origin=point;fx.radius=size;fx.mode=4;
-            fx.line.enabled=false;fx.SetRewardSprite(2,size*2);
+            if (!unit || !Project.UI.SharedSettings.EffectsEnabled) return;
+            var fx = Create(color, seconds);
+            fx.follow = unit;
+            fx.mode = 4;
+            fx.line.enabled = false;
+            fx.SetRewardSprite(2, 1f);
+            fx.DrawArrival(0f);
+        }
+
+        void DrawArrival(float progress)
+        {
+            if (!rewardSprite || !follow) return;
+            var fit = UnitEffectFit.For(follow);
+            // Art's oval is below centre. Register it to the same feet as the prep ring.
+            UnitEffectFit.PlaceAt(rewardSprite.transform, rewardSprite.sprite, fit.Feet,
+                new Vector2(.49f, .31f), new Vector2(fit.FootWidth * 1.36f, fit.FootDepth * 5.2f));
+            var color = tint;
+            color.a = 1f - progress;
+            rewardSprite.color = color;
+            var group = follow.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            if (group)
+            {
+                rewardSprite.sortingLayerID = group.sortingLayerID;
+                rewardSprite.sortingOrder = group.sortingOrder - 1;
+            }
         }
         void SetRewardSprite(int index,float size)
         {
@@ -108,13 +153,9 @@ namespace Project.Visual
         {
             if (presentation && Project.UI.SharedSettings.IsPaused) return;
             elapsed += Time.deltaTime;
-            if (elapsed >= duration || mode == 2 && (!follow || !follow.IsAlive || follow.Combat.Shield <= 0f)) { Destroy(gameObject); return; }
+            if (elapsed >= duration || (mode == 2 || mode == 4 || mode == 5) && (!follow || !follow.IsAlive || mode == 2 && follow.Combat.Shield <= 0f)) { Destroy(gameObject); return; }
             var t = Mathf.Clamp01(elapsed / duration);
-            if(mode==4)
-            {
-                if(rewardSprite){rewardSprite.transform.position=origin;var c=tint;c.a=1-t;rewardSprite.color=c;}
-                return;
-            }
+            if (mode == 4) return;
             if (mode == 3)
             {
                 DrawShockwave(t);
@@ -127,6 +168,7 @@ namespace Project.Visual
             }
             var color = tint; color.a = mode == 2 ? .8f : 1f - t * .7f;
             line.startColor = line.endColor = color;
+            if (mode == 5) return;
             if (mode == 1)
             {
                 var head = presentation ? RecruitPoint(t) : Vector3.Lerp(origin, end, t);
@@ -142,13 +184,25 @@ namespace Project.Visual
             }
             else
             {
-                var centre = mode == 2 ? follow.HitPoint : origin;
-                var r = mode == 2 ? .65f * Mathf.Abs(follow.transform.lossyScale.x) : radius * (.15f + .85f * t);
-                for (var i = 0; i < 49; i++)
+                if (mode == 2)
                 {
-                    var a = i * Mathf.PI * 2f / 48f;
-                    line.SetPosition(i, centre + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * (mode == 2 ? 1f : .35f), 0));
+                    var fit = UnitEffectFit.For(follow);
+                    DrawEllipse(fit.Center, fit.Width * .59f, fit.Height * .57f, 49);
                 }
+                else
+                {
+                    var r = radius * (.15f + .85f * t);
+                    DrawEllipse(origin, r, r * .35f, 49);
+                }
+            }
+        }
+
+        void DrawEllipse(Vector3 center, float rx, float ry, int points)
+        {
+            for (var i = 0; i < points; i++)
+            {
+                var angle = i * Mathf.PI * 2f / points;
+                line.SetPosition(i, center + new Vector3(Mathf.Cos(angle) * rx, Mathf.Sin(angle) * ry, 0));
             }
         }
 
