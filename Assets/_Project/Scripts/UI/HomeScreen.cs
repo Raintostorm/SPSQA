@@ -117,8 +117,8 @@ namespace Project.UI
             chapterPlate.preserveAspect = true;
             selectChapterButton.targetGraphic = chapterPlate;
             ButtonPress.Attach(selectChapterButton);
-            // Neo vao mep trai nut BATTLE; tam = tam nut Quest (x=117.5 tren cot 1125) de hai nut thang cot, cach BATTLE 58px.
-            if(playButton){go.transform.SetParent(playButton.transform,false);var cr=(RectTransform)go.transform;cr.anchorMin=cr.anchorMax=new Vector2(0,.5f);cr.pivot=new Vector2(.5f,.5f);cr.anchoredPosition=new Vector2(-130,0);cr.sizeDelta=new Vector2(144,144);}
+            // Cung cha voi BATTLE (KHONG lam con: bam BATTLE se co/toi ca Chapters). Tam x = tam Quest (117.5/1125), y = hang BATTLE (.17).
+            if(playButton){go.transform.SetParent(playButton.transform.parent,false);var cr=(RectTransform)go.transform;cr.anchorMin=cr.anchorMax=new Vector2(117.5f/1125f,.17f);cr.pivot=new Vector2(.5f,.5f);cr.anchoredPosition=Vector2.zero;cr.sizeDelta=new Vector2(144,144);}
             else Place(selectChapterButton,new Vector2(.115f,.17f),Vector2.zero,new Vector2(144,144));
             selectChapterButton.onClick.AddListener(()=>{selecting=true;Refresh();});
             var icon=new GameObject("Tent",typeof(RectTransform),typeof(Image)).GetComponent<Image>();icon.transform.SetParent(go.transform,false);icon.sprite=Resources.Load<Sprite>("SharedUI/home");icon.preserveAspect=true;icon.raycastTarget=false;
