@@ -42,8 +42,7 @@ namespace Project.Visual
         public const float DesignWidth = 5.5f;
 
         /// <summary>
-        /// Máy RỘNG nhất ta chịu được: 16:9 dựng đứng. Rộng hơn thì cắt hai
-        /// bên, không thì bàn cờ tràn ra ngoài.
+        /// Tỉ lệ rộng nhất của vùng chơi. Màn rộng hơn sẽ thấy thêm cảnh hai bên.
         ///
         /// Màn dọc thì tỉ lệ = rộng ÷ cao, nên máy càng DÀI số càng NHỎ —
         /// "rộng nhất" lại là số LỚN nhất. Đặt tên theo hình dạng chứ không
@@ -147,15 +146,9 @@ namespace Project.Visual
             var used = Mathf.Clamp(window, TallestAspect, WidestAspect);
             cam.orthographicSize = DesignWidth / used * 0.5f;
 
-            if (window > WidestAspect)
+            if (window < TallestAspect)
             {
-                // Rong hon khung choi: cat bot hai ben.
-                var w = WidestAspect / window;
-                cam.rect = new Rect((1f - w) * 0.5f, 0f, w, 1f);
-            }
-            else if (window < TallestAspect)
-            {
-                // Dai hon ca tam tranh: cat bot tren duoi.
+                // Extremely tall layouts retain the original vertical crop.
                 var h = window / TallestAspect;
                 cam.rect = new Rect(0f, (1f - h) * 0.5f, 1f, h);
             }
@@ -165,6 +158,10 @@ namespace Project.Visual
                 cam.rect = new Rect(0f, 0f, 1f, 1f);
             }
         }
+
+        // Wide displays show scenery beyond the original play area.
+        public static float PlayfieldHalfWidth(Camera camera) =>
+            camera.orthographicSize * Mathf.Min(camera.aspect, WidestAspect);
 
         /// <summary>
         /// Báo kích thước THẬT của vùng đang vẽ, một lần mỗi phiên Play.

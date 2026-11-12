@@ -29,6 +29,7 @@ namespace Project.UI
             view.font=UiFonts.Display;
             var r=go.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             go.GetComponent<Image>().color=new Color(.035f,.09f,.15f);
+            view.BuildBackdrop(r);
             view.safe=view.Rect("SafeArea",r,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(view.safe);
             view.content=view.Rect("Content",view.safe,Vector2.zero,new Vector2(1050,2300));
             view.BuildContent();view.Fit();return view;
@@ -42,13 +43,18 @@ namespace Project.UI
 
             float scale=Mathf.Min(safe.rect.width/1080f,safe.rect.height/2330f);content.localScale=Vector3.one*Mathf.Max(.01f,scale);
         }
-        void BuildContent()
+        void BuildBackdrop(RectTransform root)
         {
             for(int i=0;i<24;i++)
             {
-                var mark=Rect("Pattern",content,new Vector2((i%4-1.5f)*290,(i/4-2.5f)*400),Vector2.one*85);mark.localRotation=Quaternion.Euler(0,0,45);
+                var mark=Rect("Pattern",root,Vector2.zero,Vector2.one*85);
+                mark.anchorMin = mark.anchorMax = new Vector2((i % 4 + .5f) / 4, (i / 4 + .5f) / 6);
+                mark.localRotation=Quaternion.Euler(0,0,45);
                 var image=mark.gameObject.AddComponent<Image>();image.color=new Color(1,1,1,.025f);image.raycastTarget=false;
             }
+        }
+        void BuildContent()
+        {
             // Shared chrome (UI-005): back top-left replaces the red X, info mirrors it top-right.
             ScreenChrome.Title(content,"SELECT CHAPTER",new Vector2(0,1065),760);
             ScreenChrome.Back(content,new Vector2(-460,1065),()=>cancel());
@@ -128,7 +134,13 @@ namespace Project.UI
         void ShowNotice(string title,string message)
         {
             if(notice)Destroy(notice);
-            var shade=Rect("Notice",content,Vector2.zero,new Vector2(1050,2300));notice=shade.gameObject;shade.gameObject.AddComponent<Image>().color=new Color(0,0,0,.85f);
+            var overlay=Rect("Notice",transform,Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Stretch(overlay);
+            notice=overlay.gameObject;
+            overlay.gameObject.AddComponent<Image>().color=new Color(0,0,0,.85f);
+            var shade=Rect("Notice content",overlay,Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Attach(shade);
+            shade.localScale=content.localScale;
             Panel("Panel",shade,Vector2.zero,new Vector2(960,660),new Color(.13f,.14f,.23f));
             Label(shade,title,new Vector2(0,230),new Vector2(900,100),54);
             Label(shade,message,Vector2.zero,new Vector2(900,340),38);

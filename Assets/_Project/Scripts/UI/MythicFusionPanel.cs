@@ -189,8 +189,13 @@ namespace Project.UI
             selectedDetail=null;
             if(!board||!flow||flow.Current!=BattleFlow.Phase.Prep)return;if(modal){modal.SetActive(false);Destroy(modal);}
             if(!recipeSelection)recipeSelection=MythicCatalog.All.First();
-            var blocker=Rect(layout,"Recipe overlay",Vector2.zero,Vector2.zero);blocker.anchorMin=Vector2.zero;blocker.anchorMax=Vector2.one;blocker.offsetMin=blocker.offsetMax=Vector2.zero;blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.08f);modal=blocker.gameObject;
-            var root=Rect(blocker,"Recipe sheet",new Vector2(0,recipeItems?815:1010),new Vector2(1080,recipeItems?880:1260));root.anchorMin=root.anchorMax=new Vector2(.5f,0);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
+            var blocker=Rect(transform,"Recipe overlay",Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Stretch(blocker);
+            blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.08f);
+            modal=blocker.gameObject;
+            var safe=Rect(blocker,"Safe area",Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Attach(safe,true);
+            var root=Rect(safe,"Recipe sheet",new Vector2(0,recipeItems?815:1010),new Vector2(1080,recipeItems?880:1260));root.anchorMin=root.anchorMax=new Vector2(.5f,0);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
             // Flat inner surface separates information from clickable actions.
             var surface=Rect(root,"Navy surface",Vector2.zero,root.sizeDelta-new Vector2(40,40));surface.gameObject.AddComponent<Image>().color=new Color32(14,37,58,255);
             float headerY=recipeItems?365:550;
@@ -212,7 +217,7 @@ namespace Project.UI
             Label(root,SkillSummary(def.Mythic),new Vector2(105,305),new Vector2(650,90),32).color=new Color(.72f,.83f,.94f);
             var recipe=MythicFusion.For(def);if(recipe?.ingredients?.Length==3){var holder=Rect(root,"Ingredients",new Vector2(0,40),new Vector2(990,350));IngredientCards(holder,recipe);}
             bool can=MythicFusion.CanFuse(board,def,out _,out var reason);
-            var summon=Button(root,"Summon",new Vector2(0,-185),new Vector2(940,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
+            var summon=Button(root,"Summon",new Vector2(0,-240),new Vector2(940,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
             ScreenChrome.Action(summon,ScreenChrome.Role.Primary,keepLabelContrast:true);summon.interactable=can;summon.GetComponentInChildren<Text>().fontSize=48;
             if (!can)
             {

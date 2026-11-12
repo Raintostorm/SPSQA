@@ -101,7 +101,7 @@ namespace Project.UI
         static readonly Color Pink = new(1f, .53f, .8f);
         static readonly Color PondPanel = new(.035f, .22f, .26f, .9f);
 
-        RectTransform safe, layout, wheel, modal, questBody;
+        RectTransform safe, layout, wheel, modal, modalPanel, questBody;
         Page page;
         string ThemePath => "Theme/" + page.ToString().ToLowerInvariant() + "/";
         Session state;
@@ -198,6 +198,7 @@ namespace Project.UI
             if (Screen.width < 1 || Screen.height < 1) return;
 
             layout.localScale = Vector3.one * Mathf.Min(safe.rect.width / 1125, safe.rect.height / 2436);
+            if (modalPanel) modalPanel.localScale = layout.localScale;
         }
 
         void Close()
@@ -767,9 +768,14 @@ namespace Project.UI
 
         RectTransform OpenModal(string title, float height = 1600, Color? color = null)
         {
-            if (modal) return modal.Find("Panel") as RectTransform;
-            modal = Box(layout, "Modal", Vector2.zero, new Vector2(1125, 2436), new Color(0, 0, 0, .8f)).rectTransform;
-            var panel = Surface(modal, "Panel", Vector2.zero, new Vector2(995, height), color ?? Panel).rectTransform;
+            if (modal) return modalPanel;
+            modal = Box(transform, "Modal", Vector2.zero, Vector2.zero, new Color(0, 0, 0, .8f)).rectTransform;
+            Stretch(modal);
+            var modalSafe = Rect(modal, "Safe area", Vector2.zero, Vector2.zero);
+            SafeAreaRoot.Attach(modalSafe);
+            var panel = Surface(modalSafe, "Panel", Vector2.zero, new Vector2(995, height), color ?? Panel).rectTransform;
+            modalPanel = panel;
+            panel.localScale = layout.localScale;
             float titleY = height * .5f - 113;
             ScreenChrome.Title(panel, title, new Vector2(-35, titleY), 725, ScreenChrome.Banner.Section, 120);
             ScreenChrome.Round(panel, "close", "red", new Vector2(423, titleY - 4), 100, CloseModal);
@@ -781,6 +787,7 @@ namespace Project.UI
             if (!modal) return;
             var old = modal;
             modal = null;
+            modalPanel = null;
             old.gameObject.SetActive(false);
             Destroy(old.gameObject);
         }

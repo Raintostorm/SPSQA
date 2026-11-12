@@ -32,6 +32,9 @@ namespace Project.Visual
         [SerializeField] float unitWorldHeight = 0.589f;
 
         SpriteRenderer sr;
+        readonly SpriteRenderer[] sides = new SpriteRenderer[2];
+        Camera viewCamera;
+        float lastAspect, lastOrtho;
 
         /// <summary>
         /// Kích thước ảnh khi cao đúng bằng khung nhìn.
@@ -95,6 +98,8 @@ namespace Project.Visual
         void OnDisable()
         {
             if (flow != null) flow.PhaseChanged -= Apply;
+            foreach (var side in sides)
+                if (side) side.enabled = false;
         }
 
         void Apply(BattleFlow.Phase phase)
@@ -105,15 +110,62 @@ namespace Project.Visual
             sr.sprite = want;
             sr.color = tint;
 
-            // Tính lại cỡ mỗi lần đổi ảnh: hai ảnh khác tỉ lệ khung nên bề
-            // ngang khác nhau. Đặt một lần lúc dựng scene là ảnh thứ hai sai cỡ.
-            var cam = Camera.main;
-            if (cam == null) return;
-            var size = FitDesign(want, cam.orthographicSize);
-            var b = want.bounds.size;
-            transform.localScale = new Vector3(size.x / b.x, size.y / b.y, 1f);
-            // Chieu cao con linh do tu prefab, de bao cao doi chieu duoc.
-            LetterboxCamera.ReportResolution(cam.orthographicSize, unitWorldHeight, this);
+            viewCamera = Camera.main;
+            FitView();
+            if (viewCamera)
+                LetterboxCamera.ReportResolution(viewCamera.orthographicSize, unitWorldHeight, this);
+        }
+
+        void LateUpdate()
+        {
+            if (!viewCamera) viewCamera = Camera.main;
+            if (viewCamera && (lastAspect != viewCamera.aspect || lastOrtho != viewCamera.orthographicSize))
+                FitView();
+        }
+
+        void FitView()
+        {
+            if (!viewCamera || !sr.sprite) return;
+            lastAspect = viewCamera.aspect;
+            lastOrtho = viewCamera.orthographicSize;
+            var sprite = sr.sprite;
+            var size = FitDesign(sprite, lastOrtho);
+            var bounds = sprite.bounds;
+            transform.localScale = new Vector3(size.x / bounds.size.x, size.y / bounds.size.y, 1f);
+
+            // Mirror the scenery beyond each edge. The original sprite and field bounds stay aligned.
+            float visibleHalfWidth = lastOrtho * lastAspect;
+            float requiredWidth = Mathf.Max(
+                sr.bounds.min.x - (viewCamera.transform.position.x - visibleHalfWidth),
+                viewCamera.transform.position.x + visibleHalfWidth - sr.bounds.max.x);
+            for (int i = 0; i < sides.Length; i++)
+            {
+                if (requiredWidth <= .001f)
+                {
+                    if (sides[i]) sides[i].enabled = false;
+                    continue;
+                }
+
+                if (!sides[i])
+                {
+                    var extension = new GameObject(i == 0 ? "Left scenery" : "Right scenery");
+                    extension.transform.SetParent(transform, false);
+                    sides[i] = extension.AddComponent<SpriteRenderer>();
+                }
+
+                var side = sides[i];
+                float scale = Mathf.Max(1f, requiredWidth / size.x);
+                float edge = i == 0 ? bounds.min.x : bounds.max.x;
+                side.transform.localPosition = new Vector3(edge * (1f + scale), 0, 0);
+                side.transform.localScale = new Vector3(scale, 1f, 1f);
+                side.sprite = sprite;
+                side.flipX = true;
+                side.color = sr.color;
+                side.sharedMaterial = sr.sharedMaterial;
+                side.sortingLayerID = sr.sortingLayerID;
+                side.sortingOrder = sr.sortingOrder - 1;
+                side.enabled = true;
+            }
         }
     }
 }

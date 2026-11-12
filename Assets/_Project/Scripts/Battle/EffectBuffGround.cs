@@ -20,7 +20,7 @@ namespace Project.Battle
             if(!board)return;
             var bounds=bg.CombatBounds;var grid=board.Grid;var boardView=FindFirstObjectByType<BoardView>();
             float bottom=bounds.max.y-bounds.size.y*.625f+.08f,top=bounds.max.y-bounds.size.y*.365f-.08f;
-            float half=camera.orthographicSize*camera.aspect;
+            float half=Project.Visual.LetterboxCamera.PlayfieldHalfWidth(camera);
             var candidates=new List<int>();var visible=new List<int>();var used=new HashSet<int>();
             foreach(var existing in tiles)if(existing!=tile&&existing.Cell>=0)used.Add(existing.Cell);
             for(int r=0;r<grid.Rows;r++)for(int c=0;c<grid.Cols;c++)

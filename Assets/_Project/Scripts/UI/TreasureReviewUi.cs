@@ -248,7 +248,10 @@ namespace Project.UI
             var page=R(safe,"ResultsContent",0,0,1060,2250);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;page.anchoredPosition=Vector2.zero;
             for(int i=0;i<15;i++)
             {
-                var diamond=B(page,"Diamond",(i%3-1)*410+(i%2)*70,i/3*510,90,90,new Color(.6f,.5f,.9f,.045f));
+                var diamond=B(full,"Diamond",0,0,90,90,new Color(.6f,.5f,.9f,.045f));
+                diamond.rectTransform.SetAsFirstSibling();
+                diamond.rectTransform.anchorMin=diamond.rectTransform.anchorMax=new Vector2((i%3+.5f)/3,1-(i/3+.5f)/5);
+                diamond.rectTransform.pivot=Vector2.one*.5f;
                 diamond.rectTransform.localRotation=Quaternion.Euler(0,0,45);diamond.raycastTarget=false;
             }
             var ribbon=Icon(page,ResultScreenArt.Get(0),0,0,1040);ribbon.rectTransform.sizeDelta=new Vector2(1040,300);

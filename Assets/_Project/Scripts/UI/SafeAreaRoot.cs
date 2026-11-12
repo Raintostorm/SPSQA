@@ -30,6 +30,13 @@ namespace Project.UI
             return root;
         }
 
+        public static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
         void Awake()
         {
             target = (RectTransform)transform;

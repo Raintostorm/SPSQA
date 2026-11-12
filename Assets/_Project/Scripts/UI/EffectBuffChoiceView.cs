@@ -31,7 +31,13 @@ namespace Project.UI
             safe=R(transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
             page=R(safe,"Page",0,0,1080,2260);
             cards=page.gameObject.AddComponent<CanvasGroup>();
-            for(int i=0;i<20;i++){var d=Box(page,"Pattern",(i%4-1.5f)*290,(i/4-2)*470,75,75,new Color(.3f,.4f,.85f,.075f));d.transform.localRotation=Quaternion.Euler(0,0,45);d.raycastTarget=false;}
+            for (int i=0;i<20;i++)
+            {
+                var mark=Box(bg.transform,"Pattern",0,0,75,75,new Color(.3f,.4f,.85f,.075f));
+                mark.rectTransform.anchorMin=mark.rectTransform.anchorMax=new Vector2((i%4+.5f)/4,(i/4+.5f)/5);
+                mark.transform.localRotation=Quaternion.Euler(0,0,45);
+                mark.raycastTarget=false;
+            }
             bool legend=options[0].Rank==Rank.Legendary;
             // Ribbon title (UI-005): the old full-width "UPGRADE" bar looked like a button. Purple for Epic,
             // navy-with-gold for Legendary so it sits with the gold cards.
@@ -97,10 +103,10 @@ namespace Project.UI
         void ShowMythicOverflow(string buff, IGrouping<UnitDefinition,Unit>[] remaining, Button source)
         {
             if(chosen||mythicOverlay) return;
-            var shade=Box(safe,"MythicOverflowOverlay",0,0,0,0,new Color(0,0,0,.72f));
-            shade.rectTransform.anchorMin=Vector2.zero;
-            shade.rectTransform.anchorMax=Vector2.one;
-            shade.rectTransform.offsetMin=shade.rectTransform.offsetMax=Vector2.zero;
+            var shade=Box(transform,"MythicOverflowOverlay",0,0,0,0,new Color(0,0,0,.72f));
+            SafeAreaRoot.Stretch(shade.rectTransform);
+            var overlaySafe=R(shade.transform,"Safe area",0,0,0,0);
+            SafeAreaRoot.Attach(overlaySafe);
             mythicOverlay=shade.gameObject;
             cards.interactable=false;
             cards.blocksRaycasts=false;
@@ -108,7 +114,7 @@ namespace Project.UI
             const float rowHeight=120;
             float listHeight=Mathf.Min(remaining.Length,5)*rowHeight;
             float panelHeight=listHeight+244;
-            var panel=Box(shade.transform,"RemainingMythics",0,0,860,panelHeight,Color.white);
+            var panel=Box(overlaySafe,"RemainingMythics",0,0,860,panelHeight,Color.white);
             panel.rectTransform.localScale=page.localScale;
             BattleUiSkin.Skin(panel,BattleUiSkin.Dark);
             Text(panel.transform,"MORE MYTHICS",0,panelHeight*.5f-55,620,72,46);
@@ -148,6 +154,6 @@ namespace Project.UI
         }
 
         void LateUpdate(){if(!safe||!page)return;
-            page.localScale=Vector3.one*Mathf.Min(safe.rect.width/1080,safe.rect.height/2260);if(mythicOverlay)mythicOverlay.transform.GetChild(0).localScale=page.localScale;}
+            page.localScale=Vector3.one*Mathf.Min(safe.rect.width/1080,safe.rect.height/2260);if(mythicOverlay)mythicOverlay.transform.GetChild(0).GetChild(0).localScale=page.localScale;}
     }
 }

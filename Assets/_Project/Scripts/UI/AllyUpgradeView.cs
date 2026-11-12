@@ -73,9 +73,7 @@ namespace Project.UI
             var go = new GameObject("AlliesStageUI", typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var view = go.AddComponent<AllyUpgradeView>();
-            view.host = go.GetComponent<RectTransform>();
-            view.host.anchorMin = Vector2.zero; view.host.anchorMax = Vector2.one;
-            SafeAreaRoot.Attach(view.host);
+            SafeAreaRoot.Stretch(go.GetComponent<RectTransform>());
             view.units = roster.Where(u => u).Concat(MythicCatalog.All).GroupBy(u=>u.UnitId).Select(g=>g.First()).OrderBy(u => u.Rank).ThenBy(u => u.Race).ToArray();
             view.balance = balance; view.treasures = treasures; view.stages = textures;
             view.font = UiFonts.Display;
@@ -110,7 +108,9 @@ namespace Project.UI
             var fill=Box(transform,"Backdrop",0,0,1,1,new Color(.025f,.055f,.095f));
             fill.rectTransform.anchorMin=Vector2.zero;fill.rectTransform.anchorMax=Vector2.one;
             fill.rectTransform.offsetMin=fill.rectTransform.offsetMax=Vector2.zero;
-            page=Rect(transform,"FittedPage",0,0,1040,2200);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;
+            host=Rect(transform,"Safe area",0,0,0,0);
+            SafeAreaRoot.Attach(host);
+            page=Rect(host,"FittedPage",0,0,1040,2200);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;
             page.anchoredPosition=Vector2.zero;
             Box(page,"Page",0,0,1040,2200,new Color(.035f,.075f,.13f));
             // Shared chrome (UI-005): back top-left (wallets shift right), ribbon title. Rect() here is
@@ -462,8 +462,17 @@ namespace Project.UI
         void ShowStatInfo()
         {
             if(infoPopup)return;
-            var dim=Box(page,"StatInfoPopup",0,0,1040,2200,new Color(0,0,0,.8f));infoPopup=dim.gameObject;
-            var panel=Box(dim.transform,"InfoPanel",0,650,920,680,Color.white);BattleUiSkin.Skin(panel,BattleUiSkin.Navy);UiPop.Play(panel);
+            var dim=Box(transform,"StatInfoPopup",0,0,0,0,new Color(0,0,0,.8f));
+            SafeAreaRoot.Stretch(dim.rectTransform);
+            infoPopup=dim.gameObject;
+            var safe=Rect(dim.transform,"Safe area",0,0,0,0);
+            SafeAreaRoot.Attach(safe);
+            var fitted=Rect(safe,"Fitted info",0,0,0,0);
+            fitted.anchorMin=fitted.anchorMax=Vector2.one*.5f;
+            fitted.localScale=page.localScale;
+            var panel=Box(fitted,"InfoPanel",0,0,920,680,Color.white);
+            panel.rectTransform.anchorMin=panel.rectTransform.anchorMax=panel.rectTransform.pivot=Vector2.one*.5f;
+BattleUiSkin.Skin(panel,BattleUiSkin.Navy);UiPop.Play(panel);
             Label(panel.transform,"STAT DETAILS",0,45,840,90,48);
             Label(panel.transform,"Pre-battle totals include current\nunit level, level buffs and relics.\n\nATK SPD includes animation and cooldown.\nGreen + values show next-level gains.",0,165,820,350,36);
             var close=ScreenChrome.Action(Button(panel.transform,"Close",0,525,800,120,BattleUiSkin.Blue,()=>{Destroy(infoPopup);infoPopup=null;}),ScreenChrome.Role.Cancel);Label(close.transform,"Close",0,0,780,120,42);
