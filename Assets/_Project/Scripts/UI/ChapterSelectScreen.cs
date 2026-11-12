@@ -41,7 +41,7 @@ namespace Project.UI
         {
             if(!safe || !content)return;
 
-            float scale=Mathf.Min(safe.rect.width/1080f,safe.rect.height/2330f);content.localScale=Vector3.one*Mathf.Max(.01f,scale);
+            float scale=LayoutClass.Fit(safe,1080,2330);content.localScale=Vector3.one*Mathf.Max(.01f,scale);
         }
         void BuildBackdrop(RectTransform root)
         {
@@ -93,13 +93,14 @@ namespace Project.UI
             for(int i=0;i<2;i++)
             {
                 int tab=i;
-                var button=Button(content,"",new Vector2((i-.5f)*490,-845),new Vector2(450,230),()=>Shortcut(tab));
+                var button=Button(content,"",new Vector2((i-.5f)*490,-820),new Vector2(450,230),()=>Shortcut(tab));
                 button.GetComponentInChildren<Text>().gameObject.SetActive(false);
                 Art(button.transform,"ChapterSelect/"+names[i],new Vector2(0,25),new Vector2(170,150));
                 Label(button.transform,i==0?"Rewards":"Monster Codex",new Vector2(0,-80),new Vector2(430,60),36);
 
             }
             enter=Button(content,"CONFIRM",new Vector2(0,-1060),new Vector2(570,150),()=>{if(selected<=GameProgress.Unlocked)confirm(selected);});
+            LayoutClass.Primary(enter.GetComponent<RectTransform>(),.045f);
             ScreenChrome.Action(enter,ScreenChrome.Role.Primary);
         }
         int Waves(int level)=>balance?balance.WavesForLevel(level):Data.GameBalance.DefaultWavesForLevel(level);

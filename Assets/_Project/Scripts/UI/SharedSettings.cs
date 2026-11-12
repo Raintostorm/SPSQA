@@ -64,9 +64,8 @@ namespace Project.UI
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1125, 2436);
-            scaler.matchWidthOrHeight = 0;
             gameObject.AddComponent<GraphicRaycaster>();
-            root = Rect("SafeArea", transform, Vector2.zero, Vector2.zero);SafeAreaRoot.Attach(root, true);
+            root = Rect("SafeArea", transform, Vector2.zero, Vector2.zero);SafeAreaRoot.Attach(root);
 
 
             var open = Button(root, "Menu", new Vector2(0, -245), ToggleMenu);
@@ -199,7 +198,7 @@ namespace Project.UI
             var shade=Rect(name,transform,Vector2.zero,Vector2.zero);
             SafeAreaRoot.Stretch(shade);
             safe=Rect("Safe area",shade,Vector2.zero,Vector2.zero);
-            SafeAreaRoot.Attach(safe,true);
+            SafeAreaRoot.Attach(safe);
             return shade;
         }
 

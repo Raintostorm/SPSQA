@@ -50,7 +50,6 @@ namespace Project.EditorTools
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = PageReference;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0f;
             Need<GraphicRaycaster>(root);
 
             Backdrop(root.transform, Bg);

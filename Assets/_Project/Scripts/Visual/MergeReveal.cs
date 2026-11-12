@@ -230,7 +230,6 @@ namespace Project.Visual
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1125, 2436);
-            scaler.matchWidthOrHeight = 0;
             banner = root.GetComponent<CanvasGroup>();
             banner.blocksRaycasts = banner.interactable = false;
             banner.alpha = 0;

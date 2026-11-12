@@ -48,27 +48,29 @@ namespace Project.UI
             var go=new GameObject("HomeChrome",typeof(RectTransform));go.transform.SetParent(parent,false);
             var self=go.AddComponent<HomeChrome>();self.font=UiFonts.Display;
             var r = go.GetComponent<RectTransform>();
-            var safeRoot = SafeAreaRoot.Attach(r, true);
+            var safeRoot = SafeAreaRoot.Attach(r);
             var bottom = self.Rect("Dock background extension", parent, Vector2.zero, Vector2.zero, Vector2.zero);
             bottom.SetSiblingIndex(r.GetSiblingIndex());
             var fill = bottom.gameObject.AddComponent<Image>();
             fill.color = new Color(.18f,.14f,.28f);
             fill.raycastTarget = false;
-            safeRoot.ExtendBottom(bottom, 200);
+            safeRoot.ExtendBottom(bottom);
             self.Wallet(gold,"coin",new Vector2(-710,-160),new Vector2(290,95));
             self.Wallet(keys,"key",new Vector2(-380,-160),new Vector2(250,95));
             self.gemLabel=new GameObject("GemBalance",typeof(RectTransform),typeof(Text)).GetComponent<Text>();self.gemLabel.transform.SetParent(go.transform,false);self.gemLabel.font=self.font;
             self.Wallet(self.gemLabel,"gem",new Vector2(-40,-160),new Vector2(270,95));
-            var dock=self.Rect("Navigation",r,new Vector2(.5f,0),Vector2.zero,new Vector2(1125,200));
+            var dock=self.Rect("Navigation",r,Vector2.one*.5f,Vector2.zero,new Vector2(LayoutClass.Width,168));
+            LayoutClass.Anchor(dock,.5f,LayoutClass.Dock(LayoutClass.Current)*.5f);
             for(int i=0;i<5;i++)
             {
                 float x=(i-2)*220;
                 Button button=i==2?mercenaries:i==3?relics:null;
-                if(!button){var b=self.Rect("Nav"+i,dock,Vector2.one*.5f,new Vector2(x,0),new Vector2(190,180));b.gameObject.AddComponent<Image>().color=Color.clear;button=b.gameObject.AddComponent<Button>();}
-                else {button.transform.SetParent(dock,false);BattleUiSkin.Place(button.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(x,0),new Vector2(190,180));}
+                if(!button){var b=self.Rect("Nav"+i,dock,Vector2.one*.5f,new Vector2(x,0),new Vector2(168,168));b.gameObject.AddComponent<Image>().color=Color.clear;button=b.gameObject.AddComponent<Button>();}
+                else {button.transform.SetParent(dock,false);BattleUiSkin.Place(button.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(x,0),new Vector2(168,168));}
                 ButtonPress.Attach(button);
-                var active = self.Rect("Selected underline", button.transform, Vector2.one * .5f, new Vector2(0,-83), new Vector2(125,9)).gameObject.AddComponent<Image>();
-                active.color = new Color(.45f,.81f,1f);
+                var active = self.Rect("Selected tab", button.transform, Vector2.one * .5f, Vector2.zero, new Vector2(158,158)).gameObject.AddComponent<Image>();
+                BattleUiSkin.Skin(active,BattleUiSkin.Blue);
+                active.transform.SetAsFirstSibling();
                 active.raycastTarget = false;
                 active.gameObject.SetActive(false);
                 int tab = i;
@@ -76,7 +78,7 @@ namespace Project.UI
                 button.onClick.AddListener(() => self.SelectDock(tab));
                 var bg=button.GetComponent<Image>();bg.sprite=null;bg.color=Color.clear;button.transition=Selectable.Transition.ColorTint;
                 foreach(Transform child in button.transform)if(child != active.transform)child.gameObject.SetActive(false);
-                if(i<4)self.Art(button.transform,new[]{"shop","orb","mercenaries","relics"}[i],Vector2.zero,new Vector2(170,160));
+                if(i<4)self.Art(button.transform,new[]{"shop","orb","mercenaries","relics"}[i],Vector2.zero,new Vector2(118,118));
                 if(i==2)self.alliesDot=self.Dot(button.transform);
                 if(i==3)self.relicsDot=self.Dot(button.transform);
                 if(i==4){var menu=Resources.Load<Sprite>("Glyphs/menu");if(menu){var g=new GameObject("Glyph",typeof(RectTransform),typeof(Image)).GetComponent<Image>();g.transform.SetParent(button.transform,false);g.sprite=menu;g.preserveAspect=true;g.raycastTarget=false;g.rectTransform.sizeDelta=new Vector2(110,110);}else self.Label(button.transform,"☰",Vector2.zero,new Vector2(130,130),85);}
@@ -165,7 +167,7 @@ namespace Project.UI
         {
             if(!value)return;
             var old=value.transform.parent;
-            var wallet=Rect("Wallet",transform,Vector2.one,position,size);
+            var wallet=Rect("Wallet",transform,new Vector2(1f,1f-LayoutClass.Top),new Vector2(position.x,0),size);
             var bg=wallet.gameObject.AddComponent<Image>();BattleUiSkin.Skin(bg,BattleUiSkin.Navy);
             value.transform.SetParent(wallet,false);BattleUiSkin.Place(value.rectTransform,Vector2.one*.5f,new Vector2(30,0),new Vector2(size.x-80,80));
             value.fontSize=48;value.resizeTextForBestFit=true;value.resizeTextMinSize=26;value.resizeTextMaxSize=48;value.fontStyle=FontStyle.Bold;value.alignment=TextAnchor.MiddleCenter;value.color=Color.white;
