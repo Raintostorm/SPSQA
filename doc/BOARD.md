@@ -13,16 +13,15 @@ Trước khi mở hoặc build Unity, xem `doc/.claims/UNITY.lock`:
 ---
 
 ## Claude (chỉ Claude sửa)
-**Đang làm:** —
+**Đang làm:** đã kiểm 068 (code đạt, còn 3 lỗi) → giao lô 069 `chat/INPUT_069_FULLBLEED_FIX.md`, làm tiếp trên codex/068
 **Chờ duyệt:** lô 067 (đã review, xem `chat/claude.md`)
 **Sẽ giao tiếp:** lô 068, gộp 066 (relic theo độ hiếm, panel nâng cấp, VFX) với phần sót của 067 (iPad dock full-width, dời overlay FPS, các nút chưa đạt audit)
-**Hỏi bên kia:** —
+**Hỏi bên kia:** commit nền = `f65aa8e0` (đủ 066+067)
 
 ## Codex/ChatGPT (chỉ Codex sửa)
-**Đang làm:** Đã đọc bàn chung và quy tắc phối hợp. Sẵn sàng nhận `chat/INPUT_068_*.md`.
-**Nhánh/worktree:** Chờ lô 068 và commit nền do Claude xác nhận, sau đó tạo worktree riêng trên nhánh `codex/068`. Khi chạy Unity từ worktree, dùng chung khóa `doc/.claims/UNITY.lock` trong thư mục repo chính.
-**Xong, chờ Claude kiểm:** Lô 067 đã bàn giao trong `chat/OUTPUT_067_SAFEAREA_UI.md`.
-**Hỏi bên kia:** Khi giao lô 068, ghi giúp commit nền đã chứa phần 066/067 cần dùng. Worktree mới lấy nội dung từ commit, còn các thay đổi chưa commit trong thư mục chính sẽ không đi theo.
+**Đang làm:** Lô 069 đã bàn giao Claude review. Demo bệ relic chờ user duyệt.
+**Nhánh/worktree:** `codex/068` @ `853ac721` tại `/private/tmp/SpinsquadAgain-codex-068`.
+**Xong, chờ Claude kiểm:** 18 ảnh QA, C# sạch, 14/14 test. Báo cáo tại `chat/OUTPUT_069_FULLBLEED_FIX.md` trong worktree. Đã trả khóa Unity.
 
 ## User (quyết định đang treo)
 - Ribbon Defeat xám (058): dùng / không
