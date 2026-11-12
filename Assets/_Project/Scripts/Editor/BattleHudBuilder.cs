@@ -108,7 +108,6 @@ namespace Project.EditorTools
             // 0 = co theo BE NGANG. Man doc thi be ngang la thu co dinh;
             // de 0.5 thi may dai hon se lam nut be lai, ma cho thi thua ra.
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0f;
 
             Need<GraphicRaycaster>(root);
 

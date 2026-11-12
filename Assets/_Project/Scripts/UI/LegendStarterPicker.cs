@@ -12,10 +12,11 @@ namespace Project.UI
         {
             var go=new GameObject("LegendStarterChoice",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             var canvas=go.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=700;
-            var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);scaler.matchWidthOrHeight=0;
+            var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);
             var bg=Rect(go.transform,"Backdrop",Vector2.zero,Vector2.zero);bg.anchorMin=Vector2.zero;bg.anchorMax=Vector2.one;bg.offsetMin=bg.offsetMax=Vector2.zero;
             bg.gameObject.AddComponent<Image>().color=new Color(.035f,.055f,.1f,.97f);
-            var content=Rect(go.transform,"Choices",Vector2.zero,new Vector2(1050,1350));
+            var safe=Rect(go.transform,"Safe area",Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(safe);
+            var content=Rect(safe,"Choices",Vector2.zero,new Vector2(1050,1350));
             Label(content,$"CHAPTER 1-2 · WAVE {wave}",new Vector2(0,610),new Vector2(1000,80),42,Color.white);
             Label(content,"CHOOSE YOUR LEGEND",new Vector2(0,500),new Vector2(1000,100),62,new Color(1,.84f,.25f));
             Label(content,"Pick one legend for this wave · Replaces the previous test legend",new Vector2(0,400),new Vector2(1000,80),30,Color.white);

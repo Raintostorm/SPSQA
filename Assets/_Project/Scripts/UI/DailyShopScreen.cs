@@ -30,7 +30,8 @@ namespace Project.UI
             var gemWallet=Card(layout,"GemWallet",330,1145,360,100,Color.white);BattleUiSkin.Skin(gemWallet.GetComponent<Image>(),BattleUiSkin.Navy);
             Picture(layout,Resources.Load<Sprite>("HomeChrome/coin"),-255,1145,80);gold=Text(layout,"",-90,1145,240,90,52);
             Picture(layout,Resources.Load<Sprite>("Summon/gem"),195,1145,80);gems=Text(layout,"",360,1145,240,90,52);
-            var viewport=Rect(layout,"ShopScroll",0,-280,1060,1820);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);
+            var viewport=Rect(layout,"ShopScroll",0,0,1060,0);
+            viewport.anchorMin=new Vector2(.5f,.01f);viewport.anchorMax=new Vector2(.5f,.76f);viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.viewport=viewport;
             scroll.scrollSensitivity=80f;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.inertia=true;scroll.decelerationRate=.135f;
             content=Rect(viewport,"Products",0,0,1060,2600);content.anchorMin=content.anchorMax=content.pivot=new Vector2(.5f,1);content.anchoredPosition=Vector2.zero;scroll.content=content;CollectionScrollHint.Install(scroll);
@@ -43,7 +44,7 @@ namespace Project.UI
         void LateUpdate()
         {
             if(!layout)return;
-            layout.localScale=Vector3.one*Mathf.Min(safe.rect.width/1125,safe.rect.height/2436);
+            layout.localScale=Vector3.one*LayoutClass.Fit(safe,1125,2436);
             if(modalContent)modalContent.localScale=layout.localScale;
         }
         void Update()

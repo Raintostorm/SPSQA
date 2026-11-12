@@ -30,8 +30,7 @@ namespace Project.UI
 
         void FitCollection()
         {
-            var area = ((RectTransform)reviewRoot.parent).rect;
-            reviewRoot.localScale = Vector3.one * Mathf.Min(area.width / 1125f, area.height / 2436f);
+            reviewRoot.localScale = Vector3.one * LayoutClass.Fit((RectTransform)reviewRoot.parent,LayoutClass.Width,LayoutClass.Height);
         }
 
         RectTransform R(Transform parent,string name,float x,float y,float w,float h)
@@ -106,15 +105,16 @@ namespace Project.UI
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.viewport=viewport;
             collection=R(viewport,"Content",0,0,1125,2000);scroll.content=collection;CollectionScrollHint.Install(scroll);scroll.scrollSensitivity=60;
             B(reviewRoot,"Footer",0,2220,1125,216,new Color(.10f,.13f,.18f));
-            openAll=Btn(reviewRoot,"OpenAll",0,2240,1010,166,new Color(1,.76f,.08f),()=>StartCoroutine(OpenEveryKey()));
-            openLabel=T(openAll.transform,"",0,0,980,145,54);
+            openAll=Btn(reviewRoot,"OpenAll",0,0,1010,192,new Color(1,.76f,.08f),()=>StartCoroutine(OpenEveryKey()));
+            LayoutClass.Primary(openAll.GetComponent<RectTransform>(),.05f);
+            openLabel=T(openAll.transform,"",0,0,610,192,54);
             // Mot hinh chia khoa duy nhat cho ca game: ban o thanh vi (HomeChrome/key).
             Icon(openAll.transform,Resources.Load<Sprite>("HomeChrome/key"),-120,90,40);
         }
         void RefreshReviewUi()
         {
             walletGold.text=GameProgress.Gold.ToString("N0");walletKeys.text=GameProgress.Keys.ToString("N0");
-            openLabel.text="OPEN ALL\n<size=44>"+GameProgress.Keys.ToString("N0")+"</size>";
+            openLabel.text="OPEN\n<size=44>"+GameProgress.Keys.ToString("N0")+"</size>";
             openAll.interactable=!revealing && GameProgress.Keys>0;
             foreach(Transform child in collection){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             if(database==null)return;
@@ -197,8 +197,8 @@ namespace Project.UI
             var ribbon=B(panel.transform,"Rarity ribbon",0,-20,720,120,Color.white);RelicChrome066.Apply(ribbon,"ribbon",RelicChrome066.Tint(item.Tier));T(ribbon.transform,TierName(item.Tier).ToUpperInvariant(),0,12,570,74,46);
             var close=Btn(panel.transform,"Close",402,28,100,100,Color.white,()=>{Destroy(reviewModal);reviewModal=null;});
             close.GetComponent<Image>().sprite=Resources.Load<Sprite>("Glyphs/close");close.GetComponent<Image>().color=Color.white;close.transition=Selectable.Transition.ColorTint;
-            var glow=Icon(panel.transform,RelicChrome066.Get("pedestal-glow"),0,245,600);glow.rectTransform.sizeDelta=new Vector2(600,200);glow.color=RelicChrome066.Tint(item.Tier);
-            var pedestal=B(panel.transform,"Pedestal",0,335,420,60,Color.white);RelicChrome066.Apply(pedestal,"pedestal");
+            var pedestal=Icon(panel.transform,RelicChrome066.Get(RelicChrome066.Key(item.Tier)+"/pedestal"),0,278,600);
+            pedestal.rectTransform.sizeDelta=new Vector2(600,142);
             var portraitWindow=R(panel.transform,"PortraitWindow",0,105,300,260);
             relicIcon=SpriteFit.Place(portraitWindow,item.Icon,new Vector2(300,260),.9f,.9f,false);
             T(panel.transform,item.DisplayName,0,400,820,85,52);

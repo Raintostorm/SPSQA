@@ -77,10 +77,10 @@ namespace Project.UI
             var ink=r.gameObject.AddComponent<Outline>();ink.effectColor=new Color(0,0,0,.8f);ink.effectDistance=new Vector2(2,-2);return text;
         }
 
-        Button Action(Transform parent,string label,string glyph,float top,bool secondary,UnityEngine.Events.UnityAction action)
+        Button Action(Transform parent,string label,string glyph,float y,bool secondary,UnityEngine.Events.UnityAction action)
         {
-            var size=new Vector2(1000,secondary?135:175);
-            var r=Rect(label,parent,new Vector2(.5f,1),new Vector2(0,-top),size);
+            var r=Rect(label,parent,Vector2.one*.5f,Vector2.zero,new Vector2(596,168));
+            if(secondary)LayoutClass.Anchor(r,.5f,y);else LayoutClass.Primary(r,y);
             var image=r.gameObject.AddComponent<Image>();
             var button=r.gameObject.AddComponent<Button>();button.targetGraphic=image;ButtonFamilySkin.States(button);
             // glyph la ten sprite trong Resources/Glyphs. Truoc day day la ky tu Unicode
@@ -88,7 +88,7 @@ namespace Project.UI
             ScreenChrome.Action(button,secondary?ScreenChrome.Role.Cancel:ScreenChrome.Role.Primary,glyph);
             ButtonPress.ExpandTouch(button, 164);
             button.onClick.AddListener(action);
-            Label(r,label,new Vector2(.5f,.5f),new Vector2(70,0),new Vector2(720,130),secondary?48:60,Color.white);
+            Label(r,label,new Vector2(.5f,.5f),new Vector2(70,0),new Vector2(440,130),secondary?48:60,Color.white);
             return button;
         }
 
@@ -100,7 +100,7 @@ namespace Project.UI
             resultFont=UiFonts.Display;
             resultScreen=new GameObject("ResultScreen",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             var canvas=resultScreen.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=500;
-            var scaler=resultScreen.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);scaler.matchWidthOrHeight=0;
+            var scaler=resultScreen.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);
             var bg=Rect("Background",resultScreen.transform,Vector2.zero,Vector2.zero,Vector2.zero);bg.anchorMax=Vector2.one;bg.offsetMin=bg.offsetMax=Vector2.zero;bg.gameObject.AddComponent<Image>().color=new Color(.075f,.09f,.17f);
             var safe=Rect("SafeArea",resultScreen.transform,Vector2.zero,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(safe);
 
@@ -136,10 +136,10 @@ namespace Project.UI
             Reward(content,"Bone Coin",flow?flow.RunBoneCoins:0,169,eventY,"EventPreview/bone");
             int level=GameProgress.CurrentLevel;
             bool hasNext=win&&level<(balance?balance.LevelCount:3);
-            Action(content,hasNext?"NEXT LEVEL":"RETRY",hasNext?"next":"replay",1860,false,()=>{Time.timeScale=1;SceneRoutes.PlayLevel(hasNext?level+1:level);});
-            Action(content,"HOME","home",2095,true,()=>{Time.timeScale=1;SceneRoutes.GoHome();});
+            Action(content,hasNext?"NEXT":"RETRY",hasNext?"next":"replay",.125f,false,()=>{Time.timeScale=1;SceneRoutes.PlayLevel(hasNext?level+1:level);});
+            Action(content,"HOME","home",.035f,true,()=>{Time.timeScale=1;SceneRoutes.GoHome();});
             Canvas.ForceUpdateCanvases();
-            float fit=Mathf.Min(1,Mathf.Min((safe.rect.width-40)/1060,(safe.rect.height-50)/2230));
+            float fit=Mathf.Min(1,LayoutClass.Fit(safe,1100,2280));
             StartCoroutine(Reveal(content,Mathf.Max(.1f,fit)));
             StartCoroutine(Celebrate(ribbon,win));
         }

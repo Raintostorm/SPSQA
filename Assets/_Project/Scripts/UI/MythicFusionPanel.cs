@@ -20,9 +20,9 @@ namespace Project.UI
             flow=FindFirstObjectByType<BattleFlow>();spawner=FindFirstObjectByType<UnitSpawner>();
             var boards=FindObjectsByType<BattleBoard>(FindObjectsSortMode.None);board=boards.FirstOrDefault(b=>b.name.ToLowerInvariant().Contains("ally"));
             font=UiFonts.Display;
-            opener=Button(layout,"Mythic",new Vector2(-400,150),new Vector2(220,180),Open);opener.GetComponent<RectTransform>().anchorMin=opener.GetComponent<RectTransform>().anchorMax=new Vector2(.5f,0);
+            opener=Button(layout,"Mythic",new Vector2(0,108),new Vector2(168,168),Open);opener.GetComponent<RectTransform>().anchorMin=opener.GetComponent<RectTransform>().anchorMax=new Vector2(.105f,0);
             counter=opener.GetComponentInChildren<Text>();counter.text="";BattleChrome.Button(opener,0);
-            itemButton=Button(layout,"Item",new Vector2(400,150),new Vector2(220,180),OpenItems);itemButton.GetComponent<RectTransform>().anchorMin=itemButton.GetComponent<RectTransform>().anchorMax=new Vector2(.5f,0);
+            itemButton=Button(layout,"Item",new Vector2(0,108),new Vector2(168,168),OpenItems);itemButton.GetComponent<RectTransform>().anchorMin=itemButton.GetComponent<RectTransform>().anchorMax=new Vector2(.895f,0);
             itemButton.GetComponentInChildren<Text>().text="";BattleChrome.Button(itemButton,2);
         }
         void Update()
@@ -194,8 +194,8 @@ namespace Project.UI
             blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.08f);
             modal=blocker.gameObject;
             var safe=Rect(blocker,"Safe area",Vector2.zero,Vector2.zero);
-            SafeAreaRoot.Attach(safe,true);
-            var root=Rect(safe,"Recipe sheet",new Vector2(0,recipeItems?815:1010),new Vector2(1080,recipeItems?880:1260));root.anchorMin=root.anchorMax=new Vector2(.5f,0);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
+            SafeAreaRoot.Attach(safe);
+            var root=Rect(safe,"Recipe sheet",Vector2.zero,new Vector2(1080,recipeItems?880:1260));LayoutClass.Anchor(root,.5f,recipeItems?.34f:.43f);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
             // Flat inner surface separates information from clickable actions.
             var surface=Rect(root,"Navy surface",Vector2.zero,root.sizeDelta-new Vector2(40,40));surface.gameObject.AddComponent<Image>().color=new Color32(14,37,58,255);
             float headerY=recipeItems?365:550;
@@ -217,14 +217,14 @@ namespace Project.UI
             Label(root,SkillSummary(def.Mythic),new Vector2(105,305),new Vector2(650,90),32).color=new Color(.72f,.83f,.94f);
             var recipe=MythicFusion.For(def);if(recipe?.ingredients?.Length==3){var holder=Rect(root,"Ingredients",new Vector2(0,40),new Vector2(990,350));IngredientCards(holder,recipe);}
             bool can=MythicFusion.CanFuse(board,def,out _,out var reason);
-            var summon=Button(root,"Summon",new Vector2(0,-240),new Vector2(940,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
+            var summon=Button(root,"Summon",new Vector2(0,-240),new Vector2(600,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
             ScreenChrome.Action(summon,ScreenChrome.Role.Primary,keepLabelContrast:true);summon.interactable=can;summon.GetComponentInChildren<Text>().fontSize=48;
             if (!can)
             {
                 var titleLabel = summon.GetComponentInChildren<Text>();
                 titleLabel.rectTransform.anchoredPosition = new Vector2(0,23);
-                titleLabel.rectTransform.sizeDelta = new Vector2(890,64);
-                Label(summon.transform, reason, new Vector2(0,-32), new Vector2(890,46), 34).color = new Color(1,.7f,.65f);
+                titleLabel.rectTransform.sizeDelta = new Vector2(560,64);
+                Label(summon.transform, reason, new Vector2(0,-32), new Vector2(560,46), 34).color = new Color(1,.7f,.65f);
             }
             Label(root,"Mythic "+MythicFusion.Count+" / "+MythicFusion.Limit,new Vector2(0,-370),new Vector2(800,50),32);
             var viewport=Rect(root,"Mythic list",new Vector2(-130,-505),new Vector2(720,200));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.02f);

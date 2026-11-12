@@ -77,7 +77,6 @@ namespace Project.EditorTools
             // 0 = bam BE NGANG, khop BattleHudBuilder. Man dai ngan khac
             // nhau o chieu CAO, nen bam be ngang thi moi toa do ngang giu
             // nguyen va chi phan tren/duoi co gian.
-            scaler.matchWidthOrHeight = 0f;
             Need<GraphicRaycaster>(root);
 
             // Nền phủ kín. Là Image trong Canvas chứ không phải SpriteRenderer

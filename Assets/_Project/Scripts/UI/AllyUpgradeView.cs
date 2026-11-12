@@ -153,6 +153,7 @@ namespace Project.UI
             Label(buffs.transform, "Level Buffs", 20, 10, 650, 60, 45, TextAnchor.MiddleLeft);
             nextMilestone = Label(buffs.transform, "", 20, 68, 650, 46, 31, TextAnchor.MiddleLeft);
             upgrade=ScreenChrome.Action(Button(details,"Upgrade",0,1940,960,160,BattleUiSkin.Gold,Buy),ScreenChrome.Role.Primary);
+            LayoutClass.Primary(upgrade.GetComponent<RectTransform>(),.075f);
             upgradeGoldIcon=Rect(upgrade.transform,"GoldIcon",-145,35,90,90).gameObject.AddComponent<Image>();
             upgradeGoldIcon.sprite=Resources.Load<Sprite>("HomeChrome/coin");
             upgradeGoldIcon.preserveAspect=true;upgradeGoldIcon.raycastTarget=false;
@@ -498,7 +499,7 @@ BattleUiSkin.Skin(panel,BattleUiSkin.Navy);UiPop.Play(panel);
             if(page)
             {
 
-                page.localScale=Vector3.one*Mathf.Min(host.rect.width/1040,host.rect.height/2220);
+                page.localScale=Vector3.one*LayoutClass.Fit(host,1040,2220);
             }
             if(clip==null||!clip.IsValid)return;
             timer+=Time.unscaledDeltaTime;

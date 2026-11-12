@@ -64,11 +64,11 @@ namespace Project.UI
             LayoutRoot = new GameObject("Battle safe area", typeof(RectTransform)).GetComponent<RectTransform>();
             LayoutRoot.SetParent(transform, false);
             while (transform.childCount > 1) transform.GetChild(0).SetParent(LayoutRoot, false);
-            var safeRoot = SafeAreaRoot.Attach(LayoutRoot, true);
+            var safeRoot = SafeAreaRoot.Attach(LayoutRoot);
             MythicFusionPanel.Install(this);
             reel = FindFirstObjectByType<RollPanel>();
             var header=new GameObject("WaveHeader",typeof(RectTransform),typeof(Image));header.transform.SetParent(LayoutRoot,false);header.transform.SetAsFirstSibling();
-            BattleUiSkin.Place(header.GetComponent<RectTransform>(),new Vector2(.5f,1),new Vector2(0,-100),new Vector2(1060,120));
+            BattleUiSkin.Place(header.GetComponent<RectTransform>(),new Vector2(.5f,1-LayoutClass.Top*.25f),Vector2.zero,new Vector2(1060,120));
             BattleUiSkin.Skin(header.GetComponent<Image>(),BattleUiSkin.Navy);header.GetComponent<Image>().raycastTarget=false;
             header.GetComponent<Image>().color=new Color(1,1,1,.7f);
             foreach (var name in new[] { "AllyCount", "EnemyToggle", "Buffs", "Coins", "SpeedButton" })
@@ -97,11 +97,13 @@ namespace Project.UI
             }
             var dock=new GameObject("ActionDock",typeof(RectTransform),typeof(Image));dock.transform.SetParent(transform,false);dock.transform.SetSiblingIndex(LayoutRoot.GetSiblingIndex());
             actionDock=dock;
-            safeRoot.ExtendBottom(dock.GetComponent<RectTransform>(), 322);
+            safeRoot.ExtendBottom(dock.GetComponent<RectTransform>());
             dock.GetComponent<Image>().raycastTarget = false;
             BattleUiSkin.Skin(dock.GetComponent<Image>(),BattleUiSkin.Navy);
-            BattleUiSkin.Place(rollButton.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,60),new Vector2(520,180));
-            BattleUiSkin.Place(startButton.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,60),new Vector2(520,180));
+            LayoutClass.Primary(rollButton.GetComponent<RectTransform>(),.0f,.53f);
+            LayoutClass.Primary(startButton.GetComponent<RectTransform>(),.0f,.53f);
+            foreach (var action in new[]{rollButton,startButton})
+                action.GetComponent<RectTransform>().anchoredPosition=Vector2.up*(LayoutClass.PrimaryHeight*.5f+12f);
             BattleUiSkin.Button(rollButton,BattleUiSkin.Blue,$"{roll.RollCost}");
             BattleUiSkin.Button(startButton,BattleUiSkin.Orange,"Battle");
             BattleUiSkin.Button(speedButton,BattleUiSkin.Navy,"x1");
@@ -117,7 +119,7 @@ namespace Project.UI
             BattleUiSkin.Icon(viewEnemyButton,"enemy",true);
             // Truoc day chi Gold lo lung giua san va thanh day, doc nhu mot mau thong tin
             // khong thuoc ve dau. Ha xuong cham mep tren thanh day de no thuoc ve cum Roll.
-            BattleUiSkin.Place(coinLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,232),new Vector2(360,76));
+            BattleUiSkin.Place(coinLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,248),new Vector2(360,76));
             coinLabel.fontSize=40;
             BattleUiSkin.Place(speedButton.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-350),new Vector2(235,132));
             ScreenChrome.Action(speedButton,ScreenChrome.Role.Secondary);
@@ -137,7 +139,7 @@ namespace Project.UI
             var hint=new GameObject("DockHint",typeof(RectTransform),typeof(Text));hint.transform.SetParent(LayoutRoot,false);
             dockHint=hint;
             var text=hint.GetComponent<Text>();text.font=statusLabel.font;text.fontSize=34;text.color=new Color(.65f,.82f,.93f);text.alignment=TextAnchor.MiddleCenter;text.text="Roll to recruit · Drag to arrange";text.raycastTarget=false;
-            BattleUiSkin.Place(text.rectTransform,new Vector2(.5f,0),new Vector2(0,34),new Vector2(950,44));
+            BattleUiSkin.Place(text.rectTransform,new Vector2(.5f,0),new Vector2(0,316),new Vector2(950,44));
             OnCoinsChanged(roll.Run.Coins);
         }
 

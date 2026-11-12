@@ -80,12 +80,16 @@ namespace Project.UI
             ScreenChrome.Action(playButton,ScreenChrome.Role.Primary,"battle");
             var battleIcon=playButton.transform.Find("ActionIcon");if(battleIcon)battleIcon.gameObject.SetActive(false);
             var battleText=playButton.GetComponentInChildren<Text>();
-            if(battleText){battleText.text="BATTLE";battleText.rectTransform.anchorMin=Vector2.zero;battleText.rectTransform.anchorMax=Vector2.one;battleText.rectTransform.offsetMin=battleText.rectTransform.offsetMax=Vector2.zero;OutlineText(battleText);}
+            if(battleText){battleText.text="BATTLE";OutlineText(battleText);}
             // Hai icon nay tung duoc dat o day, nhung HomeChrome.Build() ngay sau do tat het
             // con cua nut roi ve icon dock rieng — nen chung chua bao gio hien. Bo di de
             // moi khai niem chi con MOT hinh: relic la binh vang, khong phai la ban tim.
             chrome=HomeChrome.Build(transform,goldLabel,keyLabel,upgradeButton,treasureButton);
-            if (playButton) playButton.transform.SetParent(chrome.transform, false);
+            if (playButton)
+            {
+                playButton.transform.SetParent(chrome.transform, false);
+                LayoutClass.Primary(playButton.GetComponent<RectTransform>(),.17f);
+            }
             var oldTitle=transform.Find("Title");if(oldTitle)oldTitle.gameObject.SetActive(false);
             if(chapterLabel)
             {
@@ -113,7 +117,7 @@ namespace Project.UI
             chapterPlate.preserveAspect = true;
             selectChapterButton.targetGraphic = chapterPlate;
             ButtonPress.Attach(selectChapterButton);
-            Place(selectChapterButton,new Vector2(.5f,0),new Vector2(-459,240),new Vector2(170,170));
+            Place(selectChapterButton,new Vector2(.115f,.17f),Vector2.zero,new Vector2(144,144));
             selectChapterButton.onClick.AddListener(()=>{selecting=true;Refresh();});
             var icon=new GameObject("Tent",typeof(RectTransform),typeof(Image)).GetComponent<Image>();icon.transform.SetParent(go.transform,false);icon.sprite=Resources.Load<Sprite>("SharedUI/home");icon.preserveAspect=true;icon.raycastTarget=false;
             Place(icon,Vector2.one*.5f,new Vector2(0,17),new Vector2(112,112));
