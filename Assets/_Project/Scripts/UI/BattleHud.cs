@@ -76,9 +76,12 @@ namespace Project.UI
                 var child=LayoutRoot.Find(name);
                 if(child){BattleUiSkin.Skin(child.GetComponent<Image>(), BattleUiSkin.Navy);var image=child.GetComponent<Image>();if(image)image.color=new Color(1,1,1,.7f);}
             }
-            BattleUiSkin.Place(allyLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-110),new Vector2(240,100));
+            // H1: dat Allies/Wave VAO khung header, can giua doc -> khong tut khoi khung tren moi nhom may.
+            var headerRect=header.GetComponent<RectTransform>();
+            allyLabel.transform.parent.SetParent(headerRect,false);statusLabel.transform.SetParent(headerRect,false);
+            BattleUiSkin.Place(allyLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(0,.5f),new Vector2(32,0),new Vector2(240,100));
             BattleUiSkin.Place(viewEnemyButton.GetComponent<RectTransform>(),new Vector2(1,1),new Vector2(-184,-32),new Vector2(138,132));
-            BattleUiSkin.Place(statusLabel.rectTransform,new Vector2(.5f,1),new Vector2(0,-110),new Vector2(448,100));
+            BattleUiSkin.Place(statusLabel.rectTransform,Vector2.one*.5f,Vector2.zero,new Vector2(448,100));
             statusLabel.fontSize=44;
             var buffs=LayoutRoot ? LayoutRoot.Find("Buffs") : null;
             if(buffs)
@@ -125,12 +128,10 @@ namespace Project.UI
             ScreenChrome.Action(speedButton,ScreenChrome.Role.Secondary);
             var fast = new GameObject("Fast forward",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
             fast.transform.SetParent(speedButton.transform,false);
-            fast.sprite=Resources.Load<Sprite>("Glyphs/next");
+            fast.sprite=Resources.Load<Sprite>("Glyphs/battle-speed");
             fast.preserveAspect=true;
             fast.raycastTarget=false;
-            BattleUiSkin.Place(fast.rectTransform,Vector2.one*.5f,new Vector2(-72,0),new Vector2(42,52));
-            var secondChevron = Instantiate(fast, speedButton.transform, false);
-            BattleUiSkin.Place(secondChevron.rectTransform,Vector2.one*.5f,new Vector2(-48,0),new Vector2(42,52));
+            BattleUiSkin.Place(fast.rectTransform,Vector2.one*.5f,new Vector2(-52,0),new Vector2(96,80));
             if(speedLabel)
             {
                 speedLabel.fontSize=48;
@@ -211,6 +212,8 @@ namespace Project.UI
         /// đạn bay. Nhân tay từng chỗ thì chắc chắn sẽ sót một chỗ, và sót
         /// chỗ nào thì chỗ đó lệch pha với phần còn lại.
         /// </summary>
+        static readonly Color[] SpeedTints = { new Color(.45f,.75f,1f), new Color(1f,.68f,.3f), new Color(1f,.42f,.4f) };
+
         void CycleSpeed()
         {
             speedIndex = (speedIndex + 1) % Speeds.Length;
@@ -221,6 +224,9 @@ namespace Project.UI
         {
             Time.timeScale = Speeds[speedIndex];
             if (speedLabel != null) speedLabel.text = $"x{Speeds[speedIndex]:0}";
+            // H2: mau nen theo toc do: x1 xanh duong, x2 cam, x3 do.
+            var plate = speedButton ? speedButton.GetComponent<Image>() : null;
+            if (plate) plate.color = SpeedTints[Mathf.Min(speedIndex, SpeedTints.Length - 1)];
         }
 
         // Dang ky o OnEnable chu khong phai Awake, va BO DANG KY o OnDisable.

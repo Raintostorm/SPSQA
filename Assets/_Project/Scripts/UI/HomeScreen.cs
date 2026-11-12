@@ -117,7 +117,9 @@ namespace Project.UI
             chapterPlate.preserveAspect = true;
             selectChapterButton.targetGraphic = chapterPlate;
             ButtonPress.Attach(selectChapterButton);
-            Place(selectChapterButton,new Vector2(.115f,.17f),Vector2.zero,new Vector2(144,144));
+            // Neo vao mep trai nut BATTLE, cach 24px (8pt) - khong dinh vao nhau tren moi nhom may.
+            if(playButton){go.transform.SetParent(playButton.transform,false);var cr=(RectTransform)go.transform;cr.anchorMin=cr.anchorMax=new Vector2(0,.5f);cr.pivot=new Vector2(1,.5f);cr.anchoredPosition=new Vector2(-24,0);cr.sizeDelta=new Vector2(144,144);}
+            else Place(selectChapterButton,new Vector2(.115f,.17f),Vector2.zero,new Vector2(144,144));
             selectChapterButton.onClick.AddListener(()=>{selecting=true;Refresh();});
             var icon=new GameObject("Tent",typeof(RectTransform),typeof(Image)).GetComponent<Image>();icon.transform.SetParent(go.transform,false);icon.sprite=Resources.Load<Sprite>("SharedUI/home");icon.preserveAspect=true;icon.raycastTarget=false;
             Place(icon,Vector2.one*.5f,new Vector2(0,17),new Vector2(112,112));

@@ -217,7 +217,7 @@ namespace Project.UI
             spinStage = Label(layout, "", 0, 646, 920, 75, 48, Pink);
             spinFill = Meter(layout, 0, 565, 870, Pink);
             Action(layout, "Reward Preview", -234, 479, 438, 90, ShowPrizes);
-            spinClaim = Action(layout, "Claim rewards", 234, 479, 438, 90, ClaimSpin, true);
+            spinClaim = Action(layout, "Claim rewards", 234, 479, 438, 90, ClaimSpin, true); ClaimIcon(spinClaim, 70);
 
             wheel = Rect(layout, "Wheel", new Vector2(0, 20), Vector2.one * 780);
             Picture(wheel, "wheel", 0, 0, 780);
@@ -369,6 +369,17 @@ namespace Project.UI
             }
         }
 
+        // Icon nhan thuong dung chung (Glyphs/claim-reward), dat sat mep trai nut.
+        static void ClaimIcon(Button button, float size)
+        {
+            var icon = new GameObject("ClaimIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            icon.transform.SetParent(button.transform, false);
+            icon.sprite = Resources.Load<Sprite>("Glyphs/claim-reward");
+            icon.preserveAspect = true; icon.raycastTarget = false;
+            var r = icon.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, .5f);
+            r.anchoredPosition = new Vector2(size * .25f, 0); r.sizeDelta = Vector2.one * size;
+        }
+
         void ClaimSpin()
         {
             ClaimMilestones(SpinMilestones, true);
@@ -402,7 +413,7 @@ namespace Project.UI
             Surface(layout, "Clover backing", new Vector2(0, -350), new Vector2(540, 118), PondPanel);
             Picture(layout, "lucky", -175, -350, 100);
             wallet = Label(layout, "", 64, -350, 365, 110, 65, Green);
-            claimAll = Action(layout, "Claim All", 0, -510, 660, 135, ClaimLucky, true);
+            claimAll = Action(layout, "Claim All", 0, -510, 660, 135, ClaimLucky, true); ClaimIcon(claimAll, 104);
             feedback = Label(layout, "", 0, -650, 1000, 100, 43, Gold);
             UpdateLucky();
             NextMilestone(LuckyMilestones, state.LastSeenClover, out int previous);

@@ -233,11 +233,7 @@ namespace Project.UI
             face.raycastTarget = false;
             if (byLevel)
             {
-                for (int i = 0; i < 3; i++)
-                {
-                    var step = Box(button.transform, "LevelStep", -166 + i * 14, 60 - i * 15, 42 - i * 12, 16, new Color(.36f, .72f, .98f));
-                    step.raycastTarget = false;
-                }
+                Art(button.transform, "LevelIcon", "Glyphs/sort-level", -166, 19, 57);
             }
             else Art(button.transform, "RarityGem", "Summon/gem", -166, 19, 57);
             Label(button.transform, name, 0, 0, 240, 95, 38);

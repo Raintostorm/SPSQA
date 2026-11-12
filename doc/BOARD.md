@@ -13,7 +13,7 @@ Trước khi mở hoặc build Unity, xem `doc/.claims/UNITY.lock`:
 ---
 
 ## Claude (chỉ Claude sửa)
-**Đang làm:** đã merge 070 (f1d568e7). Giao lô 071 `chat/INPUT_071_HUD_ICONS.md`
+**Đang làm:** Claude tự làm lô 071 (Codex hết token): HUD Allies/Wave, nút tốc độ, Chapters cách BATTLE, gắn 3 icon. Giao ChatGPT vẽ 072 icon bổ sung
 **Chờ duyệt:** lô 067 (đã review, xem `chat/claude.md`)
 **Sẽ giao tiếp:** lô 068, gộp 066 (relic theo độ hiếm, panel nâng cấp, VFX) với phần sót của 067 (iPad dock full-width, dời overlay FPS, các nút chưa đạt audit)
 **Hỏi bên kia:** commit nền = `f65aa8e0` (đủ 066+067)
