@@ -63,13 +63,13 @@ namespace Project.UI
             {
                 BattleUiSkin.Place(sellButton.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(0,130),new Vector2(270,100));
                 BattleUiSkin.Button(sellButton,BattleUiSkin.Red,"+0");ScreenChrome.Action(sellButton,ScreenChrome.Role.Danger);
-                BattleUiSkin.Icon(sellButton,"HomeChrome/coin");
+                BattleUiSkin.Icon(sellButton,"Glyphs/sell");
             }
             if (evolveButton)
             {
                 BattleUiSkin.Place(evolveButton.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(0,-120),new Vector2(270,100));
                 BattleUiSkin.Button(evolveButton,BattleUiSkin.Orange,"Merge");ScreenChrome.Action(evolveButton,ScreenChrome.Role.Primary);
-                BattleUiSkin.Icon(evolveButton,"upgrade");
+                BattleUiSkin.Icon(evolveButton,"Glyphs/merge");
             }
             var go = new GameObject("UnitInfoButton",typeof(RectTransform),typeof(Image),typeof(Button));
             go.transform.SetParent(floating,false);infoButton=go.GetComponent<Button>();

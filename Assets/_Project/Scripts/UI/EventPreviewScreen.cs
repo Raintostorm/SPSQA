@@ -235,7 +235,7 @@ namespace Project.UI
 
             Picture(layout, "bone", -220, -450, 90);
             wallet = Label(layout, "", 55, -450, 470, 90, 51, Gold);
-            less = Action(layout, "−", -260, -590, 115, 112, () => ChangeMultiplier(-1));
+            less = Action(layout, "−", -260, -590, 115, 112, () => ChangeMultiplier(-1)); BattleUiSkin.Icon(less, "Glyphs/minus", true);
             more = Action(layout, "+", 260, -590, 115, 112, () => ChangeMultiplier(1));
             multiplier = Label(layout, "", 0, -590, 385, 90, 52);
             spin = Action(layout, "", 0, -790, 770, 142, () => StartCoroutine(Spin()), true);
@@ -533,6 +533,7 @@ namespace Project.UI
                     questTab = tab;
                     DrawQuest();
                 });
+                if (i < 2) BattleUiSkin.Icon(questTabs[i], i == 0 ? "Glyphs/daily" : "Glyphs/weekly");
                 if (i == 2)
                 {
                     var label = questTabs[i].GetComponentInChildren<Text>();

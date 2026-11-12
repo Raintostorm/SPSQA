@@ -80,8 +80,9 @@ namespace Project.UI
         }
         public void Contribution(int filter,bool taken,bool rolls,bool skills,Action<int,bool,bool,bool> select,Action close)
         {
-            Button(Panel,"Damage Dealt",new Vector2(-215,680),new Vector2(415,95),taken?BattleUiSkin.Navy:BattleUiSkin.Blue,()=>select(filter,false,rolls,skills),34);
-            Button(Panel,"Damage Taken",new Vector2(215,680),new Vector2(415,95),taken?BattleUiSkin.Blue:BattleUiSkin.Navy,()=>select(filter,true,rolls,skills),34);
+            var dealt=Button(Panel,"Damage Dealt",new Vector2(-215,680),new Vector2(415,95),taken?BattleUiSkin.Navy:BattleUiSkin.Blue,()=>select(filter,false,rolls,skills),34);
+            var takenTab=Button(Panel,"Damage Taken",new Vector2(215,680),new Vector2(415,95),taken?BattleUiSkin.Blue:BattleUiSkin.Navy,()=>select(filter,true,rolls,skills),34);
+            BattleUiSkin.Icon(dealt.GetComponent<Button>(),"Glyphs/damage-dealt");BattleUiSkin.Icon(takenTab.GetComponent<Button>(),"Glyphs/damage-taken");
             string[] filters={"All","Legendary","Mythic"};
             for(int i=0;i<3;i++){int choice=i;Button(Panel,filters[i],new Vector2((i-1)*285,565),new Vector2(270,80),filter==i?BattleUiSkin.Blue:BattleUiSkin.Navy,()=>select(choice,taken,rolls,skills),30);}
             var viewport=Box(Panel,"Viewport",new Vector2(0,-55),new Vector2(860,1120));viewport.gameObject.AddComponent<RectMask2D>();
