@@ -508,3 +508,9 @@ User explicitly requested "generate xong thì gắn vào"; this overrides demo-o
 - S3 Audit · 127/222 lượt đo đạt. Đã sửa bảy mục INPUT 067, ghi các điểm còn dưới ngưỡng trong [bảng audit](../chat/check/067-button-audit.md).
 - Đề xuất art · Dùng asset sẵn có cho lô này.
 - C# sạch 190 nguồn, 14/14 test shell qua. Unity và Xcode build thành công. Chưa QA máy thật. [Báo cáo và ảnh](../chat/OUTPUT_067_SAFEAREA_UI.md).
+
+
+## LÔ-069 · 2026-11-12 · Codex
+- F1: tách nền, hoa văn hoặc lớp tối ở Chapter, Shop, Upgrade, Chọn buff, Event, Mythic Recipe, Settings và kết quả Relic. Bảng rà đủ màn trong `chat/OUTPUT_069_FULLBLEED_FIX.md`.
+- F2/F3: cảnh Battle phủ ngang iPad, vùng chơi giữ cũ. Nút Summon có khoảng cách với số nguyên liệu. F4: `chat/check/069-relic-panel.png` chờ duyệt.
+- `codex/068` @ `853ac721` trong `/private/tmp/SpinsquadAgain-codex-068`. Đủ 18 ảnh trên ba Simulator. Không thấy viền trống ngoài thiết kế hay nội dung chồng nhau trong ảnh. C# sạch, 14/14 test. Đã trả khóa Unity, chưa QA máy thật.
