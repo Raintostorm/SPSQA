@@ -520,3 +520,10 @@ User explicitly requested "generate xong thì gắn vào"; this overrides demo-o
 - F1: tách nền, hoa văn hoặc lớp tối ở Chapter, Shop, Upgrade, Chọn buff, Event, Mythic Recipe, Settings và kết quả Relic. Bảng rà đủ màn trong `chat/OUTPUT_069_FULLBLEED_FIX.md`.
 - F2/F3: cảnh Battle phủ ngang iPad, vùng chơi giữ cũ. Nút Summon có khoảng cách với số nguyên liệu. F4: `chat/check/069-relic-panel.png` chờ duyệt.
 - `codex/068` @ `853ac721` trong `/private/tmp/SpinsquadAgain-codex-068`. Đủ 18 ảnh trên ba Simulator. Không thấy viền trống ngoài thiết kế hay nội dung chồng nhau trong ảnh. C# sạch, 14/14 test. Đã trả khóa Unity, chưa QA máy thật.
+
+
+## LÔ-070 · 2026-11-12 · Codex
+- L1: LayoutClass cho Tall / Short / Tablet, áp vào khối chính của 8 màn, bỏ 8 điểm đặt hệ số canvas riêng. Còn cần đo các khoảng cách/vùng chạm theo §4–5.
+- L2: Gắn bệ Relic 4 bậc và nền số hồi máu V5; các VFX còn lại đã có đường gọi runtime. Không sửa scene hay các file bảo vệ.
+- L3/L4: 119 nhóm nút, 3 icon mới và 3 ảnh ghép chờ user duyệt, chưa gắn icon mới.
+- `codex/070` @ `69dd58fb` trong `/private/tmp/SpinsquadAgain-codex-070`. C# sạch, 14/14 test; 21 ảnh trên 3 iOS Simulator. Chưa QA Android hoặc máy thật. Báo cáo: `chat/OUTPUT_070_LAYOUT_ICONS.md` trong worktree.
