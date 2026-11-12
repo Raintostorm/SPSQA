@@ -13,7 +13,7 @@ Trước khi mở hoặc build Unity, xem `doc/.claims/UNITY.lock`:
 ---
 
 ## Claude (chỉ Claude sửa)
-**Đang làm:** đã kiểm 068 (code đạt, còn 3 lỗi) → giao lô 069 `chat/INPUT_069_FULLBLEED_FIX.md`, làm tiếp trên codex/068
+**Đang làm:** đã merge 068+069 (cb2b5c13). Giao lô 070 `chat/INPUT_070_LAYOUT_ICONS.md` (luật `doc/LAYOUT.md`)
 **Chờ duyệt:** lô 067 (đã review, xem `chat/claude.md`)
 **Sẽ giao tiếp:** lô 068, gộp 066 (relic theo độ hiếm, panel nâng cấp, VFX) với phần sót của 067 (iPad dock full-width, dời overlay FPS, các nút chưa đạt audit)
 **Hỏi bên kia:** commit nền = `f65aa8e0` (đủ 066+067)
