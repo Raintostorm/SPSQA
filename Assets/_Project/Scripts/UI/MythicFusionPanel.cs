@@ -222,7 +222,7 @@ namespace Project.UI
                 Label(summon.transform, reason, new Vector2(0,-32), new Vector2(890,46), 34).color = new Color(1,.7f,.65f);
             }
             Label(root,"Mythic "+MythicFusion.Count+" / "+MythicFusion.Limit,new Vector2(0,-370),new Vector2(800,50),32);
-            var viewport=Rect(root,"Mythic list",new Vector2(-70,-505),new Vector2(860,200));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.02f);
+            var viewport=Rect(root,"Mythic list",new Vector2(-130,-505),new Vector2(720,200));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.02f);
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=true;scroll.vertical=false;scroll.viewport=viewport;scroll.movementType=ScrollRect.MovementType.Clamped;
             float savedPosition=listPosition;
             var all=MythicCatalog.All.ToArray();var content=Rect(viewport,"Portraits",Vector2.zero,new Vector2(all.Length*180,190));content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,.5f);scroll.content=content;
@@ -233,7 +233,7 @@ namespace Project.UI
                 Label(button.transform,have+" / 3",new Vector2(0,-62),new Vector2(155,45),32).color=have==3?new Color(.4f,1,.65f):new Color(1,.65f,.6f);
             }
             var next=Button(root,"›",new Vector2(447,-505),new Vector2(138,138),()=>scroll.horizontalNormalizedPosition=scroll.horizontalNormalizedPosition>=.999f?0:Mathf.Clamp01(scroll.horizontalNormalizedPosition+.35f));next.GetComponentInChildren<Text>().fontSize=60;var nextGlyph=Resources.Load<Sprite>("Glyphs/next");if(nextGlyph){next.GetComponentInChildren<Text>().enabled=false;var g=new GameObject("Glyph",typeof(RectTransform),typeof(Image)).GetComponent<Image>();g.transform.SetParent(next.transform,false);g.sprite=nextGlyph;g.preserveAspect=true;g.raycastTarget=false;g.rectTransform.sizeDelta=new Vector2(60,60);}
-            Canvas.ForceUpdateCanvases();scroll.horizontalNormalizedPosition=savedPosition;next.interactable=all.Length*180>860;
+            Canvas.ForceUpdateCanvases();scroll.horizontalNormalizedPosition=savedPosition;next.interactable=all.Length*180>viewport.rect.width;
             scroll.onValueChanged.AddListener(v=>{listPosition=v.x;next.transform.localRotation=Quaternion.Euler(0,0,v.x>=.999f?180:0);});
         }
         void ItemRecipeIcon(Transform parent,int index,Vector2 position,Vector2 size)

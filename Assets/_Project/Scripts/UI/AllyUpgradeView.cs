@@ -33,7 +33,7 @@ namespace Project.UI
         Button upgrade;
         Button[] cards;
         Text[] cardLevels, cardReady;
-        const float TileW = 300, TileH = 334, RowStep = 350, ShardW = 260;
+        const float TileW = 294, TileH = 334, RowStep = 374, ShardW = 260;
         Image[] cardReadyBadge;
         ShardMeter detailMeter;
         ShardMeter[] cardMeters;
@@ -158,8 +158,8 @@ namespace Project.UI
             upgradeGoldIcon.preserveAspect=true;upgradeGoldIcon.raycastTarget=false;
             cost=Label(upgrade.transform,"",70,30,350,100,64);
             // The bottom Back bar is gone, so the roster gets that space.
-            var viewport=Rect(list,"RosterViewport",0,1035,1000,1135);
-            Box(viewport,"ScrollHitArea",0,0,1000,1135,new Color(.025f,.055f,.095f));
+            var viewport=Rect(list,"RosterViewport",0,1035,1000,1115);
+            Box(viewport,"ScrollHitArea",0,0,1000,1115,new Color(.025f,.055f,.095f));
             viewport.gameObject.AddComponent<RectMask2D>();
             int ordinary=units.Count(u=>u.Rank!=Rank.Mythic);int mythics=units.Length-ordinary;
             float mythicTop=Mathf.Ceil(ordinary/3f)*RowStep;
@@ -171,7 +171,7 @@ namespace Project.UI
             cards=new Button[units.Length];cardLevels=new Text[units.Length];cardMeters=new ShardMeter[units.Length];cardReady=new Text[units.Length];cardReadyBadge=new Image[units.Length];
             for(int i=0;i<units.Length;i++)
             {
-                int k=i;int slot=i<ordinary?i:i-ordinary;float x=(slot%3-1)*326, y=i<ordinary?slot/3*RowStep+8:mythicTop+100+slot/3*RowStep+8;
+                int k=i;int slot=i<ordinary?i:i-ordinary;float x=(slot%3-1)*334, y=i<ordinary?slot/3*RowStep+8:mythicTop+100+slot/3*RowStep+8;
                 // Roster tile (chat 006, 357x398): navy portrait window top 6–62%, info band 63–92%.
                 var card=Button(content,"Ally "+units[i].UnitId,x,y,TileW,TileH,BattleUiSkin.Dark,()=>{Select(k);ShowDetail(true);});cards[i]=card;
                 var portraitCrop=Rect(card.transform,"PortraitCrop",0,20,268,187);portraitCrop.gameObject.AddComponent<RectMask2D>();
@@ -180,7 +180,7 @@ namespace Project.UI
                 cardLevels[i]=Label(card.transform,"",-66,24,140,42,30,TextAnchor.MiddleLeft);
                 cardReadyBadge[i]=Rect(card.transform,"UpgradeReady",112,4,62,62).gameObject.AddComponent<Image>();
                 cardReadyBadge[i].sprite=Resources.Load<Sprite>("Badges/upgrade");cardReadyBadge[i].preserveAspect=true;cardReadyBadge[i].raycastTarget=false;
-                Label(card.transform,units[i].DisplayName,0,216,270,40,26).resizeTextForBestFit=true;
+                Label(card.transform,units[i].DisplayName,0,216,270,40,28).resizeTextForBestFit=true;
                 cardMeters[i] = MakeShardMeter(card.transform, 260, ShardW, 48, 29);
                 // Text fallback only when the badge art is missing.
                 cardReady[i]=Label(card.transform,"",65,7,175,42,27);cardReady[i].color=new Color(.5f,1,.65f);
@@ -224,7 +224,7 @@ namespace Project.UI
         void BuildSort(Transform parent, bool byLevel, float x, out Image frame, out Image face, out RectTransform arrow)
         {
             string name = byLevel ? "Level" : "Rarity";
-            var button = Button(parent, "Sort" + name, x, 915, 470, 95, BattleUiSkin.Neutral, () => SortRoster(byLevel));
+            var button = Button(parent, "Sort" + name, x, 883, 470, 95, BattleUiSkin.Neutral, () => SortRoster(byLevel));
             ButtonPress.ExpandTouch(button, 164);
             frame = button.GetComponent<Image>();
             face = Box(button.transform, "SortFace", 0, 7, 456, 81, Color.white);
@@ -389,8 +389,8 @@ namespace Project.UI
             var ordered=byLevel
                 ?indices.OrderBy(i=>(levelAscending?1:-1)*(SaveSystem.Current.FindUnit(units[i].UnitId)?.Level??1)).ThenBy(i=>units[i].Rank)
                 :indices.OrderBy(i=>(rarityAscending?1:-1)*(int)units[i].Rank).ThenBy(i=>units[i].Race);
-            int slot=0;foreach(int i in ordered.Where(i=>units[i].Rank!=Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*326,-(slot/3*RowStep+8));slot++;}
-            float start=Mathf.Ceil(slot/3f)*RowStep+100;slot=0;foreach(int i in ordered.Where(i=>units[i].Rank==Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*326,-(start+slot/3*RowStep+8));slot++;}
+            int slot=0;foreach(int i in ordered.Where(i=>units[i].Rank!=Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*334,-(slot/3*RowStep+8));slot++;}
+            float start=Mathf.Ceil(slot/3f)*RowStep+100;slot=0;foreach(int i in ordered.Where(i=>units[i].Rank==Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*334,-(start+slot/3*RowStep+8));slot++;}
             rosterContent.anchoredPosition=Vector2.zero;
             RefreshSort();
         }
@@ -456,7 +456,7 @@ namespace Project.UI
                 // Selection: a cyan Outline on a framed sprite draws an offset copy, so lift the tile instead.
                 var outline=cards[i].GetComponent<Outline>();if(tile&&outline)outline.enabled=false;
                 else if(!tile){outline??=cards[i].gameObject.AddComponent<Outline>();outline.effectColor=i==selected?new Color(.10f,.85f,1f):new Color(.015f,.035f,.06f);outline.effectDistance=new Vector2(4,-4);}
-                cards[i].transform.localScale=Vector3.one*(tile&&i==selected?1.05f:1f);
+                cards[i].transform.localScale = Vector3.one * (tile && i == selected ? 1.02f : 1f);
             }
         }
         void ShowStatInfo()

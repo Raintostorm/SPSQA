@@ -64,7 +64,7 @@ namespace Project.UI
             LayoutRoot = new GameObject("Battle safe area", typeof(RectTransform)).GetComponent<RectTransform>();
             LayoutRoot.SetParent(transform, false);
             while (transform.childCount > 1) transform.GetChild(0).SetParent(LayoutRoot, false);
-            SafeAreaRoot.Attach(LayoutRoot, true);
+            var safeRoot = SafeAreaRoot.Attach(LayoutRoot, true);
             MythicFusionPanel.Install(this);
             reel = FindFirstObjectByType<RollPanel>();
             var header=new GameObject("WaveHeader",typeof(RectTransform),typeof(Image));header.transform.SetParent(LayoutRoot,false);header.transform.SetAsFirstSibling();
@@ -95,9 +95,10 @@ namespace Project.UI
                     if(icon){BattleUiSkin.Place(icon.GetComponent<RectTransform>(),new Vector2(0,.5f),new Vector2(12,0),new Vector2(80,80));var image=icon.GetComponent<Image>();if(image)image.color=Color.white;}
                 }
             }
-            var dock=new GameObject("ActionDock",typeof(RectTransform),typeof(Image));dock.transform.SetParent(LayoutRoot,false);dock.transform.SetAsFirstSibling();
+            var dock=new GameObject("ActionDock",typeof(RectTransform),typeof(Image));dock.transform.SetParent(transform,false);dock.transform.SetSiblingIndex(LayoutRoot.GetSiblingIndex());
             actionDock=dock;
-            BattleUiSkin.Place(dock.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,32),new Vector2(1060,290));
+            safeRoot.ExtendBottom(dock.GetComponent<RectTransform>(), 322);
+            dock.GetComponent<Image>().raycastTarget = false;
             BattleUiSkin.Skin(dock.GetComponent<Image>(),BattleUiSkin.Navy);
             BattleUiSkin.Place(rollButton.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,60),new Vector2(520,180));
             BattleUiSkin.Place(startButton.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,60),new Vector2(520,180));
