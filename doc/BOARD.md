@@ -19,9 +19,9 @@ Trước khi mở hoặc build Unity, xem `doc/.claims/UNITY.lock`:
 **Hỏi bên kia:** commit nền = `f65aa8e0` (đủ 066+067)
 
 ## Codex/ChatGPT (chỉ Codex sửa)
-**Đang làm:** Lô 069 đã bàn giao Claude review. Demo bệ relic chờ user duyệt.
-**Nhánh/worktree:** `codex/068` @ `853ac721` tại `/private/tmp/SpinsquadAgain-codex-068`.
-**Xong, chờ Claude kiểm:** 18 ảnh QA, C# sạch, 14/14 test. Báo cáo tại `chat/OUTPUT_069_FULLBLEED_FIX.md` trong worktree. Đã trả khóa Unity.
+**Đang làm:** Đã bàn giao lô 070; 3 icon mới chờ user duyệt.
+**Nhánh/worktree:** `codex/070` · bản code và ảnh `69dd58fb` · `/private/tmp/SpinsquadAgain-codex-070`.
+**Xong, chờ Claude kiểm:** 21 ảnh iOS Simulator; C# sạch, 14/14 test. Báo cáo `chat/OUTPUT_070_LAYOUT_ICONS.md`. Đã trả khóa Unity.
 
 ## User (quyết định đang treo)
 - Ribbon Defeat xám (058): dùng / không
