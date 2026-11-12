@@ -32,6 +32,11 @@ namespace Project.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            QualitySettings.vSyncCount = 0;
+            int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
+            Application.targetFrameRate = Mathf.Clamp(refresh, 60, 120);
+#endif
             IsPaused = false;
             SceneManager.sceneLoaded -= Install;
             SceneManager.sceneLoaded += Install;
@@ -50,6 +55,7 @@ namespace Project.UI
 
         void Start()
         {
+            activeSettings = this;
             font = UiFonts.Display;
             buttonSprite = Resources.Load<Sprite>("SharedUI/btn_blue");
             var canvas = gameObject.AddComponent<Canvas>();
@@ -60,15 +66,13 @@ namespace Project.UI
             scaler.referenceResolution = new Vector2(1125, 2436);
             scaler.matchWidthOrHeight = 0;
             gameObject.AddComponent<GraphicRaycaster>();
-            root = Rect("SafeArea", transform, Vector2.zero, Vector2.zero);
-            var safe = Screen.safeArea;
-            root.anchorMin = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
-            root.anchorMax = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
-            root.offsetMin = root.offsetMax = Vector2.zero;
+            root = Rect("SafeArea", transform, Vector2.zero, Vector2.zero);SafeAreaRoot.Attach(root, true);
+
+
             var open = Button(root, "Menu", new Vector2(0, -245), ToggleMenu);
             menuButton=open;
             open.anchorMin = open.anchorMax = new Vector2(1, 1);
-            open.anchoredPosition = new Vector2(-85, -470);
+            open.anchoredPosition = new Vector2(-85, Battle ? -98 : -470);
             open.sizeDelta = new Vector2(140, 140);
             foreach (Transform child in open) Destroy(child.gameObject);
             // Nut tron chung (chat 012): mat nut navy + ky hieu ba vach roi.
@@ -92,7 +96,7 @@ namespace Project.UI
                 openMarkImage.sprite = Resources.Load<Sprite>("Glyphs/menu");
                 openMarkImage.preserveAspect = true; openMarkImage.raycastTarget = false;
                 openMarkImage.enabled = openMarkImage.sprite;
-                if (!open.GetComponent<ScreenChrome.Press>()) open.gameObject.AddComponent<ScreenChrome.Press>();
+                ButtonPress.Attach(open.GetComponent<Button>());
             }
             else { BattleUiSkin.Skin(openImage,BattleUiSkin.Dark); ApprovedUiArt.Apply(openImage,"menu"); }
             // Home has its dock menu; Relics uses Back and should not expose this overlay.
@@ -135,7 +139,8 @@ namespace Project.UI
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             var colors = button.colors; colors.pressedColor = new Color(.7f, .7f, .7f); button.colors = colors;
-            button.onClick.AddListener(() => { Feedback(); action(); });
+            ButtonPress.Attach(button);
+            button.onClick.AddListener(action);
             var text = Label(rect, label, Vector2.zero, 36);
             text.rectTransform.sizeDelta = new Vector2(700, 90);
             string icon = label.StartsWith("Sound Effects") ? "sound" :
@@ -158,6 +163,13 @@ namespace Project.UI
             }
             if (label == "Resume") image.sprite = Resources.Load<Sprite>("SharedUI/btn_primary");
             return rect;
+        }
+
+        public static bool HomeMenuOpen => activeSettings && activeSettings.modal;
+        static SharedSettings activeSettings;
+        internal static void PlayButtonFeedback()
+        {
+            if (activeSettings) activeSettings.Feedback();
         }
 
         void Feedback()
@@ -342,6 +354,7 @@ namespace Project.UI
 
         void OnDestroy()
         {
+            if (activeSettings == this) activeSettings = null;
             if (paused) Time.timeScale = previousSpeed;
             IsPaused = false;
             if (click != null) Destroy(click);

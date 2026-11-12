@@ -88,7 +88,7 @@ namespace Project.Battle
         {
             if (!self.IsAlive) return;
             if (self.Combat.Stunned || self.Combat.Casting || self.Mythic.Casting) return;
-            visual?.SetAttackSpeedMultiplier((1f + Mathf.Max(0f, RunBuffs.Speed(self.Team))) * self.Combat.SpeedMultiplier * self.Mythic.SpeedMultiplier * (1f + self.Equipment.SpeedBonus) * self.Effects.SpeedMultiplier);
+            visual?.SetAttackSpeedMultiplier(AttackSpeedMultiplier);
 
             TickTimers();
             Watchdog();
@@ -205,6 +205,16 @@ namespace Project.Battle
         {
             get { var definition=self?self.Definition:null;return !definition?0:definition.IsRanged?definition.AttackRange:Mathf.Min(definition.AttackRange,.55f); }
         }
+        public float CriticalChance => Mathf.Clamp01(RunBuffs.Crit(self.Team) +
+            UnitUpgrades.Milestones(self.Definition, self.Team).Crit);
+
+        float AttackSpeedMultiplier =>
+            (1f + UnitUpgrades.Milestones(self.Definition, self.Team).Speed) *
+            (1f + Mathf.Max(0f, RunBuffs.Speed(self.Team))) *
+            (self.Combat ? self.Combat.SpeedMultiplier : 1f) *
+            (self.Mythic ? self.Mythic.SpeedMultiplier : 1f) *
+            (1f + (self.Equipment ? self.Equipment.SpeedBonus : 0f)) * self.Effects.SpeedMultiplier;
+
         // UI reads the same speed factors as animation playback and cooldown.
         public float AttacksPerSecond
         {
@@ -212,7 +222,7 @@ namespace Project.Battle
             {
                 // In preparation this component is disabled before Start assigns def.
                 var definition=self?self.Definition:null;if(!definition)return 0;
-                float multiplier=(1f+Mathf.Max(0f,RunBuffs.Speed(self.Team)))*(self.Combat?self.Combat.SpeedMultiplier:1)*(self.Mythic?self.Mythic.SpeedMultiplier:1)*(1f+(self.Equipment?self.Equipment.SpeedBonus:0))*self.Effects.SpeedMultiplier;
+                float multiplier = AttackSpeedMultiplier;
                 return multiplier/Mathf.Max(.01f,(definition.Animations?.Attack?.Total??0f)+(SummonedCooldown>=0f?SummonedCooldown:definition.AttackCooldown));
             }
         }
@@ -309,7 +319,7 @@ namespace Project.Battle
         float RollDamage(out bool critical)
         {
             var dmg = self.AttackPower;
-            var crit = RunBuffs.Crit(self.Team);
+            var crit = CriticalChance;
             critical=crit > 0f && Random.value < crit;
             if (critical) dmg *= RunBuffs.CritMultiplier;
             return dmg;
@@ -323,7 +333,7 @@ namespace Project.Battle
         /// liên tục còn con nhịp dài gần như không đổi.
         /// </summary>
         float Cooldown =>
-            (SummonedCooldown >= 0f ? SummonedCooldown : def.AttackCooldown) / ((1f + Mathf.Max(0f, RunBuffs.Speed(self.Team))) * self.Combat.SpeedMultiplier * self.Mythic.SpeedMultiplier * (1f + self.Equipment.SpeedBonus) * self.Effects.SpeedMultiplier);
+            (SummonedCooldown >= 0f ? SummonedCooldown : def.AttackCooldown) / AttackSpeedMultiplier;
 
         void OnAttackFinished()
         {

@@ -1,9 +1,71 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Project.Battle
 {
+    internal readonly struct BoardPointer
+    {
+        const int MouseId = -1;
+        public readonly int Id;
+        public readonly Vector2 Position;
+        public readonly bool Pressed, Released, Held, Canceled;
+
+        static readonly List<RaycastResult> UiHits = new List<RaycastResult>();
+
+        BoardPointer(int id, Vector2 position, bool pressed, bool released, bool held, bool canceled = false)
+        {
+            Id = id;
+            Position = position;
+            Pressed = pressed;
+            Released = released;
+            Held = held;
+            Canceled = canceled;
+        }
+
+        public static bool TryRead(int activeId, out BoardPointer pointer)
+        {
+            pointer = default;
+            var touch = Touchscreen.current?.primaryTouch;
+            if (activeId != MouseId && touch != null)
+            {
+                var id = touch.touchId.ReadValue();
+                var press = touch.press;
+                if (activeId != 0 ? id == activeId : id != 0 && press.wasPressedThisFrame)
+                {
+                    pointer = new BoardPointer(id, touch.position.ReadValue(), press.wasPressedThisFrame,
+                        press.wasReleasedThisFrame, press.isPressed,
+                        touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.Canceled);
+                    return true;
+                }
+            }
+            if (activeId > 0 || Mouse.current == null) return false;
+            var mouse = Mouse.current;
+            var button = mouse.leftButton;
+            pointer = new BoardPointer(MouseId, mouse.position.ReadValue(), button.wasPressedThisFrame,
+                button.wasReleasedThisFrame, button.isPressed);
+            return true;
+        }
+
+        public bool IsDragFrom(Vector2 start, float slop)
+        {
+            float pixels = Id == MouseId ? slop : slop * Mathf.Max(1f, Screen.height / 1080f);
+            return (Position - start).sqrMagnitude > pixels * pixels;
+        }
+
+        public bool HitsUi()
+        {
+            var events = EventSystem.current;
+            if (!events) return false;
+            events.RaycastAll(new PointerEventData(events) { position = Position }, UiHits);
+            bool hit = UiHits.Count > 0 && UiHits[0].module is GraphicRaycaster;
+            UiHits.Clear();
+            return hit;
+        }
+    }
+
     /// <summary>
     /// Kéo lính giữa các ô, lúc chuẩn bị.
     ///
@@ -24,80 +86,89 @@ namespace Project.Battle
 
         BattleBoard board;
         Camera cam;
+        Gacha.RollService roll;
+        int pointerId;
+        Vector2 pressAt;
 
         readonly List<Unit> carried = new List<Unit>();
         int fromRow, fromCol;
         Vector3 grabOffset;
         Project.Visual.CellTiles cellTiles;
         bool draggingTiles;
-        Vector3 grabWorld;
 
         void Awake()
         {
             board = GetComponent<BattleBoard>();
             cellTiles = GetComponent<Project.Visual.CellTiles>();
             cam = Camera.main;
+            roll = FindFirstObjectByType<Gacha.RollService>();
         }
 
         void Update()
         {
-            if(Project.UI.BattleItemDrag.IsDragging)return;
-            var roll = FindFirstObjectByType<Project.Gacha.RollService>();
-            if (carried.Count == 0 && roll != null && roll.IsPresenting) return;
-            var mouse = Mouse.current;
-            if (mouse == null || cam == null) return;
-
-            if (mouse.leftButton.wasPressedThisFrame) TryGrab(PointerWorld(mouse));
-            else if (carried.Count > 0)
+            if (Project.UI.BattleItemDrag.IsDragging || Project.UI.SharedSettings.IsPaused ||
+                (roll && roll.IsPresenting) || !cam ||
+                !BoardPointer.TryRead(pointerId, out var pointer) || pointer.Canceled)
             {
-                if (mouse.leftButton.isPressed) Carry(PointerWorld(mouse));
-                else Drop(PointerWorld(mouse));
+                CancelDrag();
+                return;
             }
+
+            if (pointerId == 0)
+            {
+                if (!pointer.Pressed || pointer.HitsUi() || !TryGrab(PointerWorld(pointer.Position))) return;
+                pointerId = pointer.Id;
+                pressAt = pointer.Position;
+            }
+            if (pointer.Released)
+            {
+                if (draggingTiles && !pointer.HitsUi()) Drop(PointerWorld(pointer.Position));
+                else CancelDrag();
+            }
+            else if (!pointer.Held) CancelDrag();
+            else if (draggingTiles || pointer.IsDragFrom(pressAt, 8f)) Carry(PointerWorld(pointer.Position));
         }
 
-        Vector3 PointerWorld(Mouse mouse)
+        Vector3 PointerWorld(Vector2 screen)
         {
-            var p = cam.ScreenToWorldPoint(mouse.position.ReadValue());
+            var p = cam.ScreenToWorldPoint(screen);
             p.z = 0f;
             return p;
         }
 
         // ── ba bước ───────────────────────────────────────────────────
 
-        void TryGrab(Vector3 world)
+        bool TryGrab(Vector3 world)
         {
-            if (UnityEngine.EventSystems.EventSystem.current != null &&
-                UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
-            if (!board.Grid.WorldToCell(world, out var r, out var c)) return;
+            if (!board.Grid.WorldToCell(world, out var r, out var c)) return false;
 
             var list = board.UnitsAt(r, c);
-            if (list.Count == 0) return;
+            if (list.Count == 0) return false;
 
             carried.Clear();
             carried.AddRange(list);
-            foreach (var u in carried)
-                if (u != null && u.TryGetComponent<Project.Visual.PrepUnitRing>(out var ring)) ring.Dragging = true;
             fromRow = r; fromCol = c;
-            grabWorld = world;
             draggingTiles = false;
 
             // Nhớ lệch giữa con trỏ và tâm ô, để nhóm không nhảy giật vào
             // đúng con trỏ ngay khi bấm.
             grabOffset = board.Grid.CellToWorld(r, c) - world;
 
-            SetAlpha(dragAlpha);
+            return true;
         }
 
         void Carry(Vector3 world)
         {
             var centre = world + grabOffset;
-            if (!draggingTiles && Vector3.Distance(world, grabWorld) < .05f) return;
-            if (cellTiles != null)
+            if (!draggingTiles)
             {
-                if (!draggingTiles) cellTiles.BeginDrag(carried[0].Definition, carried.Count, fromRow, fromCol);
-                cellTiles.HoverDrag(centre);
+                foreach (var u in carried)
+                    if (u != null && u.TryGetComponent<Project.Visual.PrepUnitRing>(out var ring)) ring.Dragging = true;
+                SetAlpha(dragAlpha);
+                cellTiles?.BeginDrag(carried[0].Definition, carried.Count, fromRow, fromCol);
+                draggingTiles = true;
             }
-            draggingTiles = true;
+            cellTiles?.HoverDrag(centre);
             for (var i = 0; i < carried.Count; i++)
             {
                 if (carried[i] == null) continue;
@@ -117,30 +188,22 @@ namespace Project.Battle
                   && (r != fromRow || c != fromCol)
                   && CanAcceptAll(r, c, def);
 
-            var row = ok ? r : fromRow;
-            var col = ok ? c : fromCol;
+            if (!ok) { CancelDrag(); return; }
 
             // Rút hết khỏi ô cũ TRƯỚC khi đặt — nếu không thì con thứ hai
             // thấy ô đích đã có con thứ nhất và luật "cùng loại" tính nhầm.
             foreach (var u in carried) board.Remove(u);
-            foreach (var u in carried) board.Place(u, row, col);
-
-            SetAlpha(1f);
-            if (draggingTiles) cellTiles?.EndDrag(row, col);
-            draggingTiles = false;
-            foreach (var u in carried)
-                if (u != null && u.TryGetComponent<Project.Visual.PrepUnitRing>(out var ring)) ring.Dragging = false;
-            carried.Clear();
+            foreach (var u in carried) board.Place(u, r, c);
+            cellTiles?.EndDrag(r, c);
+            ClearDrag();
         }
 
         /// <summary>Ô đích nhận được HẾT cả nhóm, chứ không phải chỉ con đầu.</summary>
         bool CanAcceptAll(int row, int col, Data.UnitDefinition def)
         {
-            if (!board.Grid.IsInside(row, col) || def == null) return false;
-
-            var there = board.UnitsAt(row, col);
-            if (there.Count > 0 && there[0].Definition != def) return false;
-            return there.Count + carried.Count <= board.Grid.MaxPerCell;
+            if (!board.CanPlace(row, col, def)) return false;
+            var capacity = def.Rank == Data.Rank.Mythic ? 1 : board.Grid.MaxPerCell;
+            return board.CountAt(row, col) + carried.Count <= capacity;
         }
 
         void SetAlpha(float a)
@@ -157,17 +220,31 @@ namespace Project.Battle
             }
         }
 
-        void OnDisable()
+        void OnDisable() => CancelDrag();
+
+        void CancelDrag()
         {
-            // Tắt giữa lúc đang kéo thì phải trả lính về chỗ cũ, không thì
-            // chúng đứng lơ lửng ở nơi con trỏ dừng lại.
-            if (carried.Count == 0) return;
-            cellTiles?.CancelDrag();
+            if (draggingTiles)
+            {
+                var units = board.UnitsAt(fromRow, fromCol);
+                for (int i = 0; i < units.Count; i++)
+                    if (units[i])
+                        units[i].transform.position = board.Grid.SlotToWorld(fromRow, fromCol, i, units.Count, units[i].Definition);
+                cellTiles?.CancelDrag();
+            }
+            ClearDrag();
+        }
+
+        void ClearDrag()
+        {
+            if (draggingTiles)
+            {
+                SetAlpha(1f);
+                foreach (var u in carried)
+                    if (u != null && u.TryGetComponent<Project.Visual.PrepUnitRing>(out var ring)) ring.Dragging = false;
+            }
             draggingTiles = false;
-            SetAlpha(1f);
-            foreach (var u in carried)
-                if (u != null && u.TryGetComponent<Project.Visual.PrepUnitRing>(out var ring)) ring.Dragging = false;
-            foreach (var u in carried) board.Place(u, fromRow, fromCol);
+            pointerId = 0;
             carried.Clear();
         }
     }

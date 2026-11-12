@@ -1,0 +1,30 @@
+QA070 button=SelectChapter reachable=True hit=SelectChapter enabled=True screen=1125x2436
+QA070 chapter panel via raycast=True
+QA070 entered chapter=2 totalWaves=10
+QA070 wave resolved=1 phase=Prep waveNow=2
+QA070 wave resolved=2 phase=Prep waveNow=3
+QA070 wave resolved=3 phase=Prep waveNow=4
+QA070 wave resolved=4 phase=Prep waveNow=5
+QA070 wave resolved=5 phase=Prep waveNow=6
+QA070 wave resolved=6 phase=Prep waveNow=7
+QA070 wave resolved=7 phase=Prep waveNow=8
+QA070 wave resolved=8 phase=Prep waveNow=9
+QA070 wave resolved=9 phase=Prep waveNow=10
+QA070 stage2 wave10 combat resolved=Finished winner=Ally (stop before payout on normal save)
+QA070 stage2 final=Finished wave=10 settlement=False
+QA070 stage3 entered=3
+QA070 button=Ember Touch reachable=True hit=Ember Touch enabled=True screen=1125x2436
+QA070 button=Soul Harvest reachable=True hit=Soul Harvest enabled=True screen=1125x2436
+QA070 button=Bodyguard reachable=True hit=Bodyguard enabled=True screen=1125x2436
+QA070 button=Mana Flow reachable=True hit=Mana Flow enabled=True screen=1125x2436
+QA070 button=Frost Touch reachable=True hit=Frost Touch enabled=True screen=1125x2436
+QA070 button=Mythic Might reachable=True hit=Mythic Might enabled=True screen=1125x2436
+QA070 stage3 opening choices=6 remaining=False
+QA070 shield test speed=1
+QA070 shield x1 rim=True sprite=rim-v2 width=0.862822 gray=True ratio=0.2
+QA070 shield x1 rimGone=True grayRemains=True remaining=7291.2
+QA070 shield x1 grayShrunk=True anchoredRight=True hp=1
+QA070 shield test speed=3
+QA070 shield x3 rim=True sprite=rim-v2 width=0.862433 gray=True ratio=0.2
+QA070 shield x3 rimGone=True grayRemains=True remaining=7491.512
+QA070 shield x3 grayShrunk=True anchoredRight=True hp=1

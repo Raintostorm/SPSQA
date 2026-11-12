@@ -23,6 +23,17 @@ namespace Project.UI
             rng=new System.Random(Environment.TickCount);
             BuildRelicReviewUi(); RefreshReviewUi();
         }
+        void LateUpdate()
+        {
+            if (reviewRoot) FitCollection();
+        }
+
+        void FitCollection()
+        {
+            var area = ((RectTransform)reviewRoot.parent).rect;
+            reviewRoot.localScale = Vector3.one * Mathf.Min(area.width / 1125f, area.height / 2436f);
+        }
+
         RectTransform R(Transform parent,string name,float x,float y,float w,float h)
         {
             var rt=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
@@ -66,9 +77,17 @@ namespace Project.UI
             var bg=GetComponentsInChildren<Image>(true).FirstOrDefault(i=>i.name=="Background" || i.name=="Backdrop");
             Sprite background=bg?bg.sprite:null;
             foreach(Transform child in transform)child.gameObject.SetActive(false);
-            reviewRoot=R(transform,"RelicsReviewUI",0,0,1125,2436);
-            reviewRoot.anchorMin=Vector2.zero;reviewRoot.anchorMax=Vector2.one;reviewRoot.offsetMin=reviewRoot.offsetMax=Vector2.zero;
-            B(reviewRoot,"Page",0,0,1125,2436,new Color(.12f,.15f,.20f));
+            var backgroundFill = B(transform,"Page",0,0,0,0,new Color(.12f,.15f,.20f));
+            backgroundFill.rectTransform.anchorMin = Vector2.zero;
+            backgroundFill.rectTransform.anchorMax = Vector2.one;
+            backgroundFill.rectTransform.offsetMin = backgroundFill.rectTransform.offsetMax = Vector2.zero;
+            backgroundFill.raycastTarget = false;
+            var safe = R(transform,"Relics safe area",0,0,0,0);
+            SafeAreaRoot.Attach(safe);
+            reviewRoot=R(safe,"RelicsReviewUI",0,0,1125,2436);
+            reviewRoot.anchorMin=reviewRoot.anchorMax=reviewRoot.pivot=Vector2.one*.5f;
+            reviewRoot.anchoredPosition=Vector2.zero;
+            FitCollection();
             if(background && !Resources.Load<Sprite>("RelicVault/gallery")){var art=B(reviewRoot,"Vault",0,0,1125,2436,Color.white);art.sprite=background;art.raycastTarget=false;}
             // Shared chrome (UI-005): ribbon title + round back, pinned in this screen's top-edge layout.
             // Gallery replaces the old floating chest; title and wallets remain live UI.
@@ -163,10 +182,13 @@ namespace Project.UI
             int level=owned?.Level??1;bool max=owned!=null&&level>=item.MaxLevel;
             int required=owned==null?1:TreasureItem.ShardsToNext(level);
             int price=owned==null?0:TreasureRoll.UpgradeCost(item,level);
-            var overlay=B(reviewRoot,"RelicDetails",0,0,1125,2436,new Color(0,0,0,.72f));reviewModal=overlay.gameObject;
+            var overlay=B(transform,"RelicDetails",0,0,1125,2436,new Color(0,0,0,.72f));reviewModal=overlay.gameObject;
+            overlay.rectTransform.anchorMin=Vector2.zero;
+            overlay.rectTransform.anchorMax=Vector2.one;
+            overlay.rectTransform.offsetMin=overlay.rectTransform.offsetMax=Vector2.zero;
             var canvas=overlay.gameObject.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=400;overlay.gameObject.AddComponent<GraphicRaycaster>();
-            var safe=R(overlay.transform,"SafeArea",0,0,0,0);var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
+            var safe=R(overlay.transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
+
             float statHeight=Mathf.Min(480,Mathf.Max(160,item.Stats.Length*160));
             float panelHeight=1050+statHeight;
             var panel=B(safe,"DetailFrame066",0,0,970,panelHeight,Color.white);RelicChrome066.Apply(panel,"panel-frame");if(!relicIcon)UiPop.Play(panel);
@@ -216,13 +238,13 @@ namespace Project.UI
         GameObject ShowRelicResults(System.Collections.Generic.List<TreasureRoll.Result> got,int opened,Action continued)
         {
             if(resultsOverlay){resultsOverlay.SetActive(false);Destroy(resultsOverlay);}
-            var overlay=B(reviewRoot,"OpenResults",0,0,1125,2436,new Color(.075f,.09f,.17f));
+            var overlay=B(transform,"OpenResults",0,0,1125,2436,new Color(.075f,.09f,.17f));
             resultsOverlay=overlay.gameObject;
             var full=overlay.rectTransform;full.anchorMin=Vector2.zero;full.anchorMax=Vector2.one;full.offsetMin=full.offsetMax=Vector2.zero;
             var canvas=overlay.gameObject.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=450;
             overlay.gameObject.AddComponent<GraphicRaycaster>();
-            var safe=R(overlay.transform,"SafeArea",0,0,0,0);var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
+            var safe=R(overlay.transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
+
             var page=R(safe,"ResultsContent",0,0,1060,2250);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;page.anchoredPosition=Vector2.zero;
             for(int i=0;i<15;i++)
             {

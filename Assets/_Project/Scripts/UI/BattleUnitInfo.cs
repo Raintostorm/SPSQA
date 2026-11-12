@@ -48,8 +48,8 @@ namespace Project.UI
             gameObject.AddComponent<GraphicRaycaster>();
             var dim=Rect(transform,"Input blocker",Vector2.zero,Vector2.zero);dim.anchorMin=Vector2.zero;dim.anchorMax=Vector2.one;dim.offsetMin=dim.offsetMax=Vector2.zero;
             dim.gameObject.AddComponent<Image>().color=new Color(0,0,0,.65f);
-            var safe=Rect(dim,"Safe area",Vector2.zero,Vector2.zero);var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
+            var safe=Rect(dim,"Safe area",Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(safe);
+
             var panel=Box(safe,"Unit information",Vector2.zero,new Vector2(1050,2220));
             Canvas.ForceUpdateCanvases();float fit=Mathf.Min(1f,Mathf.Min(safe.rect.width/1090f,safe.rect.height/2260f));panel.localScale=Vector3.one*fit;
             var def=unit.Definition;
@@ -158,7 +158,7 @@ namespace Project.UI
             WriteStat(1,preBattle.Mana,mana ? LegendaryCombat.MaxMana : 0,0,"N0");
             WriteStat(2,unit.SummonedAttack ?? preBattle.Attack,unit.AttackPower,0,"N0");
             WriteStat(3,preBattle.AttackSpeed,brain ? brain.AttacksPerSecond : preBattle.AttackSpeed,2,"0.##","/s");
-            WriteStat(4,preBattle.CritChance*100,Mathf.Clamp01(RunBuffs.Crit(unit.Team))*100,1,"0.#","%");
+            WriteStat(4,preBattle.CritChance*100,(brain ? brain.CriticalChance : preBattle.CritChance)*100,1,"0.#","%");
             WriteStat(5,preBattle.CritDamage*100,unit.Team==UnitTeam.Ally ? RunBuffs.CritMultiplier*100 : 200,1,"0.#","%");
             WriteStat(6,preBattle.DamageReduction*100,100-RunBuffs.DamageAfterArmor(100,unit.Team),1,"0.#","%");
             WriteStat(7,preBattle.Range,brain ? brain.EffectiveAttackRange : preBattle.Range,2,"0.##");

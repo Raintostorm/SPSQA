@@ -15,6 +15,8 @@ namespace Project.UI
         AllySummon catalog;
         Text stoneBalance, pityLabel;
         RectTransform safeArea, summonLayout;
+        internal bool IsShop => shop;
+        int shownStones = -1, shownPity = -1;
         readonly System.Random rng=new System.Random();
         public static void Show(Transform parent,bool shop)
         {
@@ -27,15 +29,23 @@ namespace Project.UI
         void Update(){if(!shop && shown!=GameProgress.Gems){shown=GameProgress.Gems;if(wallet)wallet.text=shown.ToString("N0");}}
         void LateUpdate()
         {
-            if(stoneBalance)stoneBalance.text=SaveSystem.Current.MythicStones.ToString("N0");
+            if(stoneBalance && shownStones != SaveSystem.Current.MythicStones)
+            {
+                shownStones = SaveSystem.Current.MythicStones;
+                stoneBalance.text = shownStones.ToString("N0");
+            }
             // UI-009 / Q2: hien bo dem bao hiem, KHONG hien ti le (GAME_RULES: khong dua rates len man chinh).
             if(pityLabel&&catalog&&catalog.Balance&&catalog.Balance.LegendaryPity>0)
             {
                 int left=Mathf.Max(1,catalog.Balance.LegendaryPity-SaveSystem.Current.SummonsSinceLegendary);
-                pityLabel.text=left==1?"<color=#F5B728>Next summon: Legendary guaranteed!</color>":$"Legendary guaranteed in <color=#F5B728>{left}</color> summons";
+                if (left != shownPity)
+                {
+                    shownPity = left;
+                    pityLabel.text=left==1?"<color=#F5B728>Next summon: Legendary guaranteed!</color>":$"Legendary guaranteed in <color=#F5B728>{left}</color> summons";
+                }
             }
             if(!summonLayout)return;
-            var area=Screen.safeArea;safeArea.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safeArea.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+
             summonLayout.localScale=Vector3.one*Mathf.Min(safeArea.rect.width/1125f,safeArea.rect.height/2436f);
         }
         void Build()
@@ -45,8 +55,9 @@ namespace Project.UI
         }
         void BuildLegacyShop()
         {
-            var content=Rect("SafeArea",transform,Vector2.zero,Vector2.zero);
-            var area=Screen.safeArea;content.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);content.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);content.offsetMin=content.offsetMax=Vector2.zero;
+            var content=Rect("SafeArea",transform,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(content);
+
+
             Label(content,shop?"SHOP":"SUMMON",new Vector2(0,750),new Vector2(1000,130),86);
             var header=Rect("Wallet",content,new Vector2(230,940),new Vector2(400,100));BattleUiSkin.Skin(header.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
             Art(header,"gem",new Vector2(-140,0),new Vector2(125,125));wallet=Label(header,"",new Vector2(40,0),new Vector2(270,90),48);
@@ -73,7 +84,7 @@ namespace Project.UI
             backdrop.anchorMin=Vector2.zero;backdrop.anchorMax=Vector2.one;backdrop.offsetMin=backdrop.offsetMax=Vector2.zero;
             var picture=backdrop.gameObject.AddComponent<Image>();picture.sprite=Resources.Load<Sprite>("Summon/witch-tent");picture.raycastTarget=false;
             if(picture.sprite){var fit=backdrop.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;fit.aspectRatio=picture.sprite.rect.width/picture.sprite.rect.height;}
-            safeArea=Rect("SafeArea",transform,Vector2.zero,Vector2.zero);safeArea.anchorMin=Vector2.zero;safeArea.anchorMax=Vector2.one;safeArea.offsetMin=safeArea.offsetMax=Vector2.zero;
+            safeArea=Rect("SafeArea",transform,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(safeArea);
             summonLayout=Rect("SummonLayout",safeArea,Vector2.zero,new Vector2(1125,2436));
             // Shared chrome (UI-005): ribbon instead of the full-width box that hid the tent; back top-left.
             ScreenChrome.Title(summonLayout,"SUMMON",new Vector2(0,860),760);

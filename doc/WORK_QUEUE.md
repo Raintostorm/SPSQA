@@ -1,15 +1,19 @@
 # Việc tiếp theo
 Cập nhật: 2026-11-03. Owner “—” nghĩa là chưa nhận việc; không phải đã giao cho một agent cụ thể.
 
+Ưu tiên hiện tại: [PLAN-071](QA_FIX_PLAN.md). Sửa giao dịch và thưởng cuối trận, kiểm UI rồi đo hiệu năng trước khi mở lô Daily Quest/Event.
+
 | ID | Trạng thái | Owner | Việc / điều kiện nghiệm thu |
 |---|---|---|---|
 | GIT-001 | DONE | Codex | Theo yêu cầu user: kiểm tra và commit/push toàn bộ code, asset, tools và art nguồn hiện có theo nhóm; giữ file tạm và dữ liệu APK trích ngoài runtime trên máy. |
+| PLAN-071 | DONE | Codex | Đã lập thứ tự sửa và tiêu chí nghiệm thu tại [QA_FIX_PLAN.md](QA_FIX_PLAN.md). Các hạng mục triển khai vẫn chưa bắt đầu. |
+| CORE-002 | READY | — | Sửa nhãn Keys và giao dịch lưu Shop/Summon/Upgrade, kiểm Result/Next Level trên hồ sơ QA riêng. Theo mục 1–2 của PLAN-071. |
 | DOC-001 | DONE | Codex | Dọn tài liệu cũ, thống nhất doc/, thêm entry point Codex/Claude và quy ước file ownership; đã kiểm tra liên kết nội bộ. |
-| UI-001 | REVIEW | Codex; chờ user test | Guardian sẵn ở 1-3, burn đỏ + lửa động, mana orbit + nhiều status icon đã gắn. Chờ báo cáo combat; kiểm tra icon không đè HP/MP, lật hướng, chết/hồi sinh, pause/x1–x3 và Effects off. Không regenerate tiếp khi chưa có lỗi cụ thể. |
-| UI-002 | READY | — | G06: buff card chỉ hiện 3 nhóm Mythic. Đề xuất +N/scroll để không mất nhóm thứ 4 trở đi; demo rồi user duyệt, scope đúng với logic. Files chính: EffectBuffChoiceView. |
+| UI-001 | REVIEW | Codex; chờ user test | Burn đỏ + lửa động, mana orbit + nhiều status icon đã gắn. Chờ báo cáo combat; kiểm tra icon không đè HP/MP, lật hướng, chết/hồi sinh, pause/x1–x3 và Effects off. Không regenerate tiếp khi chưa có lỗi cụ thể. |
+| UI-002 | REVIEW | Codex | Nút +N trên thẻ buff mở danh sách Mythic còn lại, có tên và số lượng. Biên dịch qua, chờ kiểm tương tác trong Play Mode. |
 | UI-003 | READY | — | QA vòng UI mới: Relic Details close/prev/next/scroll, Shop confirm và thiếu gems, Summon results dài, roster→detail→Back giữ vị trí. Chụp lỗi hiện tại, không sửa theo ảnh audit cũ. |
 | UI-004 | READY | — | Kiểm tra iPhone X và một tỉ lệ khác: safe area, chữ số, tap targets, modal/raycast và Recipe/Item không che vị trí kéo thả. Đề xuất từng screen có lỗi thật. |
-| TEST-001 | READY | — | G07: kiểm tra/sửa harness `tools/test_ally_stats.sh` theo Mythic hiện tại. Lần audit cũ lỗi stub; không kết luận runtime sai trước khi chạy lại. |
+| TEST-001 | DONE | Codex | G07: kiểm tra/sửa harness `tools/test_ally_stats.sh` theo Mythic hiện tại. Lần audit cũ lỗi stub; không kết luận runtime sai trước khi chạy lại. |
 | PERF-001 | READY | — | G05: đo battle đông quân cùng focus/cùng kịch bản trước–sau. Ghi frame time, GC, số VFX; không dùng sample Editor bị background throttle làm benchmark. |
 | CORE-001 | DONE | Claude Code | Save nguyên tử + khôi phục, mở rương một giao dịch, thưởng qua màn ở BattleFlow.Settlement, hoà = thua, Second Wind cứu hoà — `tools/test_save_transactions.sh`. User xác nhận Play Mode chạy bình thường 2026-11-03. |
 | FONT-001 | DONE | Codex | Lilita One có sẵn; thêm Fredoka SemiBold static 600, OFL và nguồn trong Resources/Fonts; chưa nối UI. |
@@ -25,6 +29,8 @@ Cập nhật: 2026-11-03. Owner “—” nghĩa là chưa nhận việc; không
 | ANIM-004 | READY | — | Hoạt ảnh nâng cấp/gộp: thanh shard chạy đầy, số chạy dần (`AnimatedCounter`), loé khi lên level, gộp Mythic (`MergeReveal`). |
 | ANIM-005 | READY | — | Thưởng cuối trận bay vào ví, số trong ví chạy dần. `CoinRewardEffect` đã có — kiểm lại trước khi viết mới. |
 | ANIM-006 | READY | — | Chuyển màn mờ dần thay cắt cứng; popup phóng nhẹ 0.92→1. |
+| BAL-076 | REVIEW | Codex | Chapter 1-3 có 20 wave, 8 địch, 4 boss và 4 item. Kiểm luật bằng test C# và chờ Play Mode. |
+| UI-073 | REVIEW | Codex | Ba màn Quest, Spin và Lucky Reward mở từ Home. Dữ liệu demo đã được thay bằng tiến độ thật trong EVENT-083. |
 | DESIGN-001 | WAITING_DESIGN | — | Event chưa chốt loại/trigger/reward/persistence; bàn với user trước khi generate hay xây hệ event. |
 
 Kế hoạch UI chi tiết từng bước: `doc/UI_PLAN.md`. Thứ tự đề xuất (user 03/11 ưu tiên UI): UI-005 → UI-006 → UI-007 → UI-008 → UI-002 → UI-009; song song phản hồi UI-001. TEST-001/PERF-001 sau. Claude Code có thể nhận UI-002 hoặc UI-003 trong khi Codex nhận phản hồi VFX; phải khóa file trước.
@@ -49,4 +55,43 @@ Kế hoạch UI chi tiết từng bước: `doc/UI_PLAN.md`. Thứ tự đề xu
 
 | ART-063 | REVIEW | Codex | Lớp chibi LevelUp/Relic/Result + 3GIF/timing/board; chờ duyệt trước import. |
 
-| PUBLISH-065 | WAITING_APPROVAL | Codex | User cho phép commit/push toàn bộ còn lại; kiểmchapter1-2/testharness; ghi mứcQAthật. |
+| PUBLISH-065 | DONE | Codex | User cho phép commit/push toàn bộ còn lại; kiểmchapter1-2/testharness; ghi mứcQAthật. |
+
+| LO-065 | REVIEW | Codex | Plan064+B: resource audit,3testgroups,asset reuse/new demos and self-audit. Dynamic resource paths explicitly unresolved; no runtime import. |
+
+| LO-066 | REVIEW | Codex | Rarity relic grid/detail and colored combat VFX; user explicitly authorizes integration. Protected files unchanged. |
+
+| VFX-067 | REVIEW | Codex | Căn vòng nâng cấp/xếp quân/hồi máu, khiên và Mana Flow theo dáng idle; fit vệt sáng relic. Biên dịch và test qua; chờ xem trong Play Mode. |
+
+| VFX-068 | REVIEW | Codex | Căn vòng chân, hoạt ảnh viền khiên và đoạn giáp xám trên thanh HP. Có GIF demo, chờ xem trong Play Mode. |
+
+| VFX-069 | REVIEW | Codex | Viền khiên dễ đọc, hiện lúc nhận giáp rồi tan. |
+
+| QA-070 | REVIEW | Codex | Đã kiểm Chapters, chuyển 10 wave ở 1-2 và Bodyguard ×1/×3 trong Play Mode. Chưa kiểm phát thưởng/Next Level và giao dịch ngoài trận. |
+
+| ITEM-079 | REVIEW | Codex | Đã kiểm ba công thức ghép trên Mythic trong Unity. Bản vẽ túi và chi tiết trang bị chờ duyệt. |
+
+| UI-080 | REVIEW | Codex | Đã kiểm trong Unity iPhone X rằng thanh HP hiện khi ra sân và túi 10 ô vuông che Roll, nút X trả lại Roll. |
+
+| UI-081 | REVIEW | Codex | Bảng chỉ số Battle và logic Runic Kunai đã kiểm trong Unity. Sprite kiếm tím chờ duyệt. |
+
+| ITEM-082 | REVIEW | Codex | Gắn kiếm tím đã duyệt, đòn thường kết liễu phóng kiếm, chỉ tính sát thương khi chạm. |
+| EVENT-083 | REVIEW | Codex | Nối Quest, Lucky và Spin với giao dịch save và sự kiện trận thật. |
+
+| EVENT-084 | DONE | Codex | Thưởng 20 Bone Coin mỗi wave thắng và rà UI theo mức ưu tiên. |
+
+| UI-085 | DONE | Codex | Dùng khung bo góc, nút và font có sẵn cho Quest, Spin, Lucky và lối vào Home. |
+
+| UI-086 | DONE | Codex | Gắn bộ nút, rương và hoạt ảnh riêng cho Quest, Lucky Reward, Spin; kiểm trong Unity. |
+
+| PUBLISH-087 | REVIEW | Codex | APK Android QA đã vào Home và Prep trên giả lập. Commit 402b5466 chờ xác nhận push lên repo công khai sau khi kiểm duyệt tự động từ chối. |
+
+| MOBILE-088 | REVIEW | Codex | APK mới đã kiểm tap/kéo, Merge, Bán và roll trên giả lập. Chờ đo FPS và kiểm animation trên máy thật. |
+
+| UI-089 | DONE | Codex | Gắn Shards, sort và Level Buffs. Kiểm giao diện trên giả lập Android và kiểm chỉ số bằng test. |
+
+- UI-REWARD-DAILY · REVIEW · Codex · Event reset theo ngày, Quest chỉ cộng điểm, popup Shop, Clover/Bone Coin ở kết quả. Compile và test save/shop/UI qua. Chờ kiểm Play Mode và Android.
+
+- VFX-ARRIVAL-ANDROID · DONE · Codex · Đã gắn roll/merge/Mythic và kiểm trên Android. APK cài sạch trên giả lập QA 12 GB.
+
+- LÔ-067 · REVIEW · Codex · Đã kiểm 3 simulator, 14/14 test qua. Audit ghi các nút còn dưới ngưỡng và QA máy thật còn chờ.

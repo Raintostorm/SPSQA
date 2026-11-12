@@ -19,16 +19,17 @@ namespace Project.Meta
         public static AllyStatPreview Calculate(UnitDefinition def,int level,float baseCritMultiplier,Func<TreasureStat,float> total)
         {
             float mult=1f+(Math.Max(1,level)-1)*UnitUpgrades.PerLevel;
+            var milestone = UnitMilestones.Earned(level, def.IsRanged);
             float armor=Math.Max(0,total(TreasureStat.Armor));
             // UnitBrain rests AFTER its attack animation; inverse cooldown alone overstates attacks/s.
             float animation=def.Animations?.Attack?.Total??0;
             float cycle=Math.Max(.01f,animation+def.AttackCooldown);
             return new AllyStatPreview(
-                def.BaseHp*mult*(1+total(TreasureStat.Hp)/100f),
+                def.BaseHp*mult*(1+milestone.Hp)*(1+total(TreasureStat.Hp)/100f),
                 def.Rank==Rank.Mythic?(def.Mythic==MythicKind.Undead?0:100):def.Rank==Rank.Legendary?LegendaryCombat.MaxMana:0,
-                def.BaseAttack*mult*(1+total(TreasureStat.Atk)/100f),
-                (1+Math.Max(0,total(TreasureStat.AtkSpeed))/100f)/cycle,
-                Math.Max(0,Math.Min(1,total(TreasureStat.CritChance)/100f)),
+                def.BaseAttack*mult*(1+milestone.Attack)*(1+total(TreasureStat.Atk)/100f),
+                (1+milestone.Speed)*(1+Math.Max(0,total(TreasureStat.AtkSpeed))/100f)/cycle,
+                Math.Max(0,Math.Min(1,milestone.Crit+total(TreasureStat.CritChance)/100f)),
                 baseCritMultiplier*(1+total(TreasureStat.CritDamage)/100f),
                 armor/(armor+100f),
                 def.IsRanged?def.AttackRange:Math.Min(def.AttackRange,.55f));

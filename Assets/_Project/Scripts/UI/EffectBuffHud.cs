@@ -28,7 +28,7 @@ namespace Project.UI
             root=new GameObject("ActiveEffectBuffs",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=140;
             var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);
-            page=new GameObject("SafeArea",typeof(RectTransform)).GetComponent<RectTransform>();page.SetParent(root.transform,false);
+            page=new GameObject("SafeArea",typeof(RectTransform)).GetComponent<RectTransform>();page.SetParent(root.transform,false);SafeAreaRoot.Attach(page);
             var outside=Rect(page,"Dismiss",0,0,0,0);outside.anchorMin=Vector2.zero;outside.anchorMax=Vector2.one;outside.offsetMin=outside.offsetMax=Vector2.zero;
             var outsideImage=outside.gameObject.AddComponent<Image>();outsideImage.color=Color.clear;
             outside.gameObject.AddComponent<Button>().onClick.AddListener(ClosePanels);dismiss=outside.gameObject;dismiss.SetActive(false);
@@ -110,8 +110,8 @@ namespace Project.UI
             // Unity nap lai ma va giu cac truong thuong (page, root) nhung tao MOI cac mang readonly
             // (slots, icons, overflowSlots) rong. Gap trang thai do thi dung lai HUD tu dau.
             if(!slots[0]){if(root)Destroy(root);Start();return;}
-            var a=Screen.safeArea;
-            page.anchorMin=new Vector2(a.xMin/Screen.width,a.yMin/Screen.height);page.anchorMax=new Vector2(a.xMax/Screen.width,a.yMax/Screen.height);page.offsetMin=page.offsetMax=Vector2.zero;
+
+
             if(inspected.HasValue&&Time.unscaledTime>detailUntil)HideDetails();
             if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.15f;
             var buffs=Buffs();if(buffs==null)return;int visible=Mathf.Min(5,buffs.Length);

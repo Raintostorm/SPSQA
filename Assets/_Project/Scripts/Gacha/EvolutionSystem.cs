@@ -63,6 +63,7 @@ namespace Project.Gacha
             if (next == null) return null;
 
             var team = board.UnitsAt(row, col)[0].Team;
+            var poses = Project.Visual.MergeReveal.Capture(board.UnitsAt(row, col));
             foreach (var u in new System.Collections.Generic.List<Unit>(board.UnitsAt(row, col)))
             {
                 if (u == null) continue;
@@ -91,8 +92,8 @@ namespace Project.Gacha
             if (unit == null) return null;
             if(team==UnitTeam.Ally)BattleContribution.Merges++;
             board.Place(unit, r, c);
-            Project.Visual.MergeReveal.Play(unit);
             unit.Visual?.SetFacing(team == UnitTeam.Ally ? 1f : -1f);
+            Project.Visual.MergeReveal.Play(unit, poses);
 
             var brain = unit.GetComponent<UnitBrain>();
             if (brain != null) brain.enabled = false;   // dang o man chuan bi

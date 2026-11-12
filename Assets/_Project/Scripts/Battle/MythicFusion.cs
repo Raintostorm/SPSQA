@@ -65,7 +65,7 @@ namespace Project.Battle
             if(!board.Place(result,r,c))
             {UnityEngine.Object.Destroy(result.gameObject);foreach(var u in ingredients)board.Place(u,homes[u].x,homes[u].y);return false;}
             foreach(var u in ingredients){u.gameObject.SetActive(false);UnityEngine.Object.Destroy(u.gameObject);}
-            Project.Visual.MergeReveal.Play(result);return true;
+            Project.Visual.MergeReveal.Mythic(result);return true;
         }
     }
 }

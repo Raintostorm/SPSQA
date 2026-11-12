@@ -21,29 +21,45 @@ namespace Project.UI
         Font font;
         RectTransform page, host, stage;
         RawImage background;
-        RectTransform rarityArrow,levelArrow;
-        static RectTransform SortArrow(Transform parent)
-        {
-            var sprite=Resources.Load<Sprite>("Glyphs/sort");if(!sprite)return null;
-            var image=new GameObject("SortArrow",typeof(RectTransform),typeof(Image)).GetComponent<Image>();image.transform.SetParent(parent,false);
-            image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;image.rectTransform.sizeDelta=new Vector2(56,56);image.rectTransform.anchoredPosition=new Vector2(150,0);
-            return image.rectTransform;
-        }
-        Image actor, progress, upgradeGoldIcon;
-        Text goldValue, gemValue, stoneValue, heading, title, badge, level, shards, sources, cost;
+        Image actor, upgradeGoldIcon;
+        Text goldValue, gemValue, stoneValue, heading, title, badge, level, sources, cost, nextMilestone;
         readonly Text[] statValues = new Text[8];
         readonly Image[] statBoxes = new Image[8];
-        GameObject mercenariesPanel, detailPanel, previous, next;
+        GameObject mercenariesPanel, detailPanel, previous, next, milestonePanel;
         RectTransform rosterContent;
-        bool detail;
-        bool rarityAscending=true, levelAscending;
-        Text raritySort, levelSort;
+        bool detail, sortByLevel, rarityAscending = true, levelAscending;
+        Image rarityFrame, levelFrame, rarityFace, levelFace;
+        RectTransform rarityArrow, levelArrow;
         Button upgrade;
         Button[] cards;
-        Text[] cardLevels, cardShards, cardReady;
-        const float TileW=300, TileH=334, RowStep=350, ShardW=260;
-        Image[] cardShardFill, cardReadyBadge;
+        Text[] cardLevels, cardReady;
+        const float TileW = 300, TileH = 334, RowStep = 350, ShardW = 260;
+        Image[] cardReadyBadge;
+        ShardMeter detailMeter;
+        ShardMeter[] cardMeters;
         GameObject infoPopup;
+        static readonly string[] MilestoneIcons = { "hp", "atk", "speed", "crit_chance" };
+        static readonly string[] MilestoneStats = { "HP", "ATK", "ATK SPD", "CRIT CHANCE" };
+
+        sealed class ShardMeter
+        {
+            public Image Track, Fill, Star, Material;
+            public Text Label;
+            public float FillWidth;
+
+            public void Set(string label, int count, int need, bool max)
+            {
+                float ratio = Mathf.Clamp01((float)count / Mathf.Max(1, need));
+                Fill.gameObject.SetActive(!max && ratio > 0);
+                Fill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FillWidth * ratio);
+                Star.enabled = max && Star.sprite;
+                if (Material) Material.enabled = !max && Material.sprite;
+                Track.color = max ? new Color(.83f, .58f, .19f) : Color.white;
+                Track.sprite = max ? BattleUiSkin.Gold : RelicChrome066.Get("shard-bar") ?? BattleUiSkin.Navy;
+                Label.text = max ? "MAX" : label;
+            }
+        }
+
         int selected, step, direction = 1;
         float timer, pixelsPerUnit;
         UnitLevelUp upgradeFx;
@@ -59,7 +75,7 @@ namespace Project.UI
             var view = go.AddComponent<AllyUpgradeView>();
             view.host = go.GetComponent<RectTransform>();
             view.host.anchorMin = Vector2.zero; view.host.anchorMax = Vector2.one;
-            view.host.offsetMin = view.host.offsetMax = Vector2.zero;
+            SafeAreaRoot.Attach(view.host);
             view.units = roster.Where(u => u).Concat(MythicCatalog.All).GroupBy(u=>u.UnitId).Select(g=>g.First()).OrderBy(u => u.Rank).ThenBy(u => u.Race).ToArray();
             view.balance = balance; view.treasures = treasures; view.stages = textures;
             view.font = UiFonts.Display;
@@ -101,7 +117,7 @@ namespace Project.UI
             // top-edge based (wallets 20..110, stage from 230); ScreenChrome works from the page centre.
             // The ribbon gets the 115..225 gap, so it is 110 tall instead of 150 to clear the wallets.
             goldValue=Wallet(-255,"HomeChrome/coin");gemValue=Wallet(40,"Summon/gem");stoneValue=Wallet(335,"MythicStone");
-            ScreenChrome.Back(page,new Vector2(-465,1100-65),()=>{if(detail)ShowDetail(false);else SceneRoutes.GoHome();});
+            ScreenChrome.Back(page,new Vector2(-465,1100-65),Back);
             heading=ScreenChrome.Title(page,"MERCENARIES",new Vector2(0,1100-170),640,ScreenChrome.Banner.Screen,110);
             stage=Rect(page,"FactionStage",0,230,1040,693);
             stage.gameObject.AddComponent<RectMask2D>();
@@ -119,23 +135,24 @@ namespace Project.UI
             ScreenChrome.PinTop(nxt,445,300);next=nxt.gameObject;
             title=Label(page,"",0,940,960,80,46);
             level=Label(page,"",-335,1030,300,60,34);
-            var shardTrack=Box(page,"ShardTrack",0,1030,960,70,Color.white);BattleUiSkin.Skin(shardTrack,BattleUiSkin.Navy);
-            progress=Box(page,"ShardProgress",0,1030,960,70,Color.white);BattleUiSkin.Skin(progress,BattleUiSkin.Green);
-            progress.rectTransform.pivot=new Vector2(0,1);progress.rectTransform.anchoredPosition=new Vector2(-480,-1030);
-            shards=Label(page,"",0,1030,920,70,40);
-            var list=Rect(page,"MercenariesScreen",0,0,1040,2200);mercenariesPanel=list.gameObject;
-            
-            var byRarity=ScreenChrome.Action(Button(list,"SortRarity",-250,915,470,95,BattleUiSkin.Navy,()=>{rarityAscending=!rarityAscending;SortRoster(false);}),ScreenChrome.Role.Cancel);
-            raritySort=Label(byRarity.transform,"Rarity",-30,0,400,95,38);rarityArrow=SortArrow(byRarity.transform);
-            var byLevel=ScreenChrome.Action(Button(list,"SortLevel",250,915,470,95,BattleUiSkin.Navy,()=>{levelAscending=!levelAscending;SortRoster(true);}),ScreenChrome.Role.Cancel);
-            levelSort=Label(byLevel.transform,"Level",-30,0,400,95,38);levelArrow=SortArrow(byLevel.transform);
+            detailMeter = MakeShardMeter(page, 1030, 960, 70, 40, true);
+            var list = Rect(page, "MercenariesScreen", 0, 0, 1040, 2200);
+            mercenariesPanel = list.gameObject;
+            BuildSort(list, false, -250, out rarityFrame, out rarityFace, out rarityArrow);
+            BuildSort(list, true, 250, out levelFrame, out levelFace, out levelArrow);
+            RefreshSort();
             var details=Rect(page,"UpgradeScreen",0,0,1040,2200);detailPanel=details.gameObject;
             string[] names={"HP","MP","ATK","ATK SPD","Critical Chance","CRIT DMG","Damage Reduction","Range"};
             string[] icons={"hp","mp","atk","speed","crit_chance","crit_damage","defense","range"};
             for(int i=0;i<8;i++)statValues[i]=Stat(details,names[i],icons[i],i%2==0?-245:245,1115+i/2*145,i);
-            sources=Label(details,"",-65,1705,760,110,32);
-            var info=Button(details,"StatInfo",430,1705,120,120,BattleUiSkin.Info,ShowStatInfo);Label(info.transform,"i",0,0,120,120,44);
-            upgrade=ScreenChrome.Action(Button(details,"Upgrade",0,1835,960,160,BattleUiSkin.Gold,Buy),ScreenChrome.Role.Primary);
+            sources=Label(details,"",-65,1695,760,86,30);
+            var info=Button(details,"StatInfo",430,1696,82,82,BattleUiSkin.Info,ShowStatInfo);Label(info.transform,"i",0,0,82,82,44);
+            var buffs = Button(details, "LevelBuffs", 0, 1790, 960, 132, BattleUiSkin.Blue, ShowMilestones);
+            Art(buffs.transform, "Star", "Anim/LevelUp/lu-star", -399, 26, 78);
+            Art(buffs.transform, "Next", "Glyphs/next", 400, 34, 64);
+            Label(buffs.transform, "Level Buffs", 20, 10, 650, 60, 45, TextAnchor.MiddleLeft);
+            nextMilestone = Label(buffs.transform, "", 20, 68, 650, 46, 31, TextAnchor.MiddleLeft);
+            upgrade=ScreenChrome.Action(Button(details,"Upgrade",0,1940,960,160,BattleUiSkin.Gold,Buy),ScreenChrome.Role.Primary);
             upgradeGoldIcon=Rect(upgrade.transform,"GoldIcon",-145,35,90,90).gameObject.AddComponent<Image>();
             upgradeGoldIcon.sprite=Resources.Load<Sprite>("HomeChrome/coin");
             upgradeGoldIcon.preserveAspect=true;upgradeGoldIcon.raycastTarget=false;
@@ -151,7 +168,7 @@ namespace Project.UI
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;
             CollectionScrollHint.Install(scroll);
             scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=60;
-            cards=new Button[units.Length];cardLevels=new Text[units.Length];cardShards=new Text[units.Length];cardReady=new Text[units.Length];cardShardFill=new Image[units.Length];cardReadyBadge=new Image[units.Length];
+            cards=new Button[units.Length];cardLevels=new Text[units.Length];cardMeters=new ShardMeter[units.Length];cardReady=new Text[units.Length];cardReadyBadge=new Image[units.Length];
             for(int i=0;i<units.Length;i++)
             {
                 int k=i;int slot=i<ordinary?i:i-ordinary;float x=(slot%3-1)*326, y=i<ordinary?slot/3*RowStep+8:mythicTop+100+slot/3*RowStep+8;
@@ -164,15 +181,170 @@ namespace Project.UI
                 cardReadyBadge[i]=Rect(card.transform,"UpgradeReady",112,4,62,62).gameObject.AddComponent<Image>();
                 cardReadyBadge[i].sprite=Resources.Load<Sprite>("Badges/upgrade");cardReadyBadge[i].preserveAspect=true;cardReadyBadge[i].raycastTarget=false;
                 Label(card.transform,units[i].DisplayName,0,216,270,40,26).resizeTextForBestFit=true;
-                Box(card.transform,"ShardTrack",0,260,ShardW,36,new Color(.025f,.055f,.095f));
-                cardShardFill[i]=Box(card.transform,"ShardFill",-ShardW/2,260,ShardW,36,new Color(.07f,.65f,.40f));
-                cardShardFill[i].rectTransform.pivot=new Vector2(0,1);
-                cardShards[i]=Label(card.transform,"",0,260,ShardW,36,30);
+                cardMeters[i] = MakeShardMeter(card.transform, 260, ShardW, 48, 29);
                 // Text fallback only when the badge art is missing.
                 cardReady[i]=Label(card.transform,"",65,7,175,42,27);cardReady[i].color=new Color(.5f,1,.65f);
             }
             ShowDetail(false);
         }
+
+        Image Art(Transform parent, string name, string path, float x, float y, float size)
+        {
+            var image = Box(parent, name, x, y, size, size, Color.white);
+            image.sprite = Resources.Load<Sprite>(path);
+            image.enabled = image.sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        ShardMeter MakeShardMeter(Transform parent, float y, float width, float height, int size, bool detail = false)
+        {
+            const float padding = 6;
+            float iconSpace = detail ? 72 : 0;
+            var track = Box(parent, "ShardTrack", 0, y, width, height, Color.white);
+            BattleUiSkin.Skin(track, RelicChrome066.Get("shard-bar") ?? BattleUiSkin.Navy);
+            track.raycastTarget = false;
+            var fill = Box(track.transform, "ShardFill", 0, padding, width - 2 * padding, height - 2 * padding, Color.white);
+            BattleUiSkin.Skin(fill, BattleUiSkin.Green);
+            fill.raycastTarget = false;
+            fill.rectTransform.pivot = new Vector2(0, 1);
+            fill.rectTransform.anchoredPosition = new Vector2(-width / 2 + padding, -padding);
+            var star = Art(track.transform, "MaxStar", "Anim/LevelUp/lu-star", -width * .27f, padding, height - 2 * padding);
+            var material = detail
+                ? Art(track.transform, "Material", "Anim/Chest/shard", -width / 2 + 43, padding, height - 2 * padding)
+                : null;
+            return new ShardMeter
+            {
+                Track = track, Fill = fill, Star = star, Material = material, FillWidth = width - 2 * padding,
+                Label = Label(track.transform, "", iconSpace / 2, 0, width - iconSpace - 12, height, size)
+            };
+        }
+
+        void BuildSort(Transform parent, bool byLevel, float x, out Image frame, out Image face, out RectTransform arrow)
+        {
+            string name = byLevel ? "Level" : "Rarity";
+            var button = Button(parent, "Sort" + name, x, 915, 470, 95, BattleUiSkin.Neutral, () => SortRoster(byLevel));
+            ButtonPress.ExpandTouch(button, 164);
+            frame = button.GetComponent<Image>();
+            face = Box(button.transform, "SortFace", 0, 7, 456, 81, Color.white);
+            BattleUiSkin.Skin(face, BattleUiSkin.Navy);
+            face.raycastTarget = false;
+            if (byLevel)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    var step = Box(button.transform, "LevelStep", -166 + i * 14, 60 - i * 15, 42 - i * 12, 16, new Color(.36f, .72f, .98f));
+                    step.raycastTarget = false;
+                }
+            }
+            else Art(button.transform, "RarityGem", "Summon/gem", -166, 19, 57);
+            Label(button.transform, name, 0, 0, 240, 95, 38);
+            arrow = Art(button.transform, "Direction", "Glyphs/sort", 170, 23, 50).rectTransform;
+            arrow.pivot = Vector2.one * .5f;
+            arrow.anchoredPosition = new Vector2(170, -47.5f);
+        }
+
+        void RefreshSort()
+        {
+            UpdateSortButton(rarityFrame, rarityFace, rarityArrow, !sortByLevel, rarityAscending);
+            UpdateSortButton(levelFrame, levelFace, levelArrow, sortByLevel, levelAscending);
+        }
+
+        static void UpdateSortButton(Image frame, Image face, RectTransform arrow, bool selectedSort, bool ascending)
+        {
+            frame.color = selectedSort ? new Color(1f, .76f, .19f) : new Color(.30f, .43f, .61f);
+            face.color = selectedSort ? Color.white : new Color(.72f, .79f, .90f);
+            arrow.gameObject.SetActive(selectedSort);
+            arrow.localEulerAngles = new Vector3(0, 0, ascending ? 0 : 180);
+        }
+
+        void Back()
+        {
+            if (milestonePanel)
+            {
+                milestonePanel.SetActive(false);
+                Destroy(milestonePanel);
+                milestonePanel = null;
+                heading.text = "UPGRADE";
+            }
+            else if (detail) ShowDetail(false);
+            else SceneRoutes.GoHome();
+        }
+
+        void ShowMilestones()
+        {
+            if (milestonePanel) return;
+            var def = units[selected];
+            int current = SaveSystem.Current.FindUnit(def.UnitId)?.Level ?? 1;
+            int cap = balance ? balance.UnitMaxLevel : 30;
+            var panel = Box(page, "LevelBuffScreen", 0, 230, 1040, 1970, new Color(.035f, .075f, .13f));
+            milestonePanel = panel.gameObject;
+            heading.text = "LEVEL BUFFS";
+
+            var hero = Box(panel.transform, "SelectedAlly", 0, 16, 960, 228, Color.white);
+            BattleUiSkin.Skin(hero, BattleUiSkin.Navy);
+            var portrait = Rect(hero.transform, "Portrait", -310, 18, 205, 190);
+            var head = Resources.Load<Sprite>("ShopV2/Heads/" + def.UnitId);
+            SpriteFit.Place(portrait, head ? head : def.Portrait, new Vector2(205, 190), 1, 1, false);
+            var name = Label(hero.transform, def.DisplayName, 117, 40, 670, 72, 52);
+            name.resizeTextForBestFit = true;
+            Label(hero.transform, $"Lv. {current} / {cap}", 117, 115, 650, 75, 45);
+
+            var track = Box(panel.transform, "MilestoneTrack", 0, 295, 790, 12, new Color(.32f, .43f, .58f));
+            track.raycastTarget = false;
+            int earnedCount = Mathf.Clamp(current / UnitMilestones.Step, 0, UnitMilestones.Count);
+            if (earnedCount > 1)
+            {
+                float width = (earnedCount - 1) * 156;
+                var filledTrack = Box(panel.transform, "EarnedTrack", -390 + width / 2, 295, width, 12,
+                    new Color(.27f, .84f, .53f));
+                filledTrack.raycastTarget = false;
+            }
+            int nextLevel = (current / UnitMilestones.Step + 1) * UnitMilestones.Step;
+            for (int i = 0; i < UnitMilestones.Count; i++)
+            {
+                int level = (i + 1) * UnitMilestones.Step;
+                bool earned = current >= level;
+                bool upcoming = nextLevel == level && level <= cap;
+                var dot = Box(panel.transform, "MilestoneDot", (i - 2.5f) * 156, 275, 52, 52, Color.white);
+                BattleUiSkin.Skin(dot, BattleUiSkin.Neutral);
+                dot.color = earned ? new Color(.27f, .84f, .53f) : upcoming ? new Color(1f, .76f, .22f) : new Color(.50f, .58f, .72f);
+                BuildMilestoneRow(panel.transform, level, 360 + i * 232, def.IsRanged, earned, upcoming);
+            }
+        }
+
+        void BuildMilestoneRow(Transform parent, int level, float y, bool ranged, bool earned, bool upcoming)
+        {
+            bool final = level == UnitMilestones.Count * UnitMilestones.Step;
+            var row = Box(parent, "Milestone " + level, 0, y, 960, 210, Color.white);
+            BattleUiSkin.Skin(row, final ? BattleUiSkin.Gold : upcoming ? BattleUiSkin.Blue : BattleUiSkin.Navy);
+            row.color = final ? new Color(.82f, .65f, .34f) : earned ? new Color(.49f, 1f, .79f) : Color.white;
+            var pill = Box(row.transform, "LevelTag", -350, 44, 210, 122, Color.white);
+            BattleUiSkin.Skin(pill, BattleUiSkin.Dark);
+            Label(pill.transform, $"Lv. {level}", 0, 0, 208, 122, 46);
+            Art(row.transform, "Status", earned ? "Badges/check" : upcoming ? "Glyphs/next" : "Badges/lock",
+                397, upcoming ? 42 : 65, 76);
+            if (upcoming) Label(row.transform, "NEXT", 397, 123, 120, 46, 28);
+
+            var buffs = UnitMilestones.At(level, ranged);
+            float[] values = { buffs.Hp, buffs.Attack, buffs.Speed, buffs.Crit };
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] <= 0) continue;
+                int x = final ? -105 + i % 2 * 273 : -172;
+                int top = final ? 20 + i / 2 * 84 : 60;
+                int size = final ? 64 : 92;
+                var icon = Rect(row.transform, "BuffIcon", x, top, size, size).gameObject.AddComponent<RawImage>();
+                icon.texture = ApprovedUiArt.StatTexture(MilestoneIcons[i]);
+                icon.raycastTarget = false;
+                string stat = final && i >= 2 ? (i == 2 ? "SPD" : "CRIT") : MilestoneStats[i];
+                string gain = i == 3 ? $"+{values[i] * 100:0} pp" : $"+{values[i]:0%}";
+                Label(row.transform, $"{stat} {gain}", x + (final ? 122 : 282), top,
+                    final ? 154 : 465, size, final ? 29 : 44, TextAnchor.MiddleLeft);
+            }
+        }
+
         Text Wallet(float x,string icon)
         {
             var box=Box(page,"Wallet",x,20,270,90,Color.white);BattleUiSkin.Skin(box,BattleUiSkin.Navy);
@@ -202,28 +374,27 @@ namespace Project.UI
             title.rectTransform.anchoredPosition=new Vector2(0,on?-850:-770);
             level.rectTransform.anchoredPosition=new Vector2(0,on?-945:-850);
             level.rectTransform.sizeDelta=new Vector2(900,65);level.fontSize=40;
-            foreach(string name in new[]{"ShardTrack","ShardProgress"})
-            {
-                var track=page.Find(name);track.gameObject.SetActive(on);
-                track.GetComponent<RectTransform>().anchoredPosition=new Vector2(name=="ShardProgress"?-480:0,-1030);
-            }
-            shards.gameObject.SetActive(on);
-            shards.rectTransform.anchoredPosition=new Vector2(0,-1030);
+            detailMeter.Track.gameObject.SetActive(on);
             Refresh();
         }
         void SortRoster(bool byLevel)
         {
+            if (sortByLevel == byLevel)
+            {
+                if (byLevel) levelAscending = !levelAscending;
+                else rarityAscending = !rarityAscending;
+            }
+            sortByLevel = byLevel;
             var indices=Enumerable.Range(0,units.Length);
             var ordered=byLevel
                 ?indices.OrderBy(i=>(levelAscending?1:-1)*(SaveSystem.Current.FindUnit(units[i].UnitId)?.Level??1)).ThenBy(i=>units[i].Rank)
                 :indices.OrderBy(i=>(rarityAscending?1:-1)*(int)units[i].Rank).ThenBy(i=>units[i].Race);
             int slot=0;foreach(int i in ordered.Where(i=>units[i].Rank!=Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*326,-(slot/3*RowStep+8));slot++;}
-            float start=Mathf.Ceil(slot/3f)*RowStep+100;slot=0;foreach(int i in ordered.Where(i=>units[i].Rank==Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*326,-(start+slot/3*320+8));slot++;}
+            float start=Mathf.Ceil(slot/3f)*RowStep+100;slot=0;foreach(int i in ordered.Where(i=>units[i].Rank==Rank.Mythic)){cards[i].GetComponent<RectTransform>().anchoredPosition=new Vector2((slot%3-1)*326,-(start+slot/3*RowStep+8));slot++;}
             rosterContent.anchoredPosition=Vector2.zero;
-            // Mui ten la sprite Glyphs/sort (mot mui len), xoay 180 do cho chieu xuong; thieu sprite thi quay ve ky tu.
-            if(rarityArrow){rarityArrow.localEulerAngles=new Vector3(0,0,rarityAscending?0:180);raritySort.text="Rarity";}else raritySort.text="Rarity "+(rarityAscending?"↑":"↓");
-            if(levelArrow){levelArrow.localEulerAngles=new Vector3(0,0,levelAscending?0:180);levelSort.text="Level";}else levelSort.text="Level "+(levelAscending?"↑":"↓");
+            RefreshSort();
         }
+
         void Select(int index)
         {
             ClearUpgradeFx();
@@ -241,8 +412,11 @@ namespace Project.UI
             goldValue.text=save.Gold.ToString("N0");gemValue.text=save.Gems.ToString("N0");stoneValue.text=save.MythicStones.ToString("N0");
             title.text=def.DisplayName;badge.text=def.Rank==Rank.Mythic?$"Mythic  ·  {(def.IsRanged?"Ranged":"Melee")}":$"{def.Race}  ·  {def.Rank}  ·  {(def.IsRanged?"Ranged":"Melee")}";
             level.text=detail&&!top?$"Lv.{lv} → {lv+1}":$"Lv.{lv} / {max}";string material=def.Rank==Rank.Mythic?"Mythic Stone":"Shards";
-            shards.text=top?$"MAX · {count} {material}":$"{material}  {count} / {need}";
-            progress.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,960*(top?1:Mathf.Clamp01((float)count/need)));
+            detailMeter.Material.sprite = def.Rank == Rank.Mythic ? MythicStoneArt.Icon : Resources.Load<Sprite>("Anim/Chest/shard");
+            detailMeter.Set($"{material}  {count:N0} / {need}", count, need, top);
+            int nextLevel = (lv / UnitMilestones.Step + 1) * UnitMilestones.Step;
+            nextMilestone.text = nextLevel > UnitMilestones.Step * UnitMilestones.Count || nextLevel > max
+                ? "All milestones unlocked" : $"Next milestone: Lv. {nextLevel}";
             var current=AllyStatPreview.Read(def,lv,balance,treasures);
             var future=AllyStatPreview.Read(def,top?lv:lv+1,balance,treasures);
             float[] now={current.Hp,current.Mana,current.Attack,current.AttackSpeed,current.CritChance,current.CritDamage,current.DamageReduction,current.Range};
@@ -271,8 +445,7 @@ namespace Project.UI
                 var owned=save.FindUnit(units[i].UnitId);int cardLevel=owned?.Level??1,cardCount=AllySummon.UpgradeMaterials(units[i].UnitId);
                 int cardNeed=AllySummon.ShardsFor(cardLevel);bool cardMax=cardLevel>=max;
                 cardLevels[i].text=$"Lv.{cardLevel}";
-                cardShards[i].text=cardMax?"MAX":$"{cardCount} / {cardNeed}";
-                cardShardFill[i].rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,ShardW*(cardMax?1:Mathf.Clamp01((float)cardCount/cardNeed)));
+                cardMeters[i].Set($"{cardCount:N0} / {cardNeed}", cardCount, cardNeed, cardMax);
                 bool ready=!cardMax&&cardCount>=cardNeed&&save.Gold>=(balance?balance.UpgradeBaseCost:500)*cardLevel;
                 bool badgeArt=cardReadyBadge[i].sprite;cardReadyBadge[i].enabled=ready&&badgeArt;
                 cardReady[i].text=ready&&!badgeArt?"READY":"";
@@ -292,7 +465,7 @@ namespace Project.UI
             var dim=Box(page,"StatInfoPopup",0,0,1040,2200,new Color(0,0,0,.8f));infoPopup=dim.gameObject;
             var panel=Box(dim.transform,"InfoPanel",0,650,920,680,Color.white);BattleUiSkin.Skin(panel,BattleUiSkin.Navy);UiPop.Play(panel);
             Label(panel.transform,"STAT DETAILS",0,45,840,90,48);
-            Label(panel.transform,"Pre-battle totals include current\nunit level and relics.\n\nATK SPD includes animation and cooldown.\nGreen + values show next-level gains.",0,165,820,350,36);
+            Label(panel.transform,"Pre-battle totals include current\nunit level, level buffs and relics.\n\nATK SPD includes animation and cooldown.\nGreen + values show next-level gains.",0,165,820,350,36);
             var close=ScreenChrome.Action(Button(panel.transform,"Close",0,525,800,120,BattleUiSkin.Blue,()=>{Destroy(infoPopup);infoPopup=null;}),ScreenChrome.Role.Cancel);Label(close.transform,"Close",0,0,780,120,42);
         }
         void ClearUpgradeFx()
@@ -315,10 +488,7 @@ namespace Project.UI
         {
             if(page)
             {
-                var safe=Screen.safeArea;
-                host.anchorMin=new Vector2(safe.xMin/Screen.width,safe.yMin/Screen.height);
-                host.anchorMax=new Vector2(safe.xMax/Screen.width,safe.yMax/Screen.height);
-                host.offsetMin=host.offsetMax=Vector2.zero;
+
                 page.localScale=Vector3.one*Mathf.Min(host.rect.width/1040,host.rect.height/2220);
             }
             if(clip==null||!clip.IsValid)return;

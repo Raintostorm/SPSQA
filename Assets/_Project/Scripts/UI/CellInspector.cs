@@ -2,16 +2,13 @@ using Project.Battle;
 using Project.Data;
 using Project.Gacha;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Project.UI
 {
     /// <summary>
     /// Bấm vào một ô có lính → mở bảng thông tin.
     ///
-    /// Phân biệt BẤM với KÉO bằng quãng đường con trỏ đi được giữa lúc nhấn
-    /// và lúc nhả. UnitDragHandler cũng đang nghe cùng một nút chuột; không
-    /// phân biệt thì mỗi lần kéo thả xong lại bật bảng lên.
+    /// Phân biệt BẤM với KÉO bằng quãng đường con trỏ đã đi.
     ///
     /// Chỉ sống ở màn chuẩn bị. Đang đánh mà mở bảng ra xem chỉ số thì vô
     /// nghĩa — và nút Bán, Tiến hoá lúc đó càng không được bấm.
@@ -27,35 +24,42 @@ namespace Project.UI
         [SerializeField] float clickSlop = 8f;
 
         Camera cam;
+        RollService roll;
         Vector2 pressAt;
-        bool pressed;
+        int pointerId;
 
-        void Awake() => cam = Camera.main;
+        void Awake()
+        {
+            cam = Camera.main;
+            roll = FindFirstObjectByType<RollService>();
+        }
 
         void Update()
         {
-            if (flow != null && flow.Current != BattleFlow.Phase.Prep) return;
-            var roll = FindFirstObjectByType<RollService>();
-            if (roll != null && roll.IsPresenting) { pressed=false; return; }
-
-            var mouse = Mouse.current;
-            if (mouse == null || cam == null) return;
-
-            if (mouse.leftButton.wasPressedThisFrame)
+            if ((flow && flow.Current != BattleFlow.Phase.Prep) || (roll && roll.IsPresenting) ||
+                SharedSettings.IsPaused || BattleItemDrag.IsDragging || !cam ||
+                !BoardPointer.TryRead(pointerId, out var pointer) || pointer.Canceled)
             {
-                if (UnityEngine.EventSystems.EventSystem.current != null &&
-                    UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-                { pressed = false; return; }
-                pressAt = mouse.position.ReadValue();
-                pressed = true;
+                pointerId = 0;
                 return;
             }
-            if (!mouse.leftButton.wasReleasedThisFrame || !pressed) return;
-            pressed = false;
 
-            if (Vector2.Distance(pressAt, mouse.position.ReadValue()) > clickSlop) return;
-            Inspect(ToWorld(mouse.position.ReadValue()));
+            if (pointerId == 0 && pointer.Pressed && !pointer.HitsUi())
+            {
+                pointerId = pointer.Id;
+                pressAt = pointer.Position;
+            }
+            if (pointerId == 0) return;
+            if (pointer.IsDragFrom(pressAt, clickSlop)) { pointerId = 0; return; }
+            if (pointer.Released)
+            {
+                pointerId = 0;
+                if (!pointer.HitsUi()) Inspect(ToWorld(pointer.Position));
+            }
+            else if (!pointer.Held) pointerId = 0;
         }
+
+        void OnDisable() => pointerId = 0;
 
         Vector3 ToWorld(Vector2 screen)
         {

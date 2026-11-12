@@ -39,6 +39,7 @@ namespace Project.UI
         }
         public static void States(Button button)
         {
+            ButtonPress.Attach(button);
             if(!button)return;
             button.transition=Selectable.Transition.ColorTint;
             var c=button.colors;c.normalColor=Color.white;c.highlightedColor=new Color(.96f,.97f,1);

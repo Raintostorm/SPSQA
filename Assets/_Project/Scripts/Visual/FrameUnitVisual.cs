@@ -56,6 +56,7 @@ namespace Project.Visual
         static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
 
         MaterialPropertyBlock block;
+        Project.Battle.LegendaryCombat legendaryCombat;
         bool canFlash;
         bool visualsVisible = true;
         SpriteRenderer walkVfxLeft;
@@ -114,13 +115,14 @@ namespace Project.Visual
                        target.sharedMaterial.HasProperty(FlashAmountId);
         }
 
+        void Start() => legendaryCombat = GetComponent<Project.Battle.LegendaryCombat>();
+
         // ── vòng chạy ─────────────────────────────────────────────────
 
         void Update()
         {
             if (set == null) return;
-            var combat = GetComponent<Project.Battle.LegendaryCombat>();
-            if (combat && combat.Stunned) return;
+            if (legendaryCombat && legendaryCombat.Stunned) return;
             Tick(Time.deltaTime);
             TickDeathVfx(Time.deltaTime);
             Secondary(Time.deltaTime);

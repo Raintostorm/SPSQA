@@ -28,7 +28,7 @@ namespace Project.UI
         void Build(EffectBuffDefinition[] options,Action<EffectBuffKind> select,string progress)
         {
             var bg=Box(transform,"Backdrop",0,0,0,0,new Color(.035f,.055f,.16f));bg.rectTransform.anchorMin=Vector2.zero;bg.rectTransform.anchorMax=Vector2.one;bg.rectTransform.offsetMin=bg.rectTransform.offsetMax=Vector2.zero;
-            safe=R(transform,"SafeArea",0,0,0,0);safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
+            safe=R(transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
             page=R(safe,"Page",0,0,1080,2260);
             cards=page.gameObject.AddComponent<CanvasGroup>();
             for(int i=0;i<20;i++){var d=Box(page,"Pattern",(i%4-1.5f)*290,(i/4-2)*470,75,75,new Color(.3f,.4f,.85f,.075f));d.transform.localRotation=Quaternion.Euler(0,0,45);d.raycastTarget=false;}
@@ -147,6 +147,7 @@ namespace Project.UI
             }
         }
 
-        void LateUpdate(){if(!safe||!page)return;var area=Screen.safeArea;safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);page.localScale=Vector3.one*Mathf.Min(safe.rect.width/1080,safe.rect.height/2260);if(mythicOverlay)mythicOverlay.transform.GetChild(0).localScale=page.localScale;}
+        void LateUpdate(){if(!safe||!page)return;
+            page.localScale=Vector3.one*Mathf.Min(safe.rect.width/1080,safe.rect.height/2260);if(mythicOverlay)mythicOverlay.transform.GetChild(0).localScale=page.localScale;}
     }
 }

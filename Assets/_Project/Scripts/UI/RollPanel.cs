@@ -36,8 +36,10 @@ namespace Project.UI
         [SerializeField] Sprite buffIcon;
 
         [Header("Nhịp quay")]
-        [Tooltip("Giây giữa hai lần đảo icon lúc đang quay.")]
-        [SerializeField] float tick = 0.05f;
+        const int ScrollSteps = 6;
+        const float FirstStop = 0.90f;
+        const float SlotTravel = 112f;
+        static readonly RollCellKind[] ScrollIcons = { RollCellKind.Coin, RollCellKind.Ally, RollCellKind.Buff };
 
         [Tooltip("Giây giữ bảng trên màn sau khi chốt xong rồi tự mờ đi. " +
                  "Đặt 0 là không bao giờ tự tắt.")]
@@ -129,7 +131,6 @@ namespace Project.UI
         {
             IsSpinning=true;
             var n = Mathf.Min(slots.Length, payout.Cells.Length);
-            var kinds = (RollCellKind[])System.Enum.GetValues(typeof(RollCellKind));
 
             // Dat lai: moi o ve khung thuong, icon sang ro, chua biet ket qua.
             for (var i = 0; i < n; i++)
@@ -140,28 +141,38 @@ namespace Project.UI
             if (summary != null) summary.text = string.Empty;
 
             // Reel and delivery follow the same x1/x2/x3 game clock.
-            var stopAt = new float[n];
-            for (var i = 0; i < n; i++) stopAt[i] = 1.1f + .17f * i;
+            var delay = Mathf.Max(0f, stagger);
             float elapsed = 0;
 
             var done = 0;
             while (done < n)
             {
                 if(SharedSettings.IsPaused){yield return null;continue;}
-                elapsed+=Time.deltaTime;
+                elapsed+=Time.unscaledDeltaTime;
                 for (var i = done; i < n; i++)
                 {
                     if (icons[i] == null) continue;
-                    float t=Mathf.Clamp01(elapsed/stopAt[i]);
-                    float position=(1-Mathf.Pow(1-t,3))*12;
+                    float t = Mathf.Clamp01(elapsed / (FirstStop + delay * i));
+                    if (t >= 1f) continue;
+                    float remaining = 1f - t;
+                    float position = (1f - remaining * remaining) * ScrollSteps;
+                    // Floating point can round to the endpoint before t reaches one.
+                    if (position >= ScrollSteps) continue;
                     int step=Mathf.FloorToInt(position);
-                    float offset=(position-step)*112;
-                    icons[i].sprite=IconFor(kinds[(step+i)%kinds.Length]);
+                    float offset = (position - step) * SlotTravel;
+                    icons[i].sprite = IconFor(ScrollIcons[(step + i) % ScrollIcons.Length]);
                     icons[i].rectTransform.anchoredPosition=new Vector2(0,-offset);
-                    if(next[i]){next[i].sprite=step>=11?IconFor(payout.Cells[i]):IconFor(kinds[(step+i+1)%kinds.Length]);next[i].color=Color.white;next[i].rectTransform.anchoredPosition=new Vector2(0,112-offset);}
+                    if (next[i])
+                    {
+                        next[i].sprite = step == ScrollSteps - 1
+                            ? IconFor(payout.Cells[i])
+                            : IconFor(ScrollIcons[(step + i + 1) % ScrollIcons.Length]);
+                        next[i].color = Color.white;
+                        next[i].rectTransform.anchoredPosition = new Vector2(0, SlotTravel - offset);
+                    }
                 }
 
-                while (done < n && elapsed >= stopAt[done])
+                while (done < n && elapsed >= FirstStop + delay * done)
                 {
                     Settle(payout, done);
                     done++;
@@ -200,7 +211,7 @@ namespace Project.UI
                 while (t < fadeSeconds)
                 {
                     if (SharedSettings.IsPaused) { yield return null; continue; }
-                    t += Time.deltaTime;
+                    t += Time.unscaledDeltaTime;
                     if (group != null)
                         group.alpha = Mathf.Clamp01(1f - t / fadeSeconds);
                     yield return null;
@@ -217,7 +228,7 @@ namespace Project.UI
             while (elapsed < duration)
             {
                 yield return null;
-                if (!SharedSettings.IsPaused) elapsed += Time.deltaTime;
+                if (!SharedSettings.IsPaused) elapsed += Time.unscaledDeltaTime;
             }
         }
 

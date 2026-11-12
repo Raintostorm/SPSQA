@@ -2,13 +2,14 @@
 Cập nhật: 2026-11-03. Không coi compile pass là đã kiểm tra hình ảnh trong game.
 
 ## Việc vừa làm
+- EVENT-084: Thắng wave nhận 20 Bone Coin. Spin và Guide đọc cùng mức thưởng. Đã kiểm giao dịch lưu và rà Home, Quest, Lucky Reward, Spin trong Game View iPhone X.
+- ITEM-082 / EVENT-083: Kiếm tím Runic Kunai đã gắn. Quest, Spin và Lucky Reward đã đọc save thật. Kiểm Play Mode 1-2: 1 Common → 3 Clover, thắng wave 1 → 2 Bone Coin, Quest lưu 1 roll, 1 wave và 6 địch. Audit item trong Unity và 14 bộ test shell đều qua.
+- Chapter 1-3 có 20 wave, 8 địch mỗi wave và một boss cùng một item ở các wave 5, 10, 15, 20. Buff và Mythic tắt riêng ở màn này.
 - Đã gắn 5 buff mới: Ember Touch, Mana Flow, Wave Dividend, Mythic Might, Soul Harvest. Tổng 6 Epic / 9 Legendary, gồm 10 loại duy trì.
 - Đã gắn khung chọn tím/vàng, bỏ scope box trống; chỉ hiện Mythic liên quan khi có quân thật.
-- Đầu chapter 1-3 có 6 lượt chọn buff duy trì khác nhau, xen kẽ 3 Epic/3 Legendary. 6 loại trên HUD thành 4 icon + “+2”.
 - Đã gắn burn: thân đỏ, lửa động trên đầu, DOT mỗi giây; nhận lại burn kéo dài thời gian, không hoãn tick.
 - Đã gắn mana: crystal bay quanh rồi nhập vào người; icon mana+ trên đầu, nhiều trạng thái có slot riêng. Mana nhận liên tục không khởi động lại orbit đang chạy. Không hồi mana trong khi Guardian duy trì aura.
 - Đã sửa MaterialPropertyBlock có thể null sau reload mã ở Play Mode.
-- Chapter 1-3 tạm có sẵn 1 Guardian mỗi ván mới/restart, bên cạnh quân mặc định; không cấp unlock/shard/level vào save.
 
 - CORE-001 (Claude Code): save ghi bằng `File.Replace`, giữ `save.prev.json`; Load thử save.json → .tmp → .prev và chuẩn hoá số âm/danh sách null. Mở rương qua `GameProgress.TryOpenChest` (trừ chìa + quà + bảo hiểm ghi một lần; kho thiếu bậc thì huỷ, không mất chìa). Thưởng qua màn phát trong `BattleFlow` lúc vào LevelCleared, `ResultPanel` chỉ hiển thị `flow.Settlement`. Chỉ mới compile + test model, chưa chạy Play Mode.
 
@@ -20,7 +21,7 @@ Người dùng chưa xác nhận VFX mới chạy/đẹp trong combat thật; đ
 - `bash tools/test_effect_buffs.sh`: pool/choice, tick burn khi refresh và catch-up, growth chờ wave sau/reset/không cap, coin theo wave và luật vùng.
 - `bash tools/test_status_tint.sh`: màu ổn định, alpha, tắt Effects và burn fallback.
 - `bash tools/test_save_transactions.sh`: khôi phục sau crash, rollback giao dịch, mở rương và qua màn; đã thử cài lại 4 lỗi cũ, test đều bắt được.
-- `bash tools/test_stage_buff_roll.sh`: 6 lượt đầu chapter 1-3, roll đầu Epic, stage khác giữ nguyên.
+- `bash tools/test_stage_buff_roll.sh`: mốc boss và item, số địch, tăng HP/ATK và roll không buff ở Chapter 1-3.
 - Ranged/melee effect đã được người dùng xác nhận ở x1/x2/x3 trước vòng buff này; chưa có benchmark thiết bị để kết luận tối ưu FPS.
 
 ## Mã cần biết
@@ -44,3 +45,7 @@ User authorized publishing all remaining code, runtime assets, art sources and c
 - Chapter 1-2: GameBalance.WavesForLevel(2)=10; BattleFlow fallback also 10, and victory condition compares Wave against that count.
 - Unity Home observed in Play mode; chapter navigation click did not change screen. No claim of completing ten waves. Physical-device QA remains pending.
 - Ignored Unity crash recovery/cache files remain excluded intentionally.
+
+
+## LÔ066 ·2026-11-06
+Reliccollection/detail now use RelicChrome066 layeredrarityart(4actualtiers),compactsafeareapanel,current→nextstatrows,materialbarandready/poor/MAXpricebuttons. CombatVfx066newcoloredgenericmelee/impact/crit/heal/shieldframesintegratedvia boundedpool;privateunitprojectileimpactsunchanged.14shelltests pass,182C#sourcescompile.ObservedgridanddetailinUnity,butfullcombat/deviceQAandfinalheader/portraitreplayremainunverified.See MESSAGES andchat/check/066-selfaudit.md. No economy/stat changes.

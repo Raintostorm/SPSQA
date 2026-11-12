@@ -46,5 +46,9 @@ namespace Project.Battle
 
         public static int LevelOf(string unitId) =>
             levels.TryGetValue(unitId, out var lv) ? lv : 1;
+
+        public static UnitMilestones Milestones(UnitDefinition definition, UnitTeam team) =>
+            team == UnitTeam.Ally && definition && !string.IsNullOrEmpty(definition.UnitId)
+                ? UnitMilestones.Earned(LevelOf(definition.UnitId), definition.IsRanged) : default;
     }
 }

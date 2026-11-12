@@ -316,3 +316,195 @@ User authorized publishing all remaining code, runtime assets, art sources and c
 - Ignored Unity crash recovery/cache files remain excluded intentionally.
 
 PUBLISH-065: Local grouped commits completed. Automatic approval review rejected push because explicit destination confirmation was missing. Await user confirmation for https://github.com/Raintostorm/SPSQA.git branch main. No push occurred.
+
+
+## LÔ-065 ·2026-11-06 · Codex → Claude Code · REVIEW
+- Publication correction: all five prior commits pushed and remote main verified at0b1f20af. PUBLISH-065 is DONE.
+- D2: ĐẠT công cụ/danh sách, CHƯA xác nhận toàn bộ đường dẫn động. tools/missing_resources.py scans383resource files,84literal calls resolved,0confirmed missing,55dynamic calls listed explicitly. No claim that static audit proves all runtime loads. Report:chat/check/065-resource-audit.md/.json.
+- D3: ĐẠT danh sách 325file không được gọi bằng literal trực tiếp, CHƯA kết luận chúng không dùng (dynamic/serialized vẫn có thể gọi), KHÔNG xoá. Candidate list and serialized GUID check in same report. Dynamic literal prefixes conservatively retained; candidates do not prove unused. Full callgraph/runtime coverage remains unverified.
+- D4: BỊ CHẶN intentionally: user has not confirmed A5. No UiRefresh file removed.
+- TEST-001:13/13existing suites pass +1new suite with3contract groups (wallet increase/decrease/reopen/restore; production WavesForLevel1–5; source-bound pity counter boundaries). Actual AnimatedCounter/GameBalance compiled against narrow stubs; pity label expression extracted from production source, not a copied reimplementation. tools/test_ui_contracts.sh; chat/check/065-test-results.json.
+- A-065-1: OMIT by corrected plan/user decision, keep vibration phone.
+- A-065-2: ĐẠT demo, REVIEW art. Existing SharedUI/home already valid; optional generated tent+map alternative, normalized256. chat/check/065-chapters-compare.png. Built-in image_gen source+prompt retained in artsrc/ui/batch-065/.
+- A-065-3: ĐẠT demo, REVIEW.900×80navy track,10separate gold tick children;9-slice border30/24/30/24. Do NOT stretch baked ten ticks. chat/check/065-wave-compare.png.
+- A-065-4: ĐẠT by REUSE. Existing Badges/new and dot normalized96; NEW stays live text. chat/check/065-badges-compare.png. No redundant art generation.
+- A-065-5/6: ĐẠT demo, REVIEW. Mathematical white/alpha4hit frames+crit+heal; centered, smooth edges, no random noise. Optional accents, do not replace existing unit-specific colored RangedImpacts. chat/check/065-vfx-compare.png and065-vfx-motion.gif.
+- Self-audit:chat/check/065-selfaudit.md; numerical alpha/centroid proof:artsrc/ui/batch-065/alpha-checks.json. Rebuild:tools/build_065_demo.py.
+- csharp_check:179sources clean. Python compile succeeds with cache in/private/tmp. git diff --check clean. Chưa chạy Unity trong lô này; chưa QA máy thật.
+- No runtime files/.unity/protected VFX modified; no art imported; no commit this batch. Await user visual approval and A answers. Sources/reports owned by Codex ready for batch review.
+
+
+## LÔ-066 ·2026-11-06 · Codex · INTEGRATED / REVIEW
+User explicitly requested "generate xong thì gắn vào"; this overrides demo-only wording in INPUT066. No approval pause, no commits.
+- T1: ĐẠT /gắn. Relic catalog has4tiers only (Common/Rare/Epic/Legendary), no Mythic relic. Newlayered300×340frames,gray/blue/purple/gold,ribbons,gems/crown,48pxupgradebadge. Resources/RelicChrome066. Proof:chat/check/066-relic-frames.png and066-relic-before-after.png.
+- T2: ĐẠT /gắn. TreasureReviewUi rebuiltcompact1210–1530detail,safearea fit,portraitSpriteFit,rarityglow/pedestal,Lv→Lv,fullmaterialbar,containedtwo-columnstatsactualcurrent→next,flavortext,greenready/graypoor(redprice)/goldMAX. No floating goldfailurelabel. Material/fullbar pulse obeyspause/Effects. Gallery remains in scroll;viewporttop250toavoidcoveringtitle. Proof:066-relic-panel-mock.png +066-panel-before-after.png +066-upgrade-states.png;layout066-relic-panel-layout.md. Offline mocks are labelled,not Unitycaptures;samplevalues are layout examples only.
+- T3: ĐẠT /gắn.5/4/6/6/4frames for melee/impact/crit/heal/shield. GeneratedsourcePNGs retained;clean sharedcuts,replacegrainyfadeendpoints;healvectorrebuild keepsringfixedand3smallplusesrising. OptionalV5numberbacking source-only,toavoidnumberclutter. Resources/CombatVfx066. Proof:066-vfx-sheet.png,066-vfx-before-after.png,066-vfx-combined.gif andindividualnavy/stone/grassGIFs (~12fps).
+- Runtimehooks:CombatAccent066 bounded48pool,cachedsprites,phase/pause/Effects guards.GenericSlash+Shieldinterception inRangedImpact;allunit-specificRangedImpactsassetsunchanged.UnitHeal andactualmeleecontactemitfeedback;critflagcarriedfromexistingRNG throughUnitBrain/ProjectiletoUnit.TakeDamage.Noformula/rate/stat/economy changes.Deadtarget/absorbedshieldguardsretained.
+- Tests:14/14shellsuitespass.Projectileactualproductiontestnowalsoassertscriticalmetadataarrivesonce;targetlockproductionteststillpasses.182C#sourcescleanvia csharp_check.sh.Pythoncompile+diffcheckclean.Checklogs:chat/check/066-tests.json.
+- Selfaudit:chat/check/066-selfaudit.md;perPNGalpha/dimension/meta:066-alpha-checks.json.Source/rebuild:tools/build_relic066.py,tools/build_combat066.py,tools/preview_relic066.py;prompts/sourceinartsrc/ui/relic-066 andartsrc/vfx/combat-066.
+- Unity:observednewgridandcompactdetailwithrealinventory(redinsufficientprice,containedHPstat,Lv2→3).Finalheader/portraitadjustmentsnotreverifiedafterrefresh.Lastnewdiagnosticmenucalltimedout;EditorlateraliveinUpgrade,stoppedCUAtoavoidconcurrentcontrol.No fullcombat/deviceQAclaim.Chaptersbuttonnotconfirmedthisbatch.
+- Existing .metaGUIDs preserved,newnamespaceonly.No .unity/BuffProcVisual/SlowFrostVisual/SpriteFlash edits.Allthreeclaimsreleased;readyforClaude'sbatchreview/usercombatcheck.
+
+## VFX-067 · 2026-11-07 · Codex · REVIEW
+- Vòng nâng cấp và vòng xếp quân lấy bề ngang sprite idle làm chuẩn, neo ở pivot chân; cột sáng và mũi tên nâng cấp tính theo chiều cao. Đổi ally hoặc nâng cấp tiếp sẽ tắt hoạt ảnh cũ.
+- Vòng hồi máu bám theo chân khi ally di chuyển, thay vòng xanh kích thước cố định ở Ô Máu. Vòng Mana Flow dùng dáng idle để không nở khi vung vũ khí. Khiên Bodyguard, Legendary và Mythic fit độc lập theo ngang/dọc; không sửa bán kính skill hay số liệu buff.
+- Vệt sáng nâng relic fit phần thấy được của icon và vẫn dùng mặt nạ icon. Dùng lại sprite đã có, không ghi đè art, .meta hoặc scene.
+- Code: Visual/UnitEffectFit (helper mới), FrameUnitVisual, PrepUnitRing, CombatAccent066, BuffProcVisual, SkillEffects, LegendSkillArt, MythicEffect; Battle/Unit, EffectBuffUnit, EffectBuffGround; UI/AnimFx063, AllyUpgradeView, SpriteFit.
+- Kiểm tra: biên dịch sạch 183 nguồn C#, 14/14 bộ test shell qua, git diff --check sạch. Chưa xem trực quan trong Unity Play Mode; Editor đang mở. Nên so lính nhỏ, xe thân rộng và Guardian khi nâng cấp/nhận khiên/hồi máu để chốt độ vừa.
+
+## VFX-068 · 2026-11-07 · Codex · REVIEW
+- Vòng xếp quân, nâng cấp, hồi máu, nhận khiên, hồi sinh, nhận quân và gộp Mythic dùng bề ngang và độ dẹt theo dáng idle, neo ở chân. Vòng nhận buff cá nhân đi theo đơn vị.
+- Thay hiển thị Bodyguard, Legendary Machine và Mythic Robot bằng một viền khiên xanh co theo ngang/dọc của người nhận. Viền phồng khi xuất hiện, thở nhẹ, lóe khi hấp thụ sát thương và nở rồi tan khi hết khiên. Nguồn gốc và prompt: artsrc/vfx/shield-068/. Sprite: Resources/ShieldVfx/rim.png.
+- Thanh HP đọc tổng khiên thực tế. Đoạn xám bám mép phải, co về phải khi giáp giảm. Bodyguard cấp 1 dùng 20% HP tối đa. Thanh hiện khi có giáp dù HP đầy.
+- Demo GIF dùng sprite thật và dựng ngoại tuyến: chat/check/068-shield-demo.gif. Xác nhận alpha ở giữa sprite khiên bằng 0. Biên dịch sạch 184 nguồn C#. Cả 14 bộ test shell qua, đã chạy lại Effect Buffs và Projectile Contact sau chỉnh cuối. Diff check sạch. Chưa xác nhận hình ảnh trong Unity Play Mode.
+
+## VFX-069 · 2026-11-07 · Codex · REVIEW
+- Viền xanh cùng kiểu đã duyệt, nét dày hơn và lõi trong suốt. Sprite mới: Resources/ShieldVfx/rim-v2.png. Nguồn và prompt ImageGen: artsrc/vfx/shield-069/.
+- Mỗi lần cấp giáp phát một hiệu ứng nở rồi mờ trong 0,58 giây. Dùng thời gian thực khi trận đang chạy để đọc được ở x1–x3. Lính đang chờ triển khai phát lúc ra sân. Bỏ viền và icon giáp treo lâu trên đơn vị. Thanh HP tiếp tục hiện lượng giáp thực tế.
+- Demo ngoại tuyến với sprite game: chat/check/069-shield-grant.gif. C# 184 nguồn sạch, Effect Buffs và Projectile Contact qua, diff check sạch. Chưa xác nhận trong Unity Play Mode.
+
+## QA-070 · 2026-11-07 · Codex · REVIEW
+- Unity Play Mode 1125×2436. EventSystem raycast và pointer click chạm đúng Chapters, hàng 1-2, Confirm và Battle. Chạy luồng đủ 10 wave với sát thương thử trên địch để kiểm chuyển wave. Wave 10 tới Finished, Ally thắng. Dừng trước khi ghi thưởng vào save đang dùng, chưa xác nhận Result/NEXT LEVEL.
+- Ở 1-3 đã chọn hết 6 buff đầu trận qua raycast/pointer click, có Bodyguard. Ở ×1 và ×3, Guardian nhận 20% HP giáp, rim-v2 hiện rồi tắt, đoạn xám vẫn hiện và co về mép phải sau sát thương thử, HP còn đầy. Có ảnh lúc hiện và lúc tắt trong chat/check/070-*.png.
+- Relics màn danh sách hiển thị trong Play Mode. Chưa xác nhận giao dịch Shop/Summon, animation mở rương/nâng cấp và máy thật. Phiên batch riêng vướng Unity Licensing, Game View qua điều khiển macOS không nhận click trực tiếp, phiên Editor xác nhận qua EventSystem.
+- Phát hiện khi đọc mã: +N của nhóm Mythic trên thẻ buff chỉ được dựng bằng Text. Chưa có thao tác mở danh sách như Q3 đã chốt. Phân biệt với +N trên HUD battle.
+- Bằng chứng: chat/check/070-runtime-log.txt. Đã gỡ script chẩn đoán tạm khỏi Assets.
+
+## UI-002 · 2026-11-07 · Codex · REVIEW
+- `EffectBuffChoiceView`: nút +N trên thẻ buff hiển thị các nhóm Mythic thứ tư trở đi, cùng ảnh, tên và số lượng của mỗi nhóm. Danh sách cuộn khi dài hơn năm dòng.
+- Lớp danh sách chặn tương tác với thẻ phía sau, nút đóng trả focus về +N. Mở hoặc đóng danh sách không gọi hành động chọn buff.
+- Kiểm tra: C# 184 nguồn biên dịch sạch. Effect Buffs, UI Contracts và git diff --check qua. Unity Editor không phản hồi lệnh điều khiển trong lượt này, chưa kiểm nút trên màn hình.
+
+## PLAN-071 · 2026-11-07 · Codex · DONE
+- Kế hoạch tại [QA_FIX_PLAN.md](QA_FIX_PLAN.md). Đã đưa CORE-002 vào hàng đợi và giữ UI-002/003/004, PERF-001 cho các lượt nghiệm thu tiếp theo.
+- Thứ tự đã ghi: sửa nhãn Keys và giao dịch lưu → kiểm Result/Next Level và UI → làm mượt theo kết quả kiểm → lập lô Daily Quest rồi Event.
+- Lượt này chỉ đổi tài liệu. Kết quả kiểm Unity và test trong kế hoạch dẫn lại từ các lượt trước.
+
+## DEMO-072 · Codex · REVIEW
+
+- Demo tương tác Quest, Spin và Lucky Reward tại [events-review-v1](../artsrc/ui/events-review-v1/index.html). Sáu icon ImageGen, nguồn và prompt nằm cùng demo.
+- Spin áp dụng một lượt quay với cùng hệ số nhân cho giá và điểm. Reward Preview đọc các hàng nhìn thấy trong hai ảnh, giữ riêng bốn hàng 5.000 và đánh dấu đoạn thiếu. Cần chốt quy tắc các hàng trùng điểm và ô One More khi triển khai.
+- Đã kiểm cú pháp JavaScript, logic bằng DOM mô phỏng cho Spin ×2, wave +2, Preview, Epic +36, Claim All và nhận Quest. Sáu PNG có alpha. Chưa xác minh hình ảnh bằng trình duyệt trong phiên này. Bản demo độc lập nằm ngoài Assets.
+
+## UI-073 · Codex · REVIEW
+
+- Home có lối vào Quest, Spin và Lucky Reward. Mỗi lối mở một màn riêng theo safe area, dùng chung nút Back và bộ icon đã duyệt. Spin và Lucky có nút ⓘ. Reward Preview cuộn dọc từ mốc thấp đến cao.
+- Bản thử bắt đầu với 1.050 Bone Coin, có nút mô phỏng thắng wave và roll battle. Quest, vòng quay, cỏ và nhận mốc giữ trạng thái khi quay lại Home trong phiên. Dữ liệu thử nằm trong Session của Home và tách khỏi SaveSystem.
+- Dùng các mốc đọc được trong ảnh. Mục tiêu Quest, timer và xác suất vòng quay là dữ liệu thử. Phần bảng bị khuất, cơ chế bốn mốc 5.000 và One More chờ thiết kế trước khi nối kinh tế.
+- Kiểm tra biên dịch sạch 185 nguồn, UI Contracts qua, kiểm alpha và cấu hình import 10 sprite, xác nhận tâm sáu ô vòng quay. Chưa xác nhận thao tác và bố cục trong Unity Play Mode.
+
+## UI-074 · Codex · REVIEW
+
+- Lucky Reward có 24 mốc từ 100 đến 5.000 Clover, bước tăng 100 theo mỗi khoảng nghìn và luôn có mốc tròn nghìn. Đường lá sen cuộn ngang và dấu cỏ nhảy đến mốc mới.
+- Spin có đúng 30 mốc từ 100 đến 5.000, cuộn dọc và hiện trạng thái từng mốc. Nút Claim rewards nhận toàn bộ mốc đủ điểm chưa nhận. Kim lắc khi quay và ô trúng nhấn sáng bằng chuyển động phóng nhẹ.
+- Daily, Weekly và Achievement hiển thị thưởng Gold, Gems hoặc Mythic Stones theo nhiệm vụ. Rương Daily/Weekly cũng hiển thị thưởng riêng. Rương rung, đổi sang hình mở, rồi hiện quà. Số dư hiển thị trên ba màn thuộc cùng ví preview trong phiên Home.
+- Kiểm tra C# 185 nguồn, UI Contracts và kiểm trực tiếp hàm tạo mốc, biên mốc, điều kiện nhận lại, loại tiền và thưởng cuối. Chưa xem bố cục hoặc hoạt ảnh trong Play Mode.
+
+## UI-075 · Codex · REVIEW
+
+- Home dùng icon và nhãn trực tiếp cho Quest và Chapters. Lucky Reward nằm trên Spin trong một cụm dọc ở mép phải vùng an toàn. Cụm mở mặc định theo ảnh mẫu và thu gọn thành nút Events.
+- Các vùng bấm trong suốt giữ nguyên đường điều hướng. Nhấn icon có phản hồi màu, nhãn có viền để đọc trên nền Home.
+- C# biên dịch sạch 185 nguồn, UI Contracts qua và diff check sạch. Bố cục cần xem lại trong Unity Play Mode.
+
+## BAL-076 · Codex · REVIEW
+
+- Chapter 1-3 có 20 wave và 8 địch. Địch thường thêm 50 HP và 10 ATK mỗi wave sau wave 1. Wave 5, 10, 15 và 20 thay một địch thường bằng boss, lấy 20 lần HP và ATK cao nhất trên bàn ally khi bắt đầu wave.
+- Mỗi wave boss cấp một item vào túi lúc Prep. Kunai và Mana Stone luân phiên. Ghép item dùng quy tắc hiện tại.
+- Chapter 1-3 bỏ thử nghiệm Guardian và buff đầu ván, chặn triệu hồi Mythic, roll Coin/Ally và bỏ áp buff relic. Chapter 1-1 và 1-2 tiếp tục dùng luồng riêng.
+- Biên dịch sạch 184 nguồn. Stage Buff Roll, UI Contracts, Effect Buffs và diff check đều qua. Chưa kiểm hoàn thành cả 20 wave trong Play Mode.
+
+## ART-077 · Codex · REVIEW
+
+- Ba nền dọc riêng cho Quest, Spin và Lucky Reward nằm trong [events-review-v2](../artsrc/ui/events-review-v2/README.md). Mỗi nền có một GIF minh họa hành động nhận quà và một bản UI ghép để duyệt bố cục.
+- Quest đóng dấu rồi mở rương. Spin có kim lắc, điểm hiện sau khi dừng và quà mốc. Lucky Reward cho cỏ nhảy qua lá sen, tạo gợn nước rồi hiện phần thưởng.
+- Đã kiểm kích thước ảnh, khung UI và giải mã cả ba GIF tới khung cuối. Bản này là demo ngoài Unity để duyệt art.
+
+## UI-078 · Codex · REVIEW
+
+- Gắn ba nền đã duyệt của ART-077 vào các màn Quest, Spin và Lucky Reward mở từ Home. Nền phủ toàn màn, các nút và nội dung vẫn nằm trong safe area. Dời dãy lá sen xuống vùng mặt hồ.
+- Quest đóng dấu trước khi rương mở. Spin hiện quà mốc theo từng loại sau khi nhận. Lucky Reward có gợn nước khi cỏ đáp xuống lá sen và hiệu ứng nhấc quà với tia xanh khi Claim All.
+- Phần thưởng vẫn dùng dữ liệu của phiên preview. Đã kiểm ba ảnh trùng nguồn, biên dịch sạch 184 nguồn, UI Contracts và `git diff --check` qua. Chưa kiểm hình ảnh và hoạt ảnh bằng Unity Play Mode.
+## ITEM-079 · Codex · REVIEW
+
+- Trong Prep, thả nguyên liệu thứ hai tương thích lên cùng Mythic để tự ghép. Món hoàn chỉnh thay nguyên liệu đã gắn và cập nhật chỉ số, badge và thông báo Forged. Ghép trực tiếp trong túi chỉ khả dụng ở màn tắt Mythic như 1-3.
+- Unity Play Mode Chapter 1-2, lệnh Audit forge on Mythic trả Runic=True Twin=True Heart=True Stats=True. Đã thấy ba badge thành phẩm trên Dawn Guardian. Chưa kiểm lại thao tác kéo thả trên thiết bị cảm ứng. Biên dịch runtime và hai bộ kiểm tra Stage Buff Roll, UI Contracts đều qua.
+- [Concept túi da và lò rèn](../artsrc/ui/equipment-forge-review/concept.png) chờ duyệt trước khi dùng art trong game.
+
+## UI-080 · Codex · REVIEW
+
+- Thanh HP hiện 1,25 giây theo thời gian thực khi từng lính ra sân. Sau đó thanh còn hiện nếu lính mất máu hoặc có giáp.
+- Túi xuống sát đáy, che Roll/Start, có 10 ô vuông cùng cỡ. Icon nằm giữa ô và thông báo túi trống nằm trên tiêu đề. Bấm X để trở lại cụm nút chiến đấu.
+- Unity Play Mode Chapter 1-2, Game View iPhone X. Đã thấy thanh HP của hai phe khi triển khai và ba item nằm giữa ô. Bấm qua vị trí Roll lúc mở túi vẫn còn Gold 40. Bấm X trả Roll về. Chưa chạy trên thiết bị cảm ứng.
+- Biên dịch 184 nguồn, Stage Buff Roll, UI Contracts và Status Tint đều qua.
+
+## UI-081 · Codex · REVIEW
+
+- Battle hiển thị từng stat theo ba cột trước trận, chênh lệch trong trận và tổng. Trước trận gồm cấp và relic được áp dụng ở chapter đang chơi. So sánh phần trăm dùng điểm phần trăm. Mercenaries tính tổng ngoài trận theo cấp và relic, còn số xanh là mức tăng ở cấp kế.
+- Runic Kunai chỉ kích hoạt khi người mang kết liễu bằng đòn thường. Unity audit qua ba trường hợp đòn thường, skill và chống lan đệ quy. Bảng Dawn Guardian hiển thị 1,22/s + 0,74/s = 1,96/s trong Play Mode với trang bị thử. Chưa kiểm từng loại buff bằng roll thật.
+- Biên dịch 184 nguồn, Ally Stats, UI Contracts và diff check đều qua. [Sprite kiếm tím](../artsrc/ui/equipment-forge-review/runic-sword-vfx.png) tạo bằng ImageGen, chờ duyệt trước khi gắn.
+
+## ITEM-082 / EVENT-083 · Codex · REVIEW
+
+- Kiếm Runic Kunai dùng sprite đã duyệt và đường bay ranged có đích cố định theo từng mạng địch. Chỉ đòn thường kết liễu mới kích hoạt. Kiếm tính 20% ATK lúc chạm, không lặp hiệu ứng. Nếu đích chết trước, kiếm bay tới điểm chết rồi biến mất. Nguồn: artsrc/ui/equipment-forge-review/runic-sword-vfx.png. Crop nguồn (318, 132, 1825, 553) theo trái/trên/phải/dưới, resize Lanczos thành RGBA 768×215, pivot (0.84, 0.5), đích BattleItems/Vfx/runic-sword.png.
+- Quest/Spin/Lucky đọc save thật. Roll, wave, enemy defeats, mở relic và clear cập nhật tiến độ. Spin lưu trừ coin cùng điểm; nhận mốc lưu dấu nhận cùng thưởng vào ví thật. Bỏ số và nút giả của preview; không cộng bù ván cũ.
+- Kiểm: 185 nguồn biên dịch, 14 bộ test shell qua, diff check qua. Unity ItemEffectAudit 9/9, gồm không nổ trước khi kiếm chạm, 20% ATK, bỏ skill kill và chặn đệ quy. Unity Play Mode Chapter 1-2: một roll Common lưu 3 Clover; thắng wave 1 lưu 2 Bone Coin, 1 wave, 1 roll và 6 địch. Sau Stop/Play, màn Spin hiện 2 Bone Coin. Chưa quay bánh xe hoặc nhận mốc trên hồ sơ Unity này; đã kiểm lưu giao dịch qua test tách riêng. Chưa xác nhận hình kiếm ở x3 trên thiết bị.
+
+## EVENT-084 · Codex · DONE
+
+- Mỗi wave thắng cộng 20 Bone Coin. Nhãn Spin và hướng dẫn đọc cùng hằng số. Save đã có giữ số dư hiện tại.
+- Kiểm biên dịch 185 nguồn, test giao dịch với 5 wave thắng và 1 wave thua cho tổng 100 Bone Coin, cùng diff check. Rà hình ảnh trong Unity Game View iPhone X. Kiểm mức cộng mới bằng test giao dịch.
+- Quest có số mốc bị rương đè, chữ nút khóa nhạt và tab Achievement chật. Spin có giá quay khó đọc khi thiếu xu. Lucky có nhiều hộp nền vuông, mốc kế tiếp chưa nổi bật. Home đặt các lối vào hoạt động rời nhau. Ưu tiên khả năng đọc và trạng thái nhận thưởng, sau đó đồng bộ bố cục.
+
+## UI-085 · Codex · DONE
+
+- Home, Quest, Spin và Lucky Reward dùng bộ nút và khung bo góc hiện có. Dùng Lilita One cho tiêu đề, nút và số; Fredoka SemiBold cho hướng dẫn. Nút khóa giữ chữ rõ. Quest tách nhãn mốc khỏi icon rương, ưu tiên nhiệm vụ có thể nhận. Spin báo số Bone Coin còn thiếu; Lucky làm nổi mốc kế tiếp. Giữ nguyên luật thưởng.
+- Kiểm Home, Quest, Spin và Lucky Reward trong Unity Game View iPhone X. Sau lần căn lề cuối, biên dịch sạch 185 nguồn, UI contracts và diff check qua. Chưa thử trên điện thoại thật.
+
+## UI-086 · Codex · REVIEW
+
+- Bản duyệt `artsrc/ui/events-review-v3/index.html`: 3 bộ nút, rương và demo hoạt ảnh Quest, Lucky Reward và Spin. Sheet gốc và mô tả prompt ở cùng thư mục. Chưa thay runtime.
+- Kiểm alpha và kích thước ba PNG, cú pháp JS, đường dẫn asset và luồng bấm/chạy lại bằng smoke test JS. Chưa kiểm hình ảnh demo trong trình duyệt hoặc Unity.
+
+## UI-086 · Codex · DONE
+
+- Gắn 23 sprite đã duyệt từ `artsrc/ui/events-review-v3` qua `tools/import_event_themes.py` vào `Resources/EventPreview/Theme`. Nút 9-slice riêng có trạng thái mặc định/bấm/khóa; Quest còn phân biệt tab đang chọn. Rương đóng và mở căn chung đáy. Quest dùng sao, Lucky dùng gợn nước, Spin dùng kim đồng và vệt tím. Không đổi lưu trữ, mốc, giá hoặc phần thưởng.
+- Unity Game View iPhone X: thấy cả ba bộ art, gồm mốc Quest đã nhận và chưa đủ điểm; Spin đổi ×1 → ×2 và giá 50 → 100. Kiểm trực tiếp popup với ba phần thưởng mẫu trong Play Mode: cả ba rương đổi từ đóng sang mở và hiện đủ phần thưởng. Kiểm tra này không gọi giao dịch nhận thưởng hoặc tiêu xu; đã xóa script Editor tạm. Chưa kiểm trên điện thoại thật.
+
+## PUBLISH-087 · 2026-11-09 · Codex · REVIEW
+
+- Unity 6000.4.1f1 build APK Android QA từ bản sao project, ARM64, API 36, OpenGL ES 3, tắt Development Build. APK 331 MiB trong Builds. Chữ ký xác minh thành công.
+- Giả lập Android 16 cài cập nhật được, mở Home và chuyển vào Prep wave 1. Chưa chạy hết trận hoặc đo máy thật. 14/14 bộ test shell qua.
+- Commit 402b5466 gồm mã, asset Unity, art nguồn và công cụ đã rà. GitHub Raintostorm/SPSQA là Public. Kiểm duyệt tự động từ chối push vì cần xác nhận đúng commit và đích công khai. Remote main vẫn ở 0b1f20af tại lần kiểm tra gần nhất.
+
+## MOBILE-088 · Codex · REVIEW
+- Battle Prep đọc cảm ứng và chuột, tách tap/kéo, chặn chạm qua UI và dùng giới hạn ô hiện hành khi thả nhóm. Roll sáu ô giảm quãng cuộn và thời gian hãm. Android yêu cầu 60 FPS. Giữ nguyên sprite, thời điểm đòn trúng và luật roll.
+- Unity build Android GLES3 qua, 185 nguồn C# biên dịch sạch. UI Contracts và Stage Buff Roll qua. Giả lập đã chạm, kéo sang ô bên, Merge 3→1, Bán +5 Gold và thấy roll đang cuộn. APK cuối đã cài và kiểm lại kéo/chọn. Chưa đo FPS hoặc kiểm animation trên máy thật.
+- APK: Builds/SpinsquadAgain-Android-QA-touch.apk.
+
+## UI-089 · Codex · DONE
+
+- Mercenaries có thanh Shards bo góc, huy hiệu MAX và hai nút sort có biểu tượng, viền đang chọn và chiều sắp xếp. Upgrade dùng thanh nguyên liệu cùng kiểu và mở Level Buffs của lính đang xem.
+- Buff vĩnh viễn cộng dồn theo cấp đang lưu. Mốc 5 HP +12%, 10 ATK +10%, 15 ATK SPD +8%, 20 CRIT +4 điểm phần trăm, 25 HP +15% cho cận chiến hoặc CRIT +4 điểm phần trăm cho tầm xa, 30 tăng cả bốn theo demo. Chỉ số UI và Battle đọc cùng bảng mốc, không cần đổi định dạng save.
+- Kiểm C# 186 nguồn, Ally Stat Preview, Unit Brain Target Lock và diff check. Build và cài APK Android. Đã mở Mercenaries, chọn Level sort, vào Upgrade và Level Buffs trên giả lập. Các trạng thái buff đã đạt và cộng dồn được kiểm bằng test, chưa nâng lính qua mốc trên giả lập.
+- APK: Builds/SpinsquadAgain-Android-QA-milestones.apk.
+
+### 2026-11-10 · Codex · UI-REWARD-DAILY · REVIEW
+
+- EventProgress, EventPreviewScreen, BattleFlow, RollService, ResultPanel và DailyShopScreen. Spin/Lucky reset mốc mỗi ngày UTC+7, giữ Bone Coin chưa xài. Daily/Weekly/Achievement xác nhận nhiệm vụ để cộng điểm, thưởng chỉ ở rương. Kết quả thắng/thua hiện số event đã lưu trong ván. Shop hiện xác nhận nhận hàng sau khi lưu thành công.
+- Rà theo code. Spin ± còn là chữ trên nút đã có art riêng. Quest claim, Lucky Claim All, Spin Reward Preview và Shop Continue dùng khung đã duyệt và label, chưa có icon hành động riêng. Rarity/Level và thanh shard trong AllyUpgradeView có sprite. Home icon có hitbox trong suốt theo thiết kế.
+- Spin có bánh xe và kim động. Quest/Lucky/Spin có mở rương, Lucky có marker. Summon và Relics có reveal riêng. Shop vừa có popup bật nhẹ; chưa có cảnh vật phẩm bay về ví. Result đã có reveal/đếm số; chưa có cảnh chuyển thưởng về ví Home.
+- Đã chạy `csharp_check.sh` (186 nguồn), `test_save_transactions.sh`, `test_daily_shop.sh`, `test_ui_contracts.sh` và `git diff --check`. Chưa chạy Play Mode hoặc build Android cho lô này.
+
+### 2026-11-10 · Codex · VFX-ARRIVAL-ANDROID · DONE
+
+- `MergeReveal` phát vòng chân theo idle bounds cho roll và merge, giữ ba pose cũ để trình diễn hội tụ, và phát cột sáng/đáp xuống cho Mythic. Banner dùng frame idle đầu của từng Mythic, tên theo UnitDefinition, không chặn bấm. `RollRewardPlacer`, `EvolutionSystem` và `MythicFusion` gọi sau khi đặt quân thành công.
+- C# 186 nguồn sạch, stage buff roll và save transaction qua. Android ARM64/OpenGLES3 build 0 lỗi. Đã gỡ gói QA cũ ở medium_phone. Do phân vùng máy đó thiếu chỗ cài lại, đã mở AVD QA riêng 12 GB, cài và chạy APK. Đã quan sát roll, merge và Dawn Guardian ở Chapter 1-2. Sau khi dời banner xuống, đã build lại, cài và xác nhận banner nằm dưới Settings.
+- APK: `Builds/SpinsquadAgain-Android-QA-arrival.apk`. Giả lập đang chạy: `spinsquad_arrival_qa` / `emulator-5556`.
+
+## LÔ-067 · 2026-11-11 · Codex
+
+- S1 SafeAreaRoot · Đạt trên 18 ảnh bắt buộc của iPhone 18 Pro, iPhone SE 3 và iPad Pro 11. Gỡ phép tính riêng ở 10 file yêu cầu và bốn nơi khác. Ảnh trước chỉ có ba màn iPhone 18 Pro.
+- S2 FPS · vSync 0, target 60 trên ba simulator, đo 60,0 fps tại các màn kiểm. Bật ProMotion, hỗ trợ target đến 120. Đã xử lý ghi chuỗi ở GemEconomyScreen, layout nút tốc độ mỗi frame và mảng tạm Mythic.
+- S3 Audit · 127/222 lượt đo đạt. Đã sửa bảy mục INPUT 067, ghi các điểm còn dưới ngưỡng trong [bảng audit](../chat/check/067-button-audit.md).
+- Đề xuất art · Dùng asset sẵn có cho lô này.
+- C# sạch 190 nguồn, 14/14 test shell qua. Unity và Xcode build thành công. Chưa QA máy thật. [Báo cáo và ảnh](../chat/OUTPUT_067_SAFEAREA_UI.md).

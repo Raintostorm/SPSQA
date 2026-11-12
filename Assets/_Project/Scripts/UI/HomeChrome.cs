@@ -7,6 +7,13 @@ namespace Project.UI
     public sealed class HomeChrome : MonoBehaviour
     {
         Font font;
+        readonly Image[] dockSelections = new Image[5];
+
+        void SelectDock(int selected)
+        {
+            for (int i = 0; i < dockSelections.Length; i++)
+                if (dockSelections[i]) dockSelections[i].gameObject.SetActive(i == selected);
+        }
         GameObject notice;
         Text gemLabel;
         int shownGems=-1;
@@ -19,6 +26,10 @@ namespace Project.UI
             // Quet lai dinh ky chu khong chi luc dung: nguoi choi nang cap roi quay ve Home,
             // cham do phai tat ngay, khong doi mo lai man.
             dotTimer-=Time.unscaledDeltaTime;if(dotTimer>0)return;dotTimer=.5f;
+            var current = transform.parent.Find("GemEconomyScreen");
+            if (current && current.gameObject.activeInHierarchy)
+                SelectDock(current.GetComponent<GemEconomyScreen>().IsShop ? 0 : 1);
+            else SelectDock(SharedSettings.HomeMenuOpen ? 4 : -1);
             if(alliesDot)alliesDot.enabled=HomeSignals.AlliesReady();
             if(relicsDot)relicsDot.enabled=HomeSignals.RelicsReady();
         }
@@ -36,8 +47,14 @@ namespace Project.UI
         {
             var go=new GameObject("HomeChrome",typeof(RectTransform));go.transform.SetParent(parent,false);
             var self=go.AddComponent<HomeChrome>();self.font=UiFonts.Display;
-            var r=go.GetComponent<RectTransform>();var safe=Screen.safeArea;
-            r.anchorMin=new Vector2(safe.xMin/Screen.width,safe.yMin/Screen.height);r.anchorMax=new Vector2(safe.xMax/Screen.width,safe.yMax/Screen.height);r.offsetMin=r.offsetMax=Vector2.zero;
+            var r = go.GetComponent<RectTransform>();
+            var safeRoot = SafeAreaRoot.Attach(r, true);
+            var bottom = self.Rect("Dock background extension", parent, Vector2.zero, Vector2.zero, Vector2.zero);
+            bottom.SetSiblingIndex(r.GetSiblingIndex());
+            var fill = bottom.gameObject.AddComponent<Image>();
+            fill.color = new Color(.18f,.14f,.28f);
+            fill.raycastTarget = false;
+            safeRoot.ExtendBottom(bottom);
             self.Wallet(gold,"coin",new Vector2(-710,-160),new Vector2(290,95));
             self.Wallet(keys,"key",new Vector2(-380,-160),new Vector2(250,95));
             self.gemLabel=new GameObject("GemBalance",typeof(RectTransform),typeof(Text)).GetComponent<Text>();self.gemLabel.transform.SetParent(go.transform,false);self.gemLabel.font=self.font;
@@ -48,10 +65,18 @@ namespace Project.UI
             {
                 float x=(i-2)*220;
                 Button button=i==2?mercenaries:i==3?relics:null;
-                if(!button){var b=self.Rect("Nav"+i,dock,Vector2.one*.5f,new Vector2(x,0),new Vector2(210,180));b.gameObject.AddComponent<Image>().color=Color.clear;button=b.gameObject.AddComponent<Button>();}
-                else {button.transform.SetParent(dock,false);BattleUiSkin.Place(button.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(x,0),new Vector2(210,180));}
+                if(!button){var b=self.Rect("Nav"+i,dock,Vector2.one*.5f,new Vector2(x,0),new Vector2(190,180));b.gameObject.AddComponent<Image>().color=Color.clear;button=b.gameObject.AddComponent<Button>();}
+                else {button.transform.SetParent(dock,false);BattleUiSkin.Place(button.GetComponent<RectTransform>(),Vector2.one*.5f,new Vector2(x,0),new Vector2(190,180));}
+                ButtonPress.Attach(button);
+                var active = self.Rect("Selected underline", button.transform, Vector2.one * .5f, new Vector2(0,-83), new Vector2(125,9)).gameObject.AddComponent<Image>();
+                active.color = new Color(.45f,.81f,1f);
+                active.raycastTarget = false;
+                active.gameObject.SetActive(false);
+                int tab = i;
+                self.dockSelections[i] = active;
+                button.onClick.AddListener(() => self.SelectDock(tab));
                 var bg=button.GetComponent<Image>();bg.sprite=null;bg.color=Color.clear;button.transition=Selectable.Transition.ColorTint;
-                foreach(Transform child in button.transform)child.gameObject.SetActive(false);
+                foreach(Transform child in button.transform)if(child != active.transform)child.gameObject.SetActive(false);
                 if(i<4)self.Art(button.transform,new[]{"shop","orb","mercenaries","relics"}[i],Vector2.zero,new Vector2(170,160));
                 if(i==2)self.alliesDot=self.Dot(button.transform);
                 if(i==3)self.relicsDot=self.Dot(button.transform);
@@ -84,6 +109,7 @@ namespace Project.UI
             var touch = footer.gameObject.AddComponent<Image>();
             var toggle = footer.gameObject.AddComponent<Button>();
             toggle.targetGraphic = touch;
+            ButtonPress.ExpandTouch(toggle, 132, -22);
             var caption = EventLabel(footer, "Events", new Vector2(0, 16), new Vector2(160, 38), 29);
             var arrow = Rect("Chevron", footer, Vector2.one * .5f, Vector2.zero, Vector2.one * 40).gameObject.AddComponent<Image>();
             arrow.sprite = Resources.Load<Sprite>("Glyphs/back");

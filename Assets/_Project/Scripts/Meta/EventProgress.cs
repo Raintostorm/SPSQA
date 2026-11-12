@@ -39,6 +39,7 @@ namespace Project.Meta
         }
 
         public int Bones, SpinPoints, Clover;
+        public string EventDay;
         public List<int> SpinClaimed = new(), LuckyClaimed = new();
         public QuestPeriod Daily = new(), Weekly = new(), Lifetime = new();
 
@@ -71,6 +72,20 @@ namespace Project.Meta
             return day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
+        internal bool EnsureEventDay(DateTime utc)
+        {
+            string day = PeriodKey(0, utc);
+            if (string.CompareOrdinal(day, EventDay) <= 0) return false;
+            if (!string.IsNullOrEmpty(EventDay))
+            {
+                SpinPoints = Clover = 0;
+                SpinClaimed.Clear();
+                LuckyClaimed.Clear();
+            }
+            EventDay = day;
+            return true;
+        }
+
         public QuestPeriod Quest(int tab, DateTime utc, bool initialize = false)
         {
             if (tab == 2) return Lifetime;
@@ -94,6 +109,7 @@ namespace Project.Meta
 
         internal void RecordBattleRoll(int clover, DateTime utc)
         {
+            EnsureEventDay(utc);
             Clover = Plus(Clover, clover);
             Add(Metric.Rolls, 1, utc);
             Add(Metric.Clover, clover, utc);
@@ -110,9 +126,10 @@ namespace Project.Meta
         internal void RecordRelics(int count, DateTime utc) => Add(Metric.Relics, count, utc);
         internal void RecordVictory(DateTime utc) => Add(Metric.Victories, 1, utc);
 
-        internal bool TrySpin(int cost, int earned)
+        internal bool TrySpin(int cost, int earned, DateTime utc)
         {
             if (cost <= 0 || earned <= 0 || Bones < cost) return false;
+            EnsureEventDay(utc);
             Bones -= cost;
             SpinPoints = Plus(SpinPoints, earned);
             return true;

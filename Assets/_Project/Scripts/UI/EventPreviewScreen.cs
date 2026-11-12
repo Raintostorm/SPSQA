@@ -20,6 +20,7 @@ namespace Project.UI
             internal int MultiplierIndex;
             internal int WheelAngle;
             internal int LastSeenClover;
+            internal string EventDay;
         }
 
         EventProgress Progress => SaveSystem.Current.Events;
@@ -73,16 +74,16 @@ namespace Project.UI
             return new Reward(Currency.Gold, 500 + tier * 500);
         }
 
-        static Reward QuestReward(int tab, int index, bool chest)
+        static Reward QuestChestReward(int tab, int index)
         {
             int scale = tab == 0 ? 1 : tab == 1 ? 3 : 5;
-            if (chest && index == QuestMilestones.Length - 1)
+            if (index == Quests[tab].Length - 1)
                 return new Reward(Currency.MythicStones, scale * 3);
-            if ((index + (chest ? 1 : 0)) % 3 == 2)
+            if ((index + 1) % 3 == 2)
                 return new Reward(Currency.MythicStones, scale);
-            if ((index + (chest ? 1 : 0)) % 3 == 1)
-                return new Reward(Currency.Gems, scale * (chest ? 20 : 10));
-            return new Reward(Currency.Gold, scale * (chest ? 1000 : 500));
+            if ((index + 1) % 3 == 1)
+                return new Reward(Currency.Gems, scale * 20);
+            return new Reward(Currency.Gold, scale * 1000);
         }
 
         static readonly (string Name, Metric Metric, int Target)[][] Quests =
@@ -116,6 +117,8 @@ namespace Project.UI
         int questTab;
         bool spinning;
         int spinPointsInFlight;
+        float nextResetCheck;
+        string displayedEventDay, displayedQuestPeriod;
 
         public static void Show(Transform home, Page page, Session session)
         {
@@ -131,6 +134,7 @@ namespace Project.UI
         void Build(Page page)
         {
             this.page = page;
+            if (page != Page.Quest) SyncEventDay(DateTime.UtcNow);
             var background = Picture(transform, page.ToString().ToLowerInvariant() + "-bg", 0, 0, 0);
             if (background.sprite)
             {
@@ -140,8 +144,7 @@ namespace Project.UI
                 cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             }
 
-            safe = Rect(transform, "Safe area", Vector2.zero, Vector2.zero);
-            Stretch(safe);
+            safe = Rect(transform, "Safe area", Vector2.zero, Vector2.zero);SafeAreaRoot.Attach(safe);
             layout = Rect(safe, page + " layout", Vector2.zero, new Vector2(1125, 2436));
             back = ScreenChrome.Back(layout, new Vector2(-478, 1120), Close);
             Surface(layout, "Balance backing", new Vector2(0, 1092), new Vector2(790, 72), page == Page.Lucky ? PondPanel : Panel);
@@ -159,12 +162,41 @@ namespace Project.UI
             LateUpdate();
         }
 
+        void SyncEventDay(DateTime utc)
+        {
+            if (string.CompareOrdinal(EventProgress.PeriodKey(0, utc), Progress.EventDay) > 0)
+                SaveSystem.Transact(save => save.Events.EnsureEventDay(utc));
+            displayedEventDay = Progress.EventDay;
+            if (state.EventDay != null && state.EventDay != displayedEventDay) state.LastSeenClover = 0;
+            state.EventDay = displayedEventDay;
+        }
+
+        void Update()
+        {
+            if (Time.unscaledTime < nextResetCheck || spinning || modal) return;
+            nextResetCheck = Time.unscaledTime + 1;
+            var utc = DateTime.UtcNow;
+            if (page == Page.Quest)
+            {
+                if (displayedQuestPeriod != EventProgress.PeriodKey(questTab, utc)) DrawQuest();
+                return;
+            }
+
+            string previous = displayedEventDay;
+            SyncEventDay(utc);
+            if (previous == displayedEventDay) return;
+            if (page == Page.Spin) UpdateSpin();
+            else
+            {
+                UpdateLucky();
+                PlaceTrailMarker(Progress.Clover);
+            }
+        }
+
         void LateUpdate()
         {
             if (Screen.width < 1 || Screen.height < 1) return;
-            var area = Screen.safeArea;
-            safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height);
-            safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
+
             layout.localScale = Vector3.one * Mathf.Min(safe.rect.width / 1125, safe.rect.height / 2436);
         }
 
@@ -179,7 +211,7 @@ namespace Project.UI
         {
             Label(layout, $"+{EventProgress.BoneCoinsPerWave} Bone Coin per wave won", 0, 797, 720, 58, 38, Gold, body: true);
             ScreenChrome.Round(layout, "info", "navy", new Vector2(478, 1120), 104, () =>
-                Guide("Spin! Guide", $"Win a wave to earn {EventProgress.BoneCoinsPerWave} Bone Coin.\n\nSpend Bone Coin to spin once and earn points toward milestones.\n\n×2 costs 100 Bone Coin and doubles every slice's points."));
+                Guide("Spin! Guide", $"Win a wave to earn {EventProgress.BoneCoinsPerWave} Bone Coin.\n\nSpend Bone Coin to spin once and earn points toward milestones.\n\n×2 costs 100 Bone Coin and doubles every slice's points.\n\nMilestones reset daily at 00:00 UTC+7. Unspent Bone Coin carries over."));
             Surface(layout, "Progress", new Vector2(0, 565), new Vector2(1000, 290), Panel);
             spinStage = Label(layout, "", 0, 646, 920, 75, 48, Pink);
             spinFill = Meter(layout, 0, 565, 870, Pink);
@@ -272,7 +304,7 @@ namespace Project.UI
             if (spinning || Progress.Bones < cost) yield break;
             int slice = UnityEngine.Random.Range(0, WheelPoints.Length);
             int earned = WheelPoints[slice] * factor;
-            if (!SaveSystem.Transact(save => save.Events.TrySpin(cost, earned)))
+            if (!SaveSystem.Transact(save => save.Events.TrySpin(cost, earned, DateTime.UtcNow)))
             {
                 feedback.text = "Could not save. Try again.";
                 UpdateSpin();
@@ -347,7 +379,7 @@ namespace Project.UI
             Surface(layout, "Clover hint", new Vector2(0, 797), new Vector2(720, 65), PondPanel);
             Label(layout, "Roll in battle to earn Clover", 0, 797, 680, 58, 38, Gold, body: true);
             ScreenChrome.Round(layout, "info", "navy", new Vector2(478, 1120), 104, () =>
-                Guide("Lucky Reward Guide", "Roll during battle to earn Clover.\n\nCommon +3   •   Rare +9\nEpic +36   •   Legendary +180\n\nReach the milestones and tap Claim All."));
+                Guide("Lucky Reward Guide", "Roll during battle to earn Clover.\n\nCommon +3   •   Rare +9\nEpic +36   •   Legendary +180\n\nReach the milestones and tap Claim All.\n\nClover and milestones reset daily at 00:00 UTC+7."));
             Surface(layout, "Trail header", new Vector2(0, 245), new Vector2(940, 80), PondPanel);
             luckyStage = Label(layout, "", 0, 245, 900, 80, 45);
             float trailWidth = LuckyMilestones.Length * 330f;
@@ -392,6 +424,7 @@ namespace Project.UI
             bool saved = SaveSystem.Transact(save =>
             {
                 var progress = save.Events;
+                if (progress.EnsureEventDay(DateTime.UtcNow)) return true;
                 var claimed = spinReward ? progress.SpinClaimed : progress.LuckyClaimed;
                 int points = spinReward ? progress.SpinPoints : progress.Clover;
                 for (int i = 0; i < milestones.Length && milestones[i] <= points; i++)
@@ -404,8 +437,8 @@ namespace Project.UI
                 }
                 return rewards.Count > 0;
             });
-            if (saved) ShowRewards($"{rewards.Count} Milestone Rewards", rewards);
-            else if (rewards.Count > 0) feedback.text = "Could not save. Try again.";
+            if (saved && rewards.Count > 0) ShowRewards($"{rewards.Count} Milestone Rewards", rewards);
+            else if (!saved && rewards.Count > 0) feedback.text = "Could not save. Try again.";
         }
 
         void UpdateLucky()
@@ -511,43 +544,42 @@ namespace Project.UI
 
             int tab = questTab;
             var utc = DateTime.UtcNow;
-            string periodKey = EventProgress.PeriodKey(tab, utc);
+            string periodKey = displayedQuestPeriod = EventProgress.PeriodKey(tab, utc);
             var period = Progress.Quest(tab, utc);
             string caption = tab == 0 ? "Resets daily at 00:00 UTC+7" :
                 tab == 1 ? "Resets Monday at 00:00 UTC+7" : "Lifetime progress";
             Label(questBody, caption, 0, 601, 980, 70, 42, Gold, body: true);
 
-            if (questTab != 2)
+            int stars = period.Claimed.Count * 20;
+            int chestCount = Quests[tab].Length;
+            int maxPoints = QuestMilestones[chestCount - 1];
+            Surface(questBody, "Milestone bar", new Vector2(0, 374), new Vector2(1035, 344), Panel);
+            var starLabel = Label(questBody, $"{stars} / {maxPoints} Quest Points", 0, 511, 970, 63, 44, Gold);
+            if (justClaimed >= 0) StartCoroutine(Pulse(starLabel.rectTransform));
+            SetMeter(Meter(questBody, 0, 444, 900, Gold), (float)stars / maxPoints);
+            for (int i = 0; i < chestCount; i++)
             {
-                int stars = period.Claimed.Count * 20;
-                Surface(questBody, "Milestone bar", new Vector2(0, 374), new Vector2(1035, 344), Panel);
-                var starLabel = Label(questBody, $"{stars} / 100 Quest Points", 0, 511, 970, 63, 44, Gold);
-                if (justClaimed >= 0) StartCoroutine(Pulse(starLabel.rectTransform));
-                SetMeter(Meter(questBody, 0, 444, 900, Gold), stars / 100f);
-                for (int i = 0; i < QuestMilestones.Length; i++)
-                {
-                    int threshold = QuestMilestones[i];
-                    float x = (i - 2) * 194;
-                    bool claimed = period.Chests.Contains(threshold);
-                    var reward = QuestReward(questTab, i, true);
-                    var button = Action(questBody, claimed ? "Taken" : threshold.ToString(),
-                        x, 344, 166, 134, () =>
-                        {
-                            if (!ClaimQuestReward(tab, periodKey, threshold, true, reward)) { DrawQuest(); return; }
-                            DrawQuest();
-                            ShowRewards("Milestone Chest", new[] { reward });
-                        });
-                    var thresholdLabel = button.GetComponentInChildren<Text>();
-                    BattleUiSkin.Place(thresholdLabel.rectTransform, Vector2.one * .5f,
-                        new Vector2(0, -34), new Vector2(144, 36));
-                    thresholdLabel.fontSize = thresholdLabel.resizeTextMaxSize = 33;
-                    var icon = Picture(button.transform, ThemePath + (claimed ? "chest-open" : "chest-closed"), 0, 26, 88);
-                    if (claimed) icon.color = new Color(.8f, .8f, .8f);
-                    Label(questBody, reward.Label, x, 247, 180, 55, 30, Gold);
-                    button.interactable = !claimed && stars >= threshold;
-                }
+                int threshold = QuestMilestones[i];
+                float x = (i - (chestCount - 1) * .5f) * 194;
+                bool claimed = period.Chests.Contains(threshold);
+                var reward = QuestChestReward(tab, i);
+                var button = Action(questBody, claimed ? "Taken" : threshold.ToString(),
+                    x, 344, 166, 134, () =>
+                    {
+                        if (!ClaimQuestReward(tab, periodKey, threshold, true, reward)) { DrawQuest(); return; }
+                        DrawQuest();
+                        ShowRewards("Milestone Chest", new[] { reward });
+                    });
+                var thresholdLabel = button.GetComponentInChildren<Text>();
+                BattleUiSkin.Place(thresholdLabel.rectTransform, Vector2.one * .5f,
+                    new Vector2(0, -34), new Vector2(144, 36));
+                thresholdLabel.fontSize = thresholdLabel.resizeTextMaxSize = 33;
+                var icon = Picture(button.transform, ThemePath + (claimed ? "chest-open" : "chest-closed"), 0, 26, 88);
+                if (claimed) icon.color = new Color(.8f, .8f, .8f);
+                Label(questBody, reward.Label, x, 247, 180, 55, 30, Gold);
+                button.interactable = !claimed && stars >= threshold;
             }
-            float top = questTab == 2 ? 520 : 195;
+            float top = 195;
             float height = top + 1125;
             var tasks = Scroll(questBody, "Tasks", 0, top - height * .5f, 1040, height, 1040,
                 Mathf.Max(height, Quests[questTab].Length * 260 + 20), false);
@@ -566,7 +598,6 @@ namespace Project.UI
                 period.Claimed.Contains(index) ? 2 : ProgressOf(index) >= quests[index].Target ? 0 : 1);
             foreach (int index in order)
             {
-                var reward = QuestReward(tab, index, false);
                 var task = quests[index];
                 float y = first - row++ * 260;
                 int progress = Mathf.Min(ProgressOf(index), task.Target);
@@ -575,17 +606,15 @@ namespace Project.UI
                 var card = Surface(tasks, "Quest", new Vector2(0, y), new Vector2(1010, 236),
                     ready ? new Color(.18f, .26f, .28f) : Panel);
                 Label(card.transform, task.Name, -172, 53, 620, 76, 49);
-                string claimText = claimed ? "Claimed" : !ready ? "In progress" : tab == 2 ? "Claim" : "Claim +20";
+                string claimText = claimed ? "Claimed" : !ready ? "In progress" : "Add +20";
                 var button = Action(card.transform, claimText,
                     340, 45, 272, 101, () =>
                     {
-                        if (!ClaimQuestReward(tab, periodKey, index, false, reward)) { DrawQuest(); return; }
+                        if (!ClaimQuestReward(tab, periodKey, index, false, default)) { DrawQuest(); return; }
                         DrawQuest(index);
-                        ShowRewards("Quest Reward", new[] { reward });
                     }, true);
                 button.interactable = ready;
-                Picture(card.transform, reward.Icon, -404, -19, 55);
-                Label(card.transform, reward.Label, -205, -19, 325, 55, 34, Gold);
+                Label(card.transform, "+20 Quest Points", -275, -19, 405, 55, 34, Gold);
                 SetMeter(Meter(card.transform, 0, -63, 880, Green), (float)progress / task.Target);
                 Label(card.transform, $"{progress} / {task.Target}", 0, -98, 880, 38, 30);
                 if (index == justClaimed) StartCoroutine(Pulse(card.rectTransform));
@@ -613,7 +642,7 @@ namespace Project.UI
                     if (progress < task.Target) return false;
                 }
                 claimed.Add(index);
-                Deposit(save, reward);
+                if (chest) Deposit(save, reward);
                 return true;
             });
         }

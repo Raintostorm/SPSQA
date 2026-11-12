@@ -66,6 +66,7 @@ namespace Project.Battle
         public float MaxHp => (summonedHp >= 0f ? summonedHp : definition == null ? 0f
             : definition.BaseHp
               * (1f + UnitUpgrades.Bonus(definition.UnitId, team))
+              * (1f + UnitUpgrades.Milestones(definition, team).Hp)
               * (1f + RunBuffs.Hp(team))) * (EffectBuffSystem.Current?EffectBuffSystem.Current.HpMultiplier(this):1);
 
         public MythicEquipment Equipment { get; private set; }
@@ -73,6 +74,7 @@ namespace Project.Battle
         public float AttackPower => (summonedAttack >= 0f ? summonedAttack : definition == null ? 0f
             : definition.BaseAttack
               * (1f + UnitUpgrades.Bonus(definition.UnitId, team))
+              * (1f + UnitUpgrades.Milestones(definition, team).Attack)
               * (1f + RunBuffs.Dmg(team))) * (Combat != null ? Combat.AttackMultiplier : 1f) * (Mythic != null ? Mythic.AttackMultiplier : 1f) * (EffectBuffSystem.Current?EffectBuffSystem.Current.AttackMultiplier(this):1);
 
         // Ghi danh vao UnitRegistry de nguoi khac tim duoc, va RUT TEN khi tat.

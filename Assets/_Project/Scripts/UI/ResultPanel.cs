@@ -86,6 +86,7 @@ namespace Project.UI
             // glyph la ten sprite trong Resources/Glyphs. Truoc day day la ky tu Unicode
             // ("↻", "⌂") do font he thong ve — lac han khoi phan con lai cua game.
             ScreenChrome.Action(button,secondary?ScreenChrome.Role.Cancel:ScreenChrome.Role.Primary,glyph);
+            ButtonPress.ExpandTouch(button, 164);
             button.onClick.AddListener(action);
             Label(r,label,new Vector2(.5f,.5f),new Vector2(70,0),new Vector2(720,130),secondary?48:60,Color.white);
             return button;
@@ -101,7 +102,8 @@ namespace Project.UI
             var canvas=resultScreen.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=500;
             var scaler=resultScreen.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1125,2436);scaler.matchWidthOrHeight=0;
             var bg=Rect("Background",resultScreen.transform,Vector2.zero,Vector2.zero,Vector2.zero);bg.anchorMax=Vector2.one;bg.offsetMin=bg.offsetMax=Vector2.zero;bg.gameObject.AddComponent<Image>().color=new Color(.075f,.09f,.17f);
-            var safe=Rect("SafeArea",resultScreen.transform,Vector2.zero,Vector2.zero,Vector2.zero);var area=Screen.safeArea;safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);safe.offsetMin=safe.offsetMax=Vector2.zero;
+            var safe=Rect("SafeArea",resultScreen.transform,Vector2.zero,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(safe);
+
             var content=Rect("ResultContent",safe,new Vector2(.5f,.5f),Vector2.zero,new Vector2(1060,2230));
             for(int i=0;i<16;i++)
             {
@@ -121,16 +123,17 @@ namespace Project.UI
             int seconds=Mathf.Max(0,Mathf.FloorToInt(playSeconds));
             Label(stats,"Time",new Vector2(.5f,.5f),new Vector2(250,55),new Vector2(460,70),36,new Color(.72f,.77f,.86f));
             Label(stats,$"{seconds/60:00}:{seconds%60:00}",new Vector2(.5f,.5f),new Vector2(250,-35),new Vector2(460,110),76,Color.white);
-            var heading=Label(content,"REWARDS",new Vector2(.5f,1),new Vector2(0,-1350),new Vector2(990,75),42,new Color(.72f,.77f,.86f));heading.alignment=TextAnchor.MiddleLeft;
-            if(win)
+            if (win)
             {
-                Reward(content,"Gold",gold,-340,"gold");Reward(content,"Keys",keys,0,"key");Reward(content,"Gems",gems,340,"gem");
+                Label(content,"CHAPTER REWARDS",new Vector2(.5f,1),new Vector2(0,-1230),new Vector2(990,55),36,Color.white);
+                Reward(content,"Gold",gold,-337,1350,"HomeChrome/coin");
+                Reward(content,"Keys",keys,0,1350,"HomeChrome/key");
+                Reward(content,"Gems",gems,337,1350,"Summon/gem");
             }
-            else
-            {
-                var empty=Rect("NoRewards",content,new Vector2(.5f,1),new Vector2(0,-1450),new Vector2(1000,350));BattleUiSkin.Skin(empty.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
-                Label(empty,"No rewards this time",new Vector2(.5f,.5f),Vector2.zero,new Vector2(900,100),42,new Color(.72f,.77f,.86f));
-            }
+            float eventY=win?1645:1515;
+            Label(content,"EVENT EARNED",new Vector2(.5f,1),new Vector2(0,-eventY+120),new Vector2(990,55),36,Color.white);
+            Reward(content,"Clover",flow?flow.RunClover:0,-169,eventY,"EventPreview/lucky");
+            Reward(content,"Bone Coin",flow?flow.RunBoneCoins:0,169,eventY,"EventPreview/bone");
             int level=GameProgress.CurrentLevel;
             bool hasNext=win&&level<(balance?balance.LevelCount:3);
             Action(content,hasNext?"NEXT LEVEL":"RETRY",hasNext?"next":"replay",1860,false,()=>{Time.timeScale=1;SceneRoutes.PlayLevel(hasNext?level+1:level);});
@@ -148,13 +151,13 @@ namespace Project.UI
         }
 
         readonly System.Collections.Generic.List<(RectTransform card,Text value,int amount)> rewardCards=new System.Collections.Generic.List<(RectTransform,Text,int)>();
-        void Reward(Transform parent,string name,int amount,float x,string icon)
+        void Reward(Transform parent,string name,int amount,float x,float top,string icon)
         {
-            var r=Rect(name,parent,new Vector2(.5f,1),new Vector2(x,-1450),new Vector2(320,350));BattleUiSkin.Skin(r.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
-            var art=Rect("Icon",r,new Vector2(.5f,1),new Vector2(0,-25),new Vector2(155,155)).gameObject.AddComponent<Image>();
-            art.sprite=Resources.Load<Sprite>(name=="Gems"?"Summon/gem":"HomeChrome/"+(name=="Gold"?"coin":"key"));art.preserveAspect=true;art.raycastTarget=false;art.enabled=art.sprite;
-            Label(r,name,new Vector2(.5f,.5f),new Vector2(0,-35),new Vector2(295,60),36,Color.white);
-            rewardCards.Add((r,Label(r,"+"+amount.ToString("N0"),new Vector2(.5f,0),new Vector2(0,20),new Vector2(300,100),64,new Color(1,.85f,.25f)),amount));
+            var r=Rect(name,parent,new Vector2(.5f,1),new Vector2(x,-top),new Vector2(320,175));BattleUiSkin.Skin(r.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
+            var art=Rect("Icon",r,new Vector2(.5f,1),new Vector2(-94,-82),new Vector2(98,98)).gameObject.AddComponent<Image>();
+            art.sprite=Resources.Load<Sprite>(icon);art.preserveAspect=true;art.raycastTarget=false;art.enabled=art.sprite;
+            Label(r,name,new Vector2(.5f,.5f),new Vector2(47,37),new Vector2(213,55),34,Color.white);
+            rewardCards.Add((r,Label(r,"+"+amount.ToString("N0"),new Vector2(.5f,.5f),new Vector2(47,-23),new Vector2(213,76),54,new Color(1,.85f,.25f)),amount));
         }
 
         IEnumerator Reveal(RectTransform content,float fit)

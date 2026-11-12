@@ -47,7 +47,16 @@ static class AllyStatPreviewTests
         def.Rank=Rank.Legendary;def.IsRanged=true;def.AttackRange=3.2f;
         var legend=AllyStatPreview.Calculate(def,30,2,Total);
         Near(legend.Mana,100,"legend MP");Near(legend.Range,3.2f,"ranged range");
-        Near(legend.Hp,856.44f,"level 30 HP");
+        Near(legend.Hp,1044.8568f,"Lv.30 ranged HP with milestone and relic");
+        Near(legend.Attack,189.54f,"Lv.30 ATK with milestones");
+        Near(legend.AttackSpeed,1.4125f,"Lv.15 and Lv.30 speed stack");
+        Near(legend.CritChance,.23f,"ranged crit milestones add percentage points");
+        Near(UnitMilestones.Earned(4,false).Hp,0,"before first milestone");
+        Near(UnitMilestones.Earned(5,false).Hp,.12f,"at first milestone");
+        Near(UnitMilestones.Earned(24,false).Hp,.12f,"before melee Lv.25");
+        Near(UnitMilestones.Earned(25,false).Hp,.27f,"melee Lv.25 HP");
+        Near(UnitMilestones.Earned(99,true).Crit,.11f,"no extra milestones after cap");
+        Near(AllyStatPreview.Calculate(def,30,2,_=>98f).CritChance,1f,"crit capped at 100%");
         var noRelics=AllyStatPreview.Read(def,1,null,null);
         Near(noRelics.CritChance,0,"no invented base crit");Near(noRelics.CritDamage,2,"base crit damage");
         // Mana is a role rule: Undead Mythic has a passive, every other Mythic uses mana.

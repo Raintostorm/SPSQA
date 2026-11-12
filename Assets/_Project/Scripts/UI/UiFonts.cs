@@ -81,6 +81,8 @@ namespace Project.UI
         {
             foreach (var t in Object.FindObjectsByType<Text>(FindObjectsInactive.Include))
                 Apply(t);
+            foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                ButtonPress.Attach(button);
         }
 
         // Static sống qua lần Play khi tắt Reload Domain — cùng bẫy với SaveSystem.

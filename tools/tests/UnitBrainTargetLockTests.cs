@@ -13,6 +13,11 @@ class UnitBrainTargetLockTests
   var brain=new UnitBrain();var self=new Unit();var a=new Unit{Team=Project.Data.UnitTeam.Enemy};var b=new Unit{Team=Project.Data.UnitTeam.Enemy};
   self.Definition=new Project.Data.UnitDefinition();var visual=new FakeVisual();
   Set(brain,"self",self);Set(brain,"def",self.Definition);Set(brain,"visual",visual);Set(brain,"target",a);
+  float originalSpeed=brain.AttacksPerSecond;
+  UnitUpgrades.TestLevel=30;
+  Check(Math.Abs(brain.AttacksPerSecond/originalSpeed-1.13f)<.001f,"Combat uses earned attack speed milestones");
+  Check(Math.Abs(brain.CriticalChance-.07f)<.001f,"Combat uses earned crit milestones");
+  UnitUpgrades.TestLevel=1;
   UnitRegistry.Nearest=b;UnitRegistry.Queries=0;Call(brain,"EnsureTarget");
   Check(ReferenceEquals(Get(brain,"target"),a)&&UnitRegistry.Queries==0,"Do not switch a living target while approaching");
   Call(brain,"Fight");Check(visual.Attacks==1,"Begin attack");a.IsAlive=false;
@@ -48,7 +53,7 @@ namespace UnityEngine
  public struct Color{}
  public struct Quaternion{public static Quaternion identity=>new Quaternion();}
  public struct Vector3{public float x,y,z;public Vector3(float x,float y,float z=0){this.x=x;this.y=y;this.z=z;}public static Vector3 one=>new Vector3(1,1,1);public static Vector3 operator *(Vector3 a,float f)=>new Vector3(a.x*f,a.y*f,a.z*f);public static float Distance(Vector3 a,Vector3 b)=>(float)Math.Sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));}
- public static class Mathf{public static float Max(float a,float b)=>Math.Max(a,b);public static float Min(float a,float b)=>Math.Min(a,b);public static float Abs(float a)=>Math.Abs(a);public static float MoveTowards(float a,float b,float d)=>Math.Abs(b-a)<=d?b:a+Math.Sign(b-a)*d;}
+ public static class Mathf{public static float Clamp01(float a)=>Math.Clamp(a,0f,1f);public static float Max(float a,float b)=>Math.Max(a,b);public static float Min(float a,float b)=>Math.Min(a,b);public static float Abs(float a)=>Math.Abs(a);public static float MoveTowards(float a,float b,float d)=>Math.Abs(b-a)<=d?b:a+Math.Sign(b-a)*d;}
  public static class Time{public static float deltaTime=.016f;}
  public static class Random{public static float value=>1;}
  public static class Debug{public static void LogWarning(string s,Object o=null){}public static void LogError(string s,Object o=null){}}
@@ -72,6 +77,12 @@ namespace Project.Battle
  public class Mythic:UnityEngine.Object{public bool Casting,Charged,Active;public bool Deployed=true;public float SpeedMultiplier=1;public Project.Data.MythicKind Kind;public void AfterBasicAttack(Unit u,bool b){}}
  public class EffectState{public float SpeedMultiplier=1;}
  public class Equipment:UnityEngine.Object{public float SpeedBonus;}
+ public static class UnitUpgrades
+ {
+     public static int TestLevel=1;
+     public static Project.Data.UnitMilestones Milestones(Project.Data.UnitDefinition definition, Project.Data.UnitTeam team) =>
+         team==Project.Data.UnitTeam.Ally ? Project.Data.UnitMilestones.Earned(TestLevel, definition.IsRanged) : default;
+ }
  public static class RunBuffs{public static float Speed(Project.Data.UnitTeam t)=>0;public static float Crit(Project.Data.UnitTeam t)=>0;public static float CritMultiplier=>2;}
  public static class UnitRegistry{public static Unit Nearest;public static int Queries;public static Unit FindNearestEnemy(UnityEngine.Vector3 p,Project.Data.UnitTeam t){Queries++;return Nearest;}}
  public class Projectile:UnityEngine.Object{public void Launch(Unit u,float d,float s,float a,Unit owner,bool critical=false){}}

@@ -102,16 +102,22 @@ namespace Project.Battle
                 enemiesDefeated++;
         }
 
+        public int RunBoneCoins { get; private set; }
+        public int RunClover { get; private set; }
+
+        internal void AddEventClover(int amount) => RunClover += amount;
+
         void SaveWaveProgress(bool won)
         {
             if (!won && enemiesDefeated == 0) return;
             int defeated = enemiesDefeated;
             enemiesDefeated = 0;
-            Project.Meta.SaveSystem.Transact(save =>
+            bool saved = Project.Meta.SaveSystem.Transact(save =>
             {
                 save.Events.RecordWave(won, defeated, DateTime.UtcNow);
                 return true;
             });
+            if (saved && won) RunBoneCoins += Project.Meta.EventProgress.BoneCoinsPerWave;
         }
 
         void OnDestroy() => SaveWaveProgress(false);
@@ -288,6 +294,7 @@ namespace Project.Battle
             enemyQueue.Clear();
             Winner = null;
             Settlement = null;
+            RunBoneCoins = RunClover = 0;
             Wave = 1;
             StartCoroutine(RestartNextFrame());
         }

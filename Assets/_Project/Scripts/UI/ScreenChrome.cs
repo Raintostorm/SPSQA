@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Project.UI
@@ -95,8 +94,7 @@ namespace Project.UI
             var image = button.targetGraphic as Image ?? button.GetComponent<Image>();
             ButtonArt(image, Art(role));
             // Action can run again on a refresh, so never stack a second copy of the helper.
-            // Art của bản "pressed" chỉ đậm hơn một chút, nên hạ nội dung xuống cho thấy rõ là đang bấm.
-            if (!button.GetComponent<Press>()) button.gameObject.AddComponent<Press>();
+            ButtonPress.Attach(button);
             // Sprite "disabled" chỉ thay mặt nút; chữ và icon bên trong vẫn sáng nguyên nên
             // nút tắt vẫn trông bấm được (OPEN ALL khi hết chìa, SOLD OUT trong Shop).
             var dimmer = button.GetComponent<DimWhenDisabled>() ?? button.gameObject.AddComponent<DimWhenDisabled>();
@@ -214,30 +212,6 @@ namespace Project.UI
             }
         }
 
-        /// <summary>Hạ mọi thứ bên trong nút 5 px khi đang bấm, rồi trả về chỗ cũ.</summary>
-        public sealed class Press : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
-        {
-            const float Drop = 5;
-            Vector3[] origin;
-            Transform[] children;
-            void Cache()
-            {
-                if (children != null) return;
-                children = new Transform[transform.childCount];
-                origin = new Vector3[children.Length];
-                for (int i = 0; i < children.Length; i++) { children[i] = transform.GetChild(i); origin[i] = children[i].localPosition; }
-            }
-            void Shift(float dy)
-            {
-                Cache();
-                for (int i = 0; i < children.Length; i++)
-                    if (children[i]) children[i].localPosition = origin[i] + Vector3.down * dy;
-            }
-            public void OnPointerDown(PointerEventData e) { if (GetComponent<Button>()?.IsInteractable() ?? false) Shift(Drop); }
-            public void OnPointerUp(PointerEventData e) => Shift(0);
-            void OnDisable() { if (children != null) Shift(0); }
-        }
-
         /// <summary>
         /// Phủ art nút đã duyệt (Resources/Buttons, chat 002) lên một Image có sẵn:
         /// gold = chính, blue = phụ, slate = back/huỷ, red = nguy hiểm. Bản bấm/tắt
@@ -299,7 +273,8 @@ namespace Project.UI
             if (onClick != null) button.onClick.AddListener(onClick);
             button.transition = Selectable.Transition.SpriteSwap;
             button.spriteState = new SpriteState { pressedSprite = Resources.Load<Sprite>("SmallButtons/" + colour + "-pressed") };
-            r.gameObject.AddComponent<Press>();
+            ButtonPress.Attach(button);
+            ButtonPress.ExpandTouch(button, 164);
             r.gameObject.AddComponent<DimWhenDisabled>();
             return button;
         }

@@ -17,7 +17,7 @@ namespace Project.UI
         {
             font=UiFonts.Display;prices=ShopPrices.Load();allies=Resources.Load<AllySummon>("Summon/Catalog");relics=Resources.Load<TreasureDatabase>("Shop/Relics");
             if(!relics)relics=Resources.FindObjectsOfTypeAll<TreasureDatabase>().FirstOrDefault();
-            safe=Rect(transform,"SafeArea",0,0,0,0);safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
+            safe=Rect(transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
             layout=Rect(safe,"ShopLayout",0,0,1125,2436);
             Box(layout,"Background",0,0,1125,2436,dark);
             var header=Rect(layout,"MerchantHeader",0,968,1125,500).gameObject.AddComponent<RawImage>();header.texture=Resources.Load<Texture2D>("ShopV2/header");header.uvRect=new Rect(.125f,0,.75f,1);header.raycastTarget=false;
@@ -40,8 +40,7 @@ namespace Project.UI
         }
         void LateUpdate()
         {
-            if(!layout)return;var area=Screen.safeArea;
-            safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+            if(!layout)return;
             layout.localScale=Vector3.one*Mathf.Min(safe.rect.width/1125,safe.rect.height/2436);
         }
         void Update()
@@ -66,7 +65,7 @@ namespace Project.UI
                 // Pack art grows with the pack (chat 004): small stack → pouch → chest.
                 var pile=Resources.Load<Sprite>("ShopPacks/gold-"+PackSize(i));if(pile)Picture(card,pile,0,5,190);else Texture(card,"Shop/gold",0,25,150);
                 Text(card,(cost*prices.GoldPerGem).ToString("N0"),0,125,310,65,44);
-                var buy=PriceButton(card,"Exchange",0,-132,300,84,()=>Confirm("Gold",cost*prices.GoldPerGem,cost,null,null,false,()=>DailyShop.Exchange(SaveSystem.Current,cost,prices)));
+                var buy=PriceButton(card,"Exchange",0,-132,300,84,()=>Confirm("Gold",cost*prices.GoldPerGem,cost,null,pile,false,save=>DailyShop.Exchange(save,cost,prices)));
                 ScreenChrome.Action(buy,ScreenChrome.Role.Primary);GemPrice(buy,cost);
             }
             Section("Daily Shop",-55);
@@ -93,7 +92,7 @@ namespace Project.UI
                 var badge=Box(card,"Count",72,204,150,54,Color.white);badge.raycastTarget=false;badge.sprite=Resources.Load<Sprite>("SummonKit/price-pill");
                 if(badge.sprite){badge.type=Image.Type.Sliced;badge.pixelsPerUnitMultiplier=badge.sprite.rect.height/54f;}
                 Texture(badge.transform,"Shop/fragment",-45,0,38);Text(badge.transform,"×"+offer.Count,15,0,100,50,30);
-                var buy=PriceButton(content,"BuyShards",(i%3-1)*345,rowY-262,300,84,()=>Confirm(name,offer.Count,offer.GemPrice,unit,item?.Icon,true,()=>DailyShop.Buy(SaveSystem.Current,slot,allies?allies.Units:null,relics)));
+                var buy=PriceButton(content,"BuyShards",(i%3-1)*345,rowY-262,300,84,()=>Confirm(name,offer.Count,offer.GemPrice,unit,item?.Icon,true,save=>DailyShop.Buy(save,slot,allies?allies.Units:null,relics)));
                 ScreenChrome.Action(buy,ScreenChrome.Role.Primary);
                 if(offer.Sold)
                 {
@@ -114,24 +113,34 @@ namespace Project.UI
                 var pile=Resources.Load<Sprite>("ShopPacks/keys-"+PackSize(i))??Resources.Load<Sprite>("HomeChrome/key");
                 if(pile)Picture(card,pile,0,5,190);
                 Text(card,count.ToString("N0"),0,125,310,65,44);
-                var buy=PriceButton(card,"ExchangeKeys",0,-132,300,84,()=>Confirm("Keys",count,cost,null,pile,false,()=>DailyShop.ExchangeKeys(SaveSystem.Current,count,prices)));
+                var buy=PriceButton(card,"ExchangeKeys",0,-132,300,84,()=>Confirm("Keys",count,cost,null,pile,false,save=>DailyShop.ExchangeKeys(save,count,prices)));
                 ScreenChrome.Action(buy,ScreenChrome.Role.Primary);GemPrice(buy,cost);
             }
             Section("Gems",-2850);
             int[] packs={100,500,1000};
             for(int i=0;i<3;i++)
             {
-                int amount=packs[i];
+                int tier=i, amount=packs[i];
                 var pack=Product(content,"FreeTestGems",(i-1)*345,-3090,325,350);
                 Text(pack,amount.ToString("N0"),0,125,310,65,44);
                 GemBundle(pack,i);
-                var buy=PriceButton(pack,"ClaimGems",0,-132,300,84,()=>{GameProgress.AddGems(amount);message.text="+"+amount+" gems · Test only";Wallet();});
+                var buy=PriceButton(pack,"ClaimGems",0,-132,300,84,()=>
+                {
+                    if(busy)return;
+                    if(!SaveSystem.Transact(save=>{save.Gems=checked(save.Gems+amount);return true;}))
+                    {
+                        message.text="Could not save gems. Try again.";
+                        return;
+                    }
+                    Wallet();
+                    ShowReceipt("Gems",amount,null,Resources.Load<Sprite>("ShopPacks/gems-"+PackSize(tier))??Resources.Load<Sprite>("Summon/gem"));
+                });
                 ScreenChrome.Action(buy,ScreenChrome.Role.Secondary);Text(buy,"FREE",0,0,280,65,38);
             }
             Text(content,"Test only · No payment",0,-3320,1000,65,32);
             content.sizeDelta=new Vector2(1060,3390);
         }
-        void Confirm(string product,int quantity,int gemCost,UnitDefinition unit,Sprite relicIcon,bool daily,Func<bool> transaction)
+        void Confirm(string product,int quantity,int gemCost,UnitDefinition unit,Sprite productIcon,bool daily,Func<SaveData,bool> transaction)
         {
             if(busy)return;busy=true;
             string presentedDay=day;bool submitted=false;
@@ -141,11 +150,11 @@ namespace Project.UI
             Text(panel,"CONFIRM PURCHASE",0,455,910,110,54);
             var tile=Card(panel,"ProductPortrait",-285,230,265,265,unit?Tier(unit.Rank):new Color(.24f,.20f,.32f));
             if(unit)AllyPortrait(tile,unit,unit.Portrait,0);
-            else if(relicIcon)Picture(tile,relicIcon,0,0,210);
+            else if(productIcon)Picture(tile,productIcon,0,0,210);
             else Texture(tile,"Shop/gold",0,0,220);
             Text(panel,product,150,305,550,135,46);
             Text(panel,"×"+quantity.ToString("N0"),150,200,550,100,76);
-            var kind=Text(panel,unit?"Ally shards":daily?"Relic shards":"Gold",150,115,550,70,36);kind.color=new Color(.68f,.8f,.92f);
+            var kind=Text(panel,unit?"Ally shards":daily?"Relic shards":product,150,115,550,70,36);kind.color=new Color(.68f,.8f,.92f);
             var costRow=Card(panel,"Cost",0,-20,860,130,Color.white);BattleUiSkin.Skin(costRow.GetComponent<Image>(),BattleUiSkin.Navy);
             Text(costRow,"Cost",-245,0,240,100,42);
             Picture(costRow,Resources.Load<Sprite>("Summon/gem"),-15,0,85);Text(costRow,gemCost.ToString("N0"),170,0,280,100,62);
@@ -160,16 +169,49 @@ namespace Project.UI
             {
                 if(submitted)return;submitted=true;
                 // All displayed balances are previews; transaction revalidates live state.
-                if(presentedDay!=DailyShop.Day(DateTime.UtcNow))message.text="Shop refreshed. Please choose again.";
-                else if(transaction()){SaveSystem.Save();message.text="Purchase complete";}
-                else message.text="Not enough gems, sold out or unavailable. Nothing charged.";
+                bool purchased=false;
+                if(daily&&presentedDay!=DailyShop.Day(DateTime.UtcNow))message.text="Shop refreshed. Please choose again.";
+                else if(!(purchased=SaveSystem.Transact(transaction)))message.text="Purchase unavailable. Nothing charged.";
                 dim.gameObject.SetActive(false);Destroy(dim.gameObject);busy=false;Refresh();
+                if(purchased)
+                {
+                    message.text="";
+                    ShowReceipt(daily?product+" Shards":product,quantity,unit,productIcon);
+                }
             });
             Picture(yes,Resources.Load<Sprite>("Summon/gem"),-105,0,85);Text(yes,gemCost.ToString("N0"),65,0,230,110,56);
             yes.GetComponent<Button>().interactable=affordable;
             var no=Button(panel,"Cancel",-225,-400,415,140,1,()=>{dim.gameObject.SetActive(false);Destroy(dim.gameObject);busy=false;});
             Text(no,"Cancel",0,0,390,110,48);
-            Text(panel,daily?"One purchase today":"Gold exchange",0,-515,850,60,31);
+            Text(panel,daily?"One purchase today":product+" exchange",0,-515,850,60,31);
+        }
+        void ShowReceipt(string product,int quantity,UnitDefinition unit,Sprite icon)
+        {
+            busy=true;
+            var dim=Box(layout,"PurchaseReceipt",0,0,1125,2436,new Color(0,0,0,.78f));
+            var panel=Product(dim.transform,"Reward received",0,0,920,880);
+            ScreenChrome.Title(panel,"REWARD RECEIVED",new Vector2(0,320),790);
+            var tile=Card(panel,"Reward portrait",0,75,280,290,unit?Tier(unit.Rank):new Color(.24f,.20f,.32f));
+            if(unit)AllyPortrait(tile,unit,unit.Portrait,0);
+            else if(icon)Picture(tile,icon,0,0,220);
+            else Texture(tile,"Shop/gold",0,0,220);
+            Text(panel,product,0,-120,810,82,44);
+            Text(panel,"+"+quantity.ToString("N0"),0,-203,820,94,68).color=new Color(1,.82f,.38f);
+            var done=Button(panel,"Continue",0,-334,620,115,0,()=>
+            {
+                dim.gameObject.SetActive(false);
+                Destroy(dim.gameObject);
+                busy=false;
+            });
+            Text(done,"Continue",0,0,580,95,46);
+            if(SharedSettings.EffectsEnabled)
+            {
+                panel.localScale=Vector3.one*.88f;
+                StartCoroutine(UiTween.Run(.22f,t=>
+                {
+                    if(panel&&dim.gameObject.activeSelf)panel.localScale=Vector3.one*Mathf.LerpUnclamped(.88f,1,t);
+                },UiTween.OutBack));
+            }
         }
         // Content is top-pivoted. Its children MUST also anchor at the top,
         // otherwise their negative Y starts halfway down the full content height.
@@ -186,10 +228,10 @@ namespace Project.UI
             if(!im.sprite)RelicUiSkin.Apply(im,3,Tier(rank));
             return im.rectTransform;
         }
-        RectTransform PriceButton(Transform p,string name,float x,float y,float w,float h,Action action){var im=Box(p,name,x,y,w,h,new Color(1,1,1,.001f));var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(()=>action());ButtonFamilySkin.States(b);return im.rectTransform;}
+        RectTransform PriceButton(Transform p,string name,float x,float y,float w,float h,Action action){var im=Box(p,name,x,y,w,h,new Color(1,1,1,.001f));var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(()=>action());ButtonFamilySkin.States(b);ButtonPress.ExpandTouch(b,166);return im.rectTransform;}
         Image Box(Transform p,string n,float x,float y,float w,float h,Color c){var im=Rect(p,n,x,y,w,h).gameObject.AddComponent<Image>();im.color=c;return im;}
         RectTransform Card(Transform p,string n,float x,float y,float w,float h,Color c){var im=Box(p,n,x,y,w,h,c);RelicUiSkin.Apply(im,3,c);return im.rectTransform;}
-        RectTransform Button(Transform p,string n,float x,float y,float w,float h,int skin,Action action){var im=Box(p,n,x,y,w,h,Color.white);var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(()=>action());ScreenChrome.Action(b,skin==0?ScreenChrome.Role.Primary:ScreenChrome.Role.Cancel);return im.rectTransform;}
+        RectTransform Button(Transform p,string n,float x,float y,float w,float h,int skin,Action action){var im=Box(p,n,x,y,w,h,Color.white);var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(()=>action());ScreenChrome.Action(b,skin==0?ScreenChrome.Role.Primary:ScreenChrome.Role.Cancel);ButtonPress.ExpandTouch(b,166);return im.rectTransform;}
         Text Text(Transform p,string value,float x,float y,float w,float h,int size){var t=Rect(p,"Label",x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.fontStyle=FontStyle.Bold;t.alignment=TextAnchor.MiddleCenter;t.color=Color.white;t.text=value;t.raycastTarget=false;var o=t.gameObject.AddComponent<Outline>();o.effectDistance=new Vector2(1.5f,-1.5f);return t;}
         // Shop-only head crops preserve the original battle sprites and animations.
         void AllyPortrait(Transform card,UnitDefinition unit,Sprite fallback,float windowY=52)

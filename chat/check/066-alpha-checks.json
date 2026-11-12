@@ -1,0 +1,1144 @@
+[
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-0.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      79,
+      89,
+      240,
+      231
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-1.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      54,
+      66,
+      262,
+      255
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-2.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      27,
+      37,
+      292,
+      282
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-3.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      48,
+      40,
+      291,
+      274
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-4.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      107
+    ],
+    "bbox": [
+      48,
+      40,
+      291,
+      273
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/crit-5.png",
+    "size": [
+      320,
+      320
+    ],
+    "alpha_range": [
+      0,
+      41
+    ],
+    "bbox": [
+      48,
+      41,
+      289,
+      272
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-0.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      36,
+      61,
+      228,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-1.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      251
+    ],
+    "bbox": [
+      36,
+      55,
+      228,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-2.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      236
+    ],
+    "bbox": [
+      36,
+      49,
+      228,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-3.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      171
+    ],
+    "bbox": [
+      36,
+      43,
+      228,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-4.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      143
+    ],
+    "bbox": [
+      36,
+      37,
+      227,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/heal-5.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      115
+    ],
+    "bbox": [
+      36,
+      31,
+      227,
+      227
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/impact-0.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      90,
+      91,
+      176,
+      175
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/impact-1.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      36,
+      44,
+      218,
+      211
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/impact-2.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      37,
+      50,
+      217,
+      211
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/impact-3.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      41
+    ],
+    "bbox": [
+      37,
+      52,
+      216,
+      211
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/melee-0.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      73,
+      120,
+      186,
+      202
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/melee-1.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      51,
+      81,
+      208,
+      205
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/melee-2.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      24,
+      45,
+      218,
+      211
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/melee-3.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      48,
+      62,
+      219,
+      209
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/melee-4.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      41
+    ],
+    "bbox": [
+      48,
+      64,
+      217,
+      209
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/shield-0.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      59,
+      45,
+      197,
+      210
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/shield-1.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      59,
+      45,
+      197,
+      210
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/shield-2.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      54,
+      45,
+      203,
+      210
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/CombatVfx066/shield-3.png",
+    "size": [
+      256,
+      256
+    ],
+    "alpha_range": [
+      0,
+      41
+    ],
+    "bbox": [
+      54,
+      45,
+      203,
+      210
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/btn-upgrade-max.png",
+    "size": [
+      720,
+      150
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      720,
+      150
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/btn-upgrade-poor.png",
+    "size": [
+      720,
+      150
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      720,
+      150
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/btn-upgrade-ready.png",
+    "size": [
+      720,
+      150
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      720,
+      150
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/frame.png",
+    "size": [
+      300,
+      340
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      300,
+      340
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/inner-bg.png",
+    "size": [
+      264,
+      194
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      194
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/level-tag.png",
+    "size": [
+      86,
+      38
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      86,
+      38
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/name-plate.png",
+    "size": [
+      268,
+      58
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      268,
+      58
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/ornament.png",
+    "size": [
+      96,
+      52
+    ],
+    "alpha_range": [
+      0,
+      0
+    ],
+    "bbox": null,
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/shard-bar-bg.png",
+    "size": [
+      264,
+      36
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      36
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/common/shard-bar-fill.png",
+    "size": [
+      256,
+      28
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      256,
+      28
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/frame.png",
+    "size": [
+      300,
+      340
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      300,
+      340
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/inner-bg.png",
+    "size": [
+      264,
+      194
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      194
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/level-tag.png",
+    "size": [
+      86,
+      38
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      86,
+      38
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/name-plate.png",
+    "size": [
+      268,
+      58
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      268,
+      58
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/ornament.png",
+    "size": [
+      96,
+      52
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      28,
+      2,
+      69,
+      47
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/shard-bar-bg.png",
+    "size": [
+      264,
+      36
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      36
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/epic/shard-bar-fill.png",
+    "size": [
+      256,
+      28
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      256,
+      28
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/flavor-box.png",
+    "size": [
+      840,
+      88
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      840,
+      88
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/frame.png",
+    "size": [
+      300,
+      340
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      300,
+      340
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/inner-bg.png",
+    "size": [
+      264,
+      194
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      194
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/level-tag.png",
+    "size": [
+      86,
+      38
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      86,
+      38
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/name-plate.png",
+    "size": [
+      268,
+      58
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      268,
+      58
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/ornament.png",
+    "size": [
+      96,
+      52
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      17,
+      3,
+      79,
+      45
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/shard-bar-bg.png",
+    "size": [
+      264,
+      36
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      36
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/legendary/shard-bar-fill.png",
+    "size": [
+      256,
+      28
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      256,
+      28
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/panel-frame.png",
+    "size": [
+      970,
+      1260
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      970,
+      1260
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/pedestal-glow.png",
+    "size": [
+      600,
+      230
+    ],
+    "alpha_range": [
+      0,
+      208
+    ],
+    "bbox": [
+      0,
+      26,
+      600,
+      204
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/pedestal.png",
+    "size": [
+      420,
+      60
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      420,
+      60
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/frame.png",
+    "size": [
+      300,
+      340
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      300,
+      340
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/inner-bg.png",
+    "size": [
+      264,
+      194
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      194
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/level-tag.png",
+    "size": [
+      86,
+      38
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      86,
+      38
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/name-plate.png",
+    "size": [
+      268,
+      58
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      268,
+      58
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/ornament.png",
+    "size": [
+      96,
+      52
+    ],
+    "alpha_range": [
+      0,
+      0
+    ],
+    "bbox": null,
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/shard-bar-bg.png",
+    "size": [
+      264,
+      36
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      264,
+      36
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/rare/shard-bar-fill.png",
+    "size": [
+      256,
+      28
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      256,
+      28
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/ribbon.png",
+    "size": [
+      600,
+      100
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      5,
+      5,
+      595,
+      93
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/shard-bar.png",
+    "size": [
+      840,
+      80
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      840,
+      80
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/shard-fill.png",
+    "size": [
+      824,
+      64
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      824,
+      64
+    ],
+    "meta_exists": true
+  },
+  {
+    "file": "Assets/_Project/Resources/RelicChrome066/stat-box.png",
+    "size": [
+      840,
+      156
+    ],
+    "alpha_range": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      0,
+      840,
+      156
+    ],
+    "meta_exists": true
+  }
+]

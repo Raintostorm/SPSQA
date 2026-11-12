@@ -1,0 +1,397 @@
+# Resource audit 065
+Static literal calls only; dynamic paths explicitly unresolved. Candidate-unreferenced files must NOT be deleted from this report.
+
+Resources: 383; resolved literal calls: 84; missing literal calls: 0; dynamic calls: 55; candidate-unreferenced: 0
+
+## Missing literal loads
+
+## Dynamic calls requiring manual review
+- Assets/_Project/Scripts/Battle/ChapterOneSlimes.cs:85 `path)`
+- Assets/_Project/Scripts/Battle/ChapterOneSlimes.cs:87 `path+"_layout")`
+- Assets/_Project/Scripts/UI/ChapterSelectScreen.cs:143 `path)`
+- Assets/_Project/Scripts/UI/BattleChrome.cs:39 `index==1?"dice":index==4?"close":index==2?"inventory":"recipe")`
+- Assets/_Project/Scripts/UI/EffectBuffCardArt.cs:11 `"EffectBuffs/"+(legendary?"legend-card":"epic-card"))`
+- Assets/_Project/Scripts/UI/BattleModalView.cs:75 `"SharedUI/"+icon)`
+- Assets/_Project/Scripts/UI/RollRewardArt.cs:44 `"RollRewards/"+sheet)`
+- Assets/_Project/Scripts/UI/SummonResultsView.cs:49 `"RewardCardsV2/card-"+(stone?"stone":unit.Rank switch{Project.Data.Rank.Rare=>"rare",Project.Data.Rank.Epic=>"epic",Project.Data.Rank.Legendary=>"legendary",_=>"common"}))`
+- Assets/_Project/Scripts/UI/SummonResultsView.cs:54 `"ShopV2/Heads/"+unit.UnitId)`
+- Assets/_Project/Scripts/UI/EffectBuffArt.cs:12 `"EffectBuffs/"+names[i-10])`
+- Assets/_Project/Scripts/UI/EffectBuffArt.cs:15 `kind==EffectBuffKind.BloodTile?"EffectBuffs/blood-tile-v2":"EffectBuffs/gold-tile-v2")`
+- Assets/_Project/Scripts/UI/EffectBuffArt.cs:25 `"EffectBuffs/icons/"+slugs[i])`
+- Assets/_Project/Scripts/UI/BattleUiSkin.cs:58 `name.Contains("/")?name:"SharedUI/"+name)`
+- Assets/_Project/Scripts/UI/MythicFusionPanel.cs:155 `tab==tabAllies?"recipe":"battle")`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:26 `"TitleBanners/" + banner switch
+        {
+            Banner.Buff => "purple-ribbon",
+            Banner.Section => "navy-plaque",
+            _ => "navy-ribbon",
+        })`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:120 `"ButtonIcons/" + icon)`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:120 `"Glyphs/" + icon)`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:239 `"ButtonsV2/" + color)`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:249 `"ButtonsV2/" + color + "-pressed")`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:278 `"SmallButtons/" + colour)`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:285 `"Glyphs/" + glyph)`
+- Assets/_Project/Scripts/UI/ScreenChrome.cs:292 `"SmallButtons/" + colour + "-pressed")`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:67 `"ShopPacks/gold-"+PackSize(i))`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:114 `"ShopPacks/keys-"+PackSize(i))`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:185 `"RewardCardsV2/card-"+rank switch{Rank.Rare=>"rare",Rank.Epic=>"epic",Rank.Legendary=>"legendary",_=>"common"})`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:197 `"ShopV2/Heads/"+unit.UnitId)`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:206 `"ShopPacks/gems-"+PackSize(tier))`
+- Assets/_Project/Scripts/UI/DailyShopScreen.cs:220 `path)`
+- Assets/_Project/Scripts/UI/JackpotPresentation.cs:31 `"Jackpot/fireworks_"+i)`
+- Assets/_Project/Scripts/UI/ResultPanel.cs:155 `name=="Gems"?"Summon/gem":"HomeChrome/"+(name=="Gold"?"coin":"key"))`
+- Assets/_Project/Scripts/UI/AnimFx063.cs:10 `"Anim/" + p)`
+- Assets/_Project/Scripts/UI/TreasureReviewUi.cs:108 `"RelicVault/"+tier.ToString().ToLowerInvariant())`
+- Assets/_Project/Scripts/UI/TreasureReviewUi.cs:119 `"RosterTilesV1/tile-"+(owned==null?"locked":tier switch{Rank.Rare=>"rare",Rank.Epic=>"epic",Rank.Legendary=>"legendary",_=>"common"}))`
+- Assets/_Project/Scripts/UI/LevelUpBurst.cs:29 `"Anim/LevelUp/levelup-flash-" + i)`
+- Assets/_Project/Scripts/UI/HomeChrome.cs:79 `(icon=="orb"||icon=="gem"?"Summon/":"HomeChrome/")+icon)`
+- Assets/_Project/Scripts/UI/GemEconomyScreen.cs:101 `"ButtonIcons/"+(count>1?"summon-10":"summon-1"))`
+- Assets/_Project/Scripts/UI/GemEconomyScreen.cs:127 `"Summon/"+name)`
+- Assets/_Project/Scripts/UI/ApprovedUiArt.cs:20 `"StatIcons/" + name)`
+- Assets/_Project/Scripts/UI/ApprovedUiArt.cs:31 `path)`
+- Assets/_Project/Scripts/UI/ApprovedUiArt.cs:34 `"UiRefresh/" + name)`
+- Assets/_Project/Scripts/UI/SummonReveal.cs:157 `"Anim/" + path)`
+- Assets/_Project/Scripts/UI/AllyUpgradeView.cs:53 `"AllyStages/" + r)`
+- Assets/_Project/Scripts/UI/AllyUpgradeView.cs:160 `"ShopV2/Heads/"+units[i].UnitId)`
+- Assets/_Project/Scripts/UI/AllyUpgradeView.cs:179 `icon)`
+- Assets/_Project/Scripts/UI/AllyUpgradeView.cs:278 `"RosterTilesV1/tile-"+units[i].Rank switch{Rank.Rare=>"rare",Rank.Epic=>"epic",Rank.Legendary=>"legendary",Rank.Mythic=>"mythic",_=>"common"})`
+- Assets/_Project/Scripts/UI/SharedSettings.cs:154 `resource)`
+- Assets/_Project/Scripts/UI/ChestOpenReveal.cs:129 `"Anim/" + path)`
+- Assets/_Project/Scripts/UI/UiFonts.cs:35 `path)`
+- Assets/_Project/Scripts/UI/BattleUnitInfo.cs:62 `"AllyStages/"+def.Race.ToString().ToLowerInvariant())`
+- Assets/_Project/Scripts/Visual/RangedImpact.cs:25 `path)`
+- Assets/_Project/Scripts/Visual/LegendSkillArt.cs:25 `"SkillVfx/" + name)`
+- Assets/_Project/Scripts/Visual/BuffStatusArt.cs:11 `"EffectBuffs/Vfx/"+key)`
+- Assets/_Project/Scripts/Visual/SkillEffects.cs:92 `"RollRewards/recruit/frame_"+index)`
+- Assets/_Project/Scripts/Data/MythicCatalog.cs:26 `"Mythics/"+id)`
+- Assets/_Project/Scripts/Data/BattleItemRecipes.cs:28 `"BattleItems/Icons/"+Items[index].Id)`
+
+## Files without direct literal call (may be used dynamically/serialized)
+- Assets/_Project/Resources/AllyStages/README.md
+- Assets/_Project/Resources/AllyStages/dead.png
+- Assets/_Project/Resources/AllyStages/elf.png
+- Assets/_Project/Resources/AllyStages/human.png
+- Assets/_Project/Resources/AllyStages/machine.png
+- Assets/_Project/Resources/AllyStages/monster.png
+- Assets/_Project/Resources/Anim/Chest/chest-body.png
+- Assets/_Project/Resources/Anim/Chest/chest-lid.png
+- Assets/_Project/Resources/Anim/Chest/chest-open.png
+- Assets/_Project/Resources/Anim/Chest/shard.png
+- Assets/_Project/Resources/Anim/Common/chest-light.png
+- Assets/_Project/Resources/Anim/Common/swirl.png
+- Assets/_Project/Resources/Anim/LevelUp/levelup-arrow.png
+- Assets/_Project/Resources/Anim/LevelUp/levelup-flash-0.png
+- Assets/_Project/Resources/Anim/LevelUp/levelup-flash-1.png
+- Assets/_Project/Resources/Anim/LevelUp/levelup-flash-2.png
+- Assets/_Project/Resources/Anim/LevelUp/levelup-flash-3.png
+- Assets/_Project/Resources/Anim/LevelUp/lu-chevron.png
+- Assets/_Project/Resources/Anim/LevelUp/lu-ground.png
+- Assets/_Project/Resources/Anim/LevelUp/lu-pillar.png
+- Assets/_Project/Resources/Anim/LevelUp/lu-star.png
+- Assets/_Project/Resources/Anim/LevelUp/lu-star-small.png
+- Assets/_Project/Resources/Anim/LevelUp/merge-swirl.png
+- Assets/_Project/Resources/Anim/Relic/glint.png
+- Assets/_Project/Resources/Anim/Relic/shine-sweep.png
+- Assets/_Project/Resources/Anim/Result/confetti-0.png
+- Assets/_Project/Resources/Anim/Result/confetti-1.png
+- Assets/_Project/Resources/Anim/Result/confetti-2.png
+- Assets/_Project/Resources/Anim/Result/confetti-3.png
+- Assets/_Project/Resources/Anim/Result/star-big.png
+- Assets/_Project/Resources/Anim/Result/star-empty.png
+- Assets/_Project/Resources/Anim/Summon/burst-0.png
+- Assets/_Project/Resources/Anim/Summon/burst-1.png
+- Assets/_Project/Resources/Anim/Summon/burst-2.png
+- Assets/_Project/Resources/Anim/Summon/burst-3.png
+- Assets/_Project/Resources/Anim/Summon/burst-4.png
+- Assets/_Project/Resources/Anim/Summon/burst-5.png
+- Assets/_Project/Resources/Anim/Summon/card-back.png
+- Assets/_Project/Resources/Anim/Summon/flash.png
+- Assets/_Project/Resources/Anim/Summon/mote.png
+- Assets/_Project/Resources/Anim/Summon/orb-core.png
+- Assets/_Project/Resources/Anim/Summon/orb-swirl-a.png
+- Assets/_Project/Resources/Anim/Summon/orb-swirl-b.png
+- Assets/_Project/Resources/Anim/Summon/rune-circle.png
+- Assets/_Project/Resources/Anim/Summon/streak.png
+- Assets/_Project/Resources/Badges/lock.png
+- Assets/_Project/Resources/Badges/new.png
+- Assets/_Project/Resources/BattleItems/Icons/kunai.png
+- Assets/_Project/Resources/BattleItems/Icons/mana_heart.png
+- Assets/_Project/Resources/BattleItems/Icons/mana_stone.png
+- Assets/_Project/Resources/BattleItems/Icons/runic_kunai.png
+- Assets/_Project/Resources/BattleItems/Icons/twin_fang.png
+- Assets/_Project/Resources/ButtonIcons/cancel.png
+- Assets/_Project/Resources/ButtonIcons/confirm.png
+- Assets/_Project/Resources/ButtonIcons/continue.png
+- Assets/_Project/Resources/ButtonIcons/contribution.png
+- Assets/_Project/Resources/ButtonIcons/key.png
+- Assets/_Project/Resources/ButtonIcons/manifest.json
+- Assets/_Project/Resources/ButtonIcons/summon-1.png
+- Assets/_Project/Resources/ButtonIcons/summon-10.png
+- Assets/_Project/Resources/ButtonIcons/upgrade.png
+- Assets/_Project/Resources/ButtonsV2/blue.png
+- Assets/_Project/Resources/ButtonsV2/blue-pressed.png
+- Assets/_Project/Resources/ButtonsV2/gold.png
+- Assets/_Project/Resources/ButtonsV2/gold-pressed.png
+- Assets/_Project/Resources/ButtonsV2/red.png
+- Assets/_Project/Resources/ButtonsV2/red-pressed.png
+- Assets/_Project/Resources/ButtonsV2/slate.png
+- Assets/_Project/Resources/ButtonsV2/slate-pressed.png
+- Assets/_Project/Resources/ChapterOneSlimes/amber.png
+- Assets/_Project/Resources/ChapterOneSlimes/amber_bite.png
+- Assets/_Project/Resources/ChapterOneSlimes/amber_bite_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/amber_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/boss.png
+- Assets/_Project/Resources/ChapterOneSlimes/boss_bite.png
+- Assets/_Project/Resources/ChapterOneSlimes/boss_bite_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/boss_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/elite.png
+- Assets/_Project/Resources/ChapterOneSlimes/elite_bite.png
+- Assets/_Project/Resources/ChapterOneSlimes/elite_bite_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/elite_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/green_attack_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/green_dead.png
+- Assets/_Project/Resources/ChapterOneSlimes/green_dead_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/green_idle.png
+- Assets/_Project/Resources/ChapterOneSlimes/green_idle_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/green_walk.png
+- Assets/_Project/Resources/ChapterOneSlimes/green_walk_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/stone.png
+- Assets/_Project/Resources/ChapterOneSlimes/stone_bite.png
+- Assets/_Project/Resources/ChapterOneSlimes/stone_bite_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/stone_layout.json
+- Assets/_Project/Resources/ChapterOneSlimes/violet.png
+- Assets/_Project/Resources/ChapterOneSlimes/violet_layout.json
+- Assets/_Project/Resources/ChapterSelect/banner.png
+- Assets/_Project/Resources/ChapterSelect/codex.png
+- Assets/_Project/Resources/ChapterSelect/missions.png
+- Assets/_Project/Resources/ChapterSelect/rewards.png
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-0.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-1.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-2.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-3.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-4.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-5.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-6.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/burn-7.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-orb.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-0.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-1.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-2.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-3.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-4.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-5.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-6.bytes
+- Assets/_Project/Resources/EffectBuffs/Vfx/mana-status-7.bytes
+- Assets/_Project/Resources/EffectBuffs/blood-ground-v1.png
+- Assets/_Project/Resources/EffectBuffs/blood-ground-v2.png
+- Assets/_Project/Resources/EffectBuffs/blood-tile-v2.png
+- Assets/_Project/Resources/EffectBuffs/ember.bytes
+- Assets/_Project/Resources/EffectBuffs/epic-card.bytes
+- Assets/_Project/Resources/EffectBuffs/gold-basin-v1.png
+- Assets/_Project/Resources/EffectBuffs/gold-tile-v2.png
+- Assets/_Project/Resources/EffectBuffs/icons/bodyguard.png
+- Assets/_Project/Resources/EffectBuffs/icons/double-strike.png
+- Assets/_Project/Resources/EffectBuffs/icons/frost-touch.png
+- Assets/_Project/Resources/EffectBuffs/icons/grand-ascension.png
+- Assets/_Project/Resources/EffectBuffs/icons/reinforcements.png
+- Assets/_Project/Resources/EffectBuffs/icons/second-wind.png
+- Assets/_Project/Resources/EffectBuffs/icons/war-chest.png
+- Assets/_Project/Resources/EffectBuffs/icons/weapon-supplies.png
+- Assets/_Project/Resources/EffectBuffs/legend-card.bytes
+- Assets/_Project/Resources/EffectBuffs/mana-flow.bytes
+- Assets/_Project/Resources/EffectBuffs/mythic-might.bytes
+- Assets/_Project/Resources/EffectBuffs/soul-harvest.bytes
+- Assets/_Project/Resources/EffectBuffs/vampire-teeth-v1.png
+- Assets/_Project/Resources/EffectBuffs/wave-income.bytes
+- Assets/_Project/Resources/Fonts/Fredoka-OFL.txt
+- Assets/_Project/Resources/Fonts/Fredoka-SemiBold.ttf
+- Assets/_Project/Resources/Fonts/LilitaOne-OFL.txt
+- Assets/_Project/Resources/Fonts/README.md
+- Assets/_Project/Resources/Glyphs/back.png
+- Assets/_Project/Resources/Glyphs/close.png
+- Assets/_Project/Resources/Glyphs/home.png
+- Assets/_Project/Resources/Glyphs/info.png
+- Assets/_Project/Resources/Glyphs/plus.png
+- Assets/_Project/Resources/Glyphs/replay.png
+- Assets/_Project/Resources/HomeChrome/mercenaries.png
+- Assets/_Project/Resources/HomeChrome/relics.png
+- Assets/_Project/Resources/HomeChrome/shop.png
+- Assets/_Project/Resources/Jackpot/fireworks_0.png
+- Assets/_Project/Resources/Jackpot/fireworks_1.png
+- Assets/_Project/Resources/Jackpot/fireworks_2.png
+- Assets/_Project/Resources/Jackpot/fireworks_3.png
+- Assets/_Project/Resources/Jackpot/fireworks_4.png
+- Assets/_Project/Resources/Jackpot/fireworks_5.png
+- Assets/_Project/Resources/Mythics/bear-attack.bytes
+- Assets/_Project/Resources/Mythics/bear-extra.bytes
+- Assets/_Project/Resources/Mythics/capacity-relic.bytes
+- Assets/_Project/Resources/Mythics/clock.bytes
+- Assets/_Project/Resources/Mythics/clock-skill.bytes
+- Assets/_Project/Resources/Mythics/combat-effects.bytes
+- Assets/_Project/Resources/Mythics/effects.bytes
+- Assets/_Project/Resources/Mythics/elf-actions-v2.bytes
+- Assets/_Project/Resources/Mythics/elf-base-v2.bytes
+- Assets/_Project/Resources/Mythics/guardian-attack-v3-0.bytes
+- Assets/_Project/Resources/Mythics/guardian-attack-v3-1.bytes
+- Assets/_Project/Resources/Mythics/guardian-attack-v3-2.bytes
+- Assets/_Project/Resources/Mythics/guardian-attack-v3-3.bytes
+- Assets/_Project/Resources/Mythics/guardian-base.bytes
+- Assets/_Project/Resources/Mythics/guardian-dead.bytes
+- Assets/_Project/Resources/Mythics/guardian-skill.bytes
+- Assets/_Project/Resources/Mythics/mimic.bytes
+- Assets/_Project/Resources/Mythics/robot.bytes
+- Assets/_Project/Resources/Mythics/support-effects.bytes
+- Assets/_Project/Resources/Mythics/swordsman.bytes
+- Assets/_Project/Resources/Mythics/undead.bytes
+- Assets/_Project/Resources/RangedImpacts/arrow-shield.bytes
+- Assets/_Project/Resources/RangedImpacts/families.bytes
+- Assets/_Project/Resources/RangedImpacts/melee.bytes
+- Assets/_Project/Resources/RangedImpacts/remaining.bytes
+- Assets/_Project/Resources/RelicVault/common.png
+- Assets/_Project/Resources/RelicVault/epic.png
+- Assets/_Project/Resources/RelicVault/legendary.png
+- Assets/_Project/Resources/RelicVault/rare.png
+- Assets/_Project/Resources/RewardCardsV2/card-common.png
+- Assets/_Project/Resources/RewardCardsV2/card-epic.png
+- Assets/_Project/Resources/RewardCardsV2/card-legendary.png
+- Assets/_Project/Resources/RewardCardsV2/card-rare.png
+- Assets/_Project/Resources/RewardCardsV2/card-stone.png
+- Assets/_Project/Resources/RollRewards/buff/frame_0.png
+- Assets/_Project/Resources/RollRewards/buff/frame_1.png
+- Assets/_Project/Resources/RollRewards/buff/frame_2.png
+- Assets/_Project/Resources/RollRewards/buff/frame_3.png
+- Assets/_Project/Resources/RollRewards/buff/frame_4.png
+- Assets/_Project/Resources/RollRewards/buff/frame_5.png
+- Assets/_Project/Resources/RollRewards/coin/frame_0.png
+- Assets/_Project/Resources/RollRewards/coin/frame_1.png
+- Assets/_Project/Resources/RollRewards/coin/frame_2.png
+- Assets/_Project/Resources/RollRewards/coin/frame_3.png
+- Assets/_Project/Resources/RollRewards/coin/frame_4.png
+- Assets/_Project/Resources/RollRewards/coin/frame_5.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_0.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_1.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_2.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_3.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_4.png
+- Assets/_Project/Resources/RollRewards/recruit/frame_5.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_0.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_1.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_2.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_3.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_4.png
+- Assets/_Project/Resources/RollRewards/slot-flash/frame_5.png
+- Assets/_Project/Resources/RosterTilesV1/tile-common.png
+- Assets/_Project/Resources/RosterTilesV1/tile-epic.png
+- Assets/_Project/Resources/RosterTilesV1/tile-legendary.png
+- Assets/_Project/Resources/RosterTilesV1/tile-locked.png
+- Assets/_Project/Resources/RosterTilesV1/tile-mythic.png
+- Assets/_Project/Resources/RosterTilesV1/tile-rare.png
+- Assets/_Project/Resources/SharedUI/close.png
+- Assets/_Project/Resources/SharedUI/enemy.png
+- Assets/_Project/Resources/SharedUI/gold.png
+- Assets/_Project/Resources/SharedUI/key.png
+- Assets/_Project/Resources/SharedUI/relics.png
+- Assets/_Project/Resources/SharedUI/restart.png
+- Assets/_Project/Resources/SharedUI/resume.png
+- Assets/_Project/Resources/SharedUI/roll.png
+- Assets/_Project/Resources/SharedUI/settings.png
+- Assets/_Project/Resources/SharedUI/sound.png
+- Assets/_Project/Resources/SharedUI/upgrade.png
+- Assets/_Project/Resources/SharedUI/vibration.png
+- Assets/_Project/Resources/Shop/gold.png
+- Assets/_Project/Resources/ShopPacks/gems-large.png
+- Assets/_Project/Resources/ShopPacks/gems-medium.png
+- Assets/_Project/Resources/ShopPacks/gems-small.png
+- Assets/_Project/Resources/ShopPacks/gold-large.png
+- Assets/_Project/Resources/ShopPacks/gold-medium.png
+- Assets/_Project/Resources/ShopPacks/gold-small.png
+- Assets/_Project/Resources/ShopPacks/keys-large.png
+- Assets/_Project/Resources/ShopPacks/keys-medium.png
+- Assets/_Project/Resources/ShopPacks/keys-small.png
+- Assets/_Project/Resources/ShopV2/Heads/dead_common.png
+- Assets/_Project/Resources/ShopV2/Heads/dead_epic.png
+- Assets/_Project/Resources/ShopV2/Heads/dead_legendary.png
+- Assets/_Project/Resources/ShopV2/Heads/dead_rare.png
+- Assets/_Project/Resources/ShopV2/Heads/elf_common.png
+- Assets/_Project/Resources/ShopV2/Heads/elf_epic.png
+- Assets/_Project/Resources/ShopV2/Heads/elf_legendary.png
+- Assets/_Project/Resources/ShopV2/Heads/elf_rare.png
+- Assets/_Project/Resources/ShopV2/Heads/human_common.png
+- Assets/_Project/Resources/ShopV2/Heads/human_epic.png
+- Assets/_Project/Resources/ShopV2/Heads/human_legendary.png
+- Assets/_Project/Resources/ShopV2/Heads/human_rare.png
+- Assets/_Project/Resources/ShopV2/Heads/machine_common.png
+- Assets/_Project/Resources/ShopV2/Heads/machine_epic.png
+- Assets/_Project/Resources/ShopV2/Heads/machine_legendary.png
+- Assets/_Project/Resources/ShopV2/Heads/machine_rare.png
+- Assets/_Project/Resources/ShopV2/Heads/monster_common.png
+- Assets/_Project/Resources/ShopV2/Heads/monster_epic.png
+- Assets/_Project/Resources/ShopV2/Heads/monster_legendary.png
+- Assets/_Project/Resources/ShopV2/Heads/monster_rare.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_0.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_1.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_2.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_3.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_4.png
+- Assets/_Project/Resources/SkillVfx/dead-summon/frame_5.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_0.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_1.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_2.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_3.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_4.png
+- Assets/_Project/Resources/SkillVfx/elf-frost-rain/frame_5.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_0.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_1.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_2.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_3.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_4.png
+- Assets/_Project/Resources/SkillVfx/human-shockwave/frame_5.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_0.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_1.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_2.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_3.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_4.png
+- Assets/_Project/Resources/SkillVfx/machine-shield/frame_5.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_0.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_1.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_2.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_3.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_4.png
+- Assets/_Project/Resources/SkillVfx/monster-roar/frame_5.png
+- Assets/_Project/Resources/SmallButtons/blue.png
+- Assets/_Project/Resources/SmallButtons/blue-pressed.png
+- Assets/_Project/Resources/SmallButtons/gold.png
+- Assets/_Project/Resources/SmallButtons/gold-pressed.png
+- Assets/_Project/Resources/SmallButtons/red.png
+- Assets/_Project/Resources/SmallButtons/red-pressed.png
+- Assets/_Project/Resources/StatIcons/atk.png
+- Assets/_Project/Resources/StatIcons/crit_chance.png
+- Assets/_Project/Resources/StatIcons/crit_damage.png
+- Assets/_Project/Resources/StatIcons/defense.png
+- Assets/_Project/Resources/StatIcons/hp.png
+- Assets/_Project/Resources/StatIcons/lifesteal.png
+- Assets/_Project/Resources/StatIcons/mp.png
+- Assets/_Project/Resources/StatIcons/range.png
+- Assets/_Project/Resources/StatIcons/speed.png
+- Assets/_Project/Resources/Summon/orb.png
+- Assets/_Project/Resources/TitleBanners/navy-plaque.png
+- Assets/_Project/Resources/TitleBanners/navy-ribbon.png
+- Assets/_Project/Resources/TitleBanners/purple-ribbon.png
+- Assets/_Project/Resources/UiRefresh/atk.bytes
+- Assets/_Project/Resources/UiRefresh/battle.bytes
+- Assets/_Project/Resources/UiRefresh/close.bytes
+- Assets/_Project/Resources/UiRefresh/coin.bytes
+- Assets/_Project/Resources/UiRefresh/defense.bytes
+- Assets/_Project/Resources/UiRefresh/dice.bytes
+- Assets/_Project/Resources/UiRefresh/hp.bytes
+- Assets/_Project/Resources/UiRefresh/inventory.bytes
+- Assets/_Project/Resources/UiRefresh/menu.bytes
+- Assets/_Project/Resources/UiRefresh/mp.bytes
+- Assets/_Project/Resources/UiRefresh/next.bytes
+- Assets/_Project/Resources/UiRefresh/previous.bytes
+- Assets/_Project/Resources/UiRefresh/range.bytes
+- Assets/_Project/Resources/UiRefresh/recipe.bytes
+- Assets/_Project/Resources/UiRefresh/speed.bytes
+
+## Candidate-unreferenced (NOT safe deletion list)

@@ -130,11 +130,12 @@ namespace Project.Gacha
             Project.Battle.BattleContribution.Roll(payout);
             int clover = 0;
             foreach (var grant in payout.AllyGrants) clover += Meta.EventProgress.CloverFor(grant.Rank);
-            Meta.SaveSystem.Transact(save =>
+            bool saved = Meta.SaveSystem.Transact(save =>
             {
                 save.Events.RecordBattleRoll(clover, DateTime.UtcNow);
                 return true;
             });
+            if (saved && flow) flow.AddEventClover(clover);
             if (effects)
                 foreach (var b in payout.BuffAdds)
                     if (b.Rank >= Rank.Epic) effects.QueueChoice(b.Rank);

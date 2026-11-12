@@ -57,24 +57,30 @@ namespace Project.UI
         GameObject actionDock, dockHint;
         Text rollPrice;
 
+        internal RectTransform LayoutRoot { get; private set; }
+
         void Start()
         {
+            LayoutRoot = new GameObject("Battle safe area", typeof(RectTransform)).GetComponent<RectTransform>();
+            LayoutRoot.SetParent(transform, false);
+            while (transform.childCount > 1) transform.GetChild(0).SetParent(LayoutRoot, false);
+            SafeAreaRoot.Attach(LayoutRoot, true);
             MythicFusionPanel.Install(this);
             reel = FindFirstObjectByType<RollPanel>();
-            var header=new GameObject("WaveHeader",typeof(RectTransform),typeof(Image));header.transform.SetParent(transform,false);header.transform.SetAsFirstSibling();
+            var header=new GameObject("WaveHeader",typeof(RectTransform),typeof(Image));header.transform.SetParent(LayoutRoot,false);header.transform.SetAsFirstSibling();
             BattleUiSkin.Place(header.GetComponent<RectTransform>(),new Vector2(.5f,1),new Vector2(0,-100),new Vector2(1060,120));
             BattleUiSkin.Skin(header.GetComponent<Image>(),BattleUiSkin.Navy);header.GetComponent<Image>().raycastTarget=false;
             header.GetComponent<Image>().color=new Color(1,1,1,.7f);
             foreach (var name in new[] { "AllyCount", "EnemyToggle", "Buffs", "Coins", "SpeedButton" })
             {
-                var child=transform.Find(name);
+                var child=LayoutRoot.Find(name);
                 if(child){BattleUiSkin.Skin(child.GetComponent<Image>(), BattleUiSkin.Navy);var image=child.GetComponent<Image>();if(image)image.color=new Color(1,1,1,.7f);}
             }
             BattleUiSkin.Place(allyLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-110),new Vector2(240,100));
-            BattleUiSkin.Place(viewEnemyButton.GetComponent<RectTransform>(),new Vector2(1,1),new Vector2(-32,-110),new Vector2(240,100));
-            BattleUiSkin.Place(statusLabel.rectTransform,new Vector2(.5f,1),new Vector2(0,-110),new Vector2(520,100));
+            BattleUiSkin.Place(viewEnemyButton.GetComponent<RectTransform>(),new Vector2(1,1),new Vector2(-184,-32),new Vector2(138,132));
+            BattleUiSkin.Place(statusLabel.rectTransform,new Vector2(.5f,1),new Vector2(0,-110),new Vector2(448,100));
             statusLabel.fontSize=44;
-            var buffs=transform.Find("Buffs");
+            var buffs=LayoutRoot ? LayoutRoot.Find("Buffs") : null;
             if(buffs)
             {
                 BattleUiSkin.Place(buffs.GetComponent<RectTransform>(),new Vector2(.5f,1),new Vector2(0,-230),new Vector2(1060,140));
@@ -89,7 +95,7 @@ namespace Project.UI
                     if(icon){BattleUiSkin.Place(icon.GetComponent<RectTransform>(),new Vector2(0,.5f),new Vector2(12,0),new Vector2(80,80));var image=icon.GetComponent<Image>();if(image)image.color=Color.white;}
                 }
             }
-            var dock=new GameObject("ActionDock",typeof(RectTransform),typeof(Image));dock.transform.SetParent(transform,false);dock.transform.SetAsFirstSibling();
+            var dock=new GameObject("ActionDock",typeof(RectTransform),typeof(Image));dock.transform.SetParent(LayoutRoot,false);dock.transform.SetAsFirstSibling();
             actionDock=dock;
             BattleUiSkin.Place(dock.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,32),new Vector2(1060,290));
             BattleUiSkin.Skin(dock.GetComponent<Image>(),BattleUiSkin.Navy);
@@ -98,16 +104,36 @@ namespace Project.UI
             BattleUiSkin.Button(rollButton,BattleUiSkin.Blue,$"{roll.RollCost}");
             BattleUiSkin.Button(startButton,BattleUiSkin.Orange,"Battle");
             BattleUiSkin.Button(speedButton,BattleUiSkin.Navy,"x1");
-            BattleUiSkin.Button(viewEnemyButton,BattleUiSkin.Navy,"Enemy");
+            ScreenChrome.Action(viewEnemyButton,ScreenChrome.Role.Secondary);
+            var allyPlate = allyLabel.transform.parent.GetComponent<Image>();
+            if (allyPlate)
+            {
+                allyPlate.sprite = null;
+                allyPlate.color = Color.clear;
+                allyPlate.raycastTarget = false;
+            }
             StyleActions();
             BattleUiSkin.Icon(viewEnemyButton,"enemy",true);
             // Truoc day chi Gold lo lung giua san va thanh day, doc nhu mot mau thong tin
             // khong thuoc ve dau. Ha xuong cham mep tren thanh day de no thuoc ve cum Roll.
             BattleUiSkin.Place(coinLabel.transform.parent.GetComponent<RectTransform>(),new Vector2(.5f,0),new Vector2(0,232),new Vector2(360,76));
             coinLabel.fontSize=40;
-            if(speedLabel)speedLabel.fontSize=48;
-            BattleUiSkin.Place(speedButton.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-360),new Vector2(220,72));
-            var hint=new GameObject("DockHint",typeof(RectTransform),typeof(Text));hint.transform.SetParent(transform,false);
+            BattleUiSkin.Place(speedButton.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-350),new Vector2(235,132));
+            ScreenChrome.Action(speedButton,ScreenChrome.Role.Secondary);
+            var fast = new GameObject("Fast forward",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+            fast.transform.SetParent(speedButton.transform,false);
+            fast.sprite=Resources.Load<Sprite>("Glyphs/next");
+            fast.preserveAspect=true;
+            fast.raycastTarget=false;
+            BattleUiSkin.Place(fast.rectTransform,Vector2.one*.5f,new Vector2(-72,0),new Vector2(42,52));
+            var secondChevron = Instantiate(fast, speedButton.transform, false);
+            BattleUiSkin.Place(secondChevron.rectTransform,Vector2.one*.5f,new Vector2(-48,0),new Vector2(42,52));
+            if(speedLabel)
+            {
+                speedLabel.fontSize=48;
+                BattleUiSkin.Place(speedLabel.rectTransform,Vector2.one*.5f,new Vector2(34,0),new Vector2(122,100));
+            }
+            var hint=new GameObject("DockHint",typeof(RectTransform),typeof(Text));hint.transform.SetParent(LayoutRoot,false);
             dockHint=hint;
             var text=hint.GetComponent<Text>();text.font=statusLabel.font;text.fontSize=34;text.color=new Color(.65f,.82f,.93f);text.alignment=TextAnchor.MiddleCenter;text.text="Roll to recruit · Drag to arrange";text.raycastTarget=false;
             BattleUiSkin.Place(text.rectTransform,new Vector2(.5f,0),new Vector2(0,34),new Vector2(950,44));
@@ -237,7 +263,6 @@ namespace Project.UI
             if(coinLabel)coinLabel.transform.parent.gameObject.SetActive(prep);
             // Truoc day nut toc do nhay tu goc duoi phai (prep) len goc tren trai (fight),
             // nguoi choi phai tim lai moi van. Giu mot cho duy nhat o goc tren trai.
-            if(speedButton)BattleUiSkin.Place(speedButton.GetComponent<RectTransform>(),new Vector2(0,1),new Vector2(32,-360),new Vector2(220,72));
             var ally  = UnitRegistry.CountAlive(UnitTeam.Ally);
             var enemy = UnitRegistry.CountAlive(UnitTeam.Enemy);
 
@@ -368,7 +393,7 @@ namespace Project.UI
         /// </summary>
         void LayoutBuffChips(float[] values)
         {
-            var strip = transform.Find("Buffs") as RectTransform;
+            var strip = LayoutRoot ? LayoutRoot.Find("Buffs") as RectTransform : null;
             if (!strip || buffValues == null) return;
             var shown = new List<RectTransform>();
             for (int i = 0; i < values.Length && i < buffValues.Length; i++)

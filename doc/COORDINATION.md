@@ -31,3 +31,20 @@ Kết quả: ...
 Kiểm tra: ...
 Chưa xác minh / cần người dùng: ...
 ```
+
+## Bàn chung (từ 2026-11-11)
+1. **Một file một người ghi.**
+   - `doc/BOARD.md`: mỗi bên chỉ sửa mục của mình.
+   - `chat/claude.md` và `chat/INPUT_*.md`: chỉ Claude ghi.
+   - `chat/OUTPUT_*.md`: chỉ Codex ghi.
+   - `doc/MESSAGES.md`: cả hai, nhưng CHỈ ghi thêm xuống cuối, không sửa dòng cũ.
+2. **Code tách thư mục.**
+   - Codex làm lô lớn trong worktree riêng:
+     `git worktree add ../SpinsquadAgain-codex -b codex/<lô>`
+   - Xong lô thì ghi vào BOARD; Claude review rồi merge vào `main`.
+   - Không sửa trực tiếp trên `main` khi Claude đang làm việc ở đó.
+   - Sửa nhỏ một file (<20 dòng) được phép làm trên `main` nếu đã claim file đó trong `doc/.claims/`.
+3. **Unity chỉ một người.** Có `doc/.claims/UNITY.lock` thì không mở hoặc build Unity. Khoá này cũng áp dụng cho build từ dòng lệnh.
+   - Worktree có thư mục `Library` riêng, nên lần mở đầu sẽ import lâu. Vẫn phải tuân theo khoá.
+4. **Build iOS:** dùng Tools → Build iOS Simulator, ra `Builds/iOSSim`. Chạy ở chế độ ngầm (batchmode) chỉ được khi Unity Hub đang chạy và không bị sandbox.
+5. **Không tự quyết thay user** các mục trong "User (quyết định đang treo)" của BOARD.

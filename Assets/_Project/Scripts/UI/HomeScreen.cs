@@ -85,17 +85,18 @@ namespace Project.UI
             // con cua nut roi ve icon dock rieng — nen chung chua bao gio hien. Bo di de
             // moi khai niem chi con MOT hinh: relic la binh vang, khong phai la ban tim.
             chrome=HomeChrome.Build(transform,goldLabel,keyLabel,upgradeButton,treasureButton);
+            if (playButton) playButton.transform.SetParent(chrome.transform, false);
             var oldTitle=transform.Find("Title");if(oldTitle)oldTitle.gameObject.SetActive(false);
             if(chapterLabel)
             {
-                chapterBadge=new GameObject("ChapterBadge",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();chapterBadge.SetParent(transform,false);
+                chapterBadge=new GameObject("ChapterBadge",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();chapterBadge.SetParent(chrome.transform,false);
                 Place(chapterBadge,new Vector2(.5f,1),new Vector2(0,-400),new Vector2(510,105));ScreenChrome.BannerArt(chapterBadge.GetComponent<Image>(),ScreenChrome.Banner.Section,105);
                 chapterLabel.transform.SetParent(chapterBadge,false);Place(chapterLabel,Vector2.one*.5f,Vector2.zero,new Vector2(450,100));chapterLabel.color=Color.white;
                 var chapterOutline=chapterLabel.GetComponent<Outline>();if(chapterOutline)chapterOutline.enabled=true;
-                waveHeading=new GameObject("WaveHeading",typeof(RectTransform),typeof(Text)).GetComponent<Text>();waveHeading.transform.SetParent(transform,false);
+                waveHeading=new GameObject("WaveHeading",typeof(RectTransform),typeof(Text)).GetComponent<Text>();waveHeading.transform.SetParent(chrome.transform,false);
                 waveHeading.font=chapterLabel.font;waveHeading.text="WAVE";waveHeading.fontSize=86;waveHeading.fontStyle=FontStyle.Bold;waveHeading.alignment=TextAnchor.MiddleCenter;waveHeading.color=new Color(1,.85f,.15f);waveHeading.raycastTarget=false;
                 Place(waveHeading,new Vector2(.5f,1),new Vector2(0,-550),new Vector2(650,120));OutlineText(waveHeading);
-                var go=new GameObject("WaveCount",typeof(RectTransform),typeof(Text));go.transform.SetParent(transform,false);
+                var go=new GameObject("WaveCount",typeof(RectTransform),typeof(Text));go.transform.SetParent(chrome.transform,false);
                 waveCount=go.GetComponent<Text>();waveCount.font=chapterLabel.font;waveCount.fontSize=220;waveCount.fontStyle=FontStyle.Bold;waveCount.color=Color.white;waveCount.alignment=TextAnchor.MiddleCenter;waveCount.raycastTarget=false;
                 Place(waveCount,new Vector2(.5f,1),new Vector2(0,-660),new Vector2(650,290));OutlineText(waveCount);waveCount.GetComponent<Outline>().effectDistance=new Vector2(5,-5);
             }
@@ -105,13 +106,16 @@ namespace Project.UI
 
         void BuildChapterButton()
         {
-            var go=new GameObject("SelectChapter",typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(transform,false);
+            var go=new GameObject("SelectChapter",typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(chrome.transform,false);
             selectChapterButton=go.GetComponent<Button>();
-            go.GetComponent<Image>().color = Color.clear;
-            Place(selectChapterButton,new Vector2(.5f,0),new Vector2(-445,240),new Vector2(170,170));
+            var chapterPlate = go.GetComponent<Image>();
+            chapterPlate.sprite = Resources.Load<Sprite>("SmallButtons/navy");
+            chapterPlate.preserveAspect = true;
+            selectChapterButton.targetGraphic = chapterPlate;
+            ButtonPress.Attach(selectChapterButton);
+            Place(selectChapterButton,new Vector2(.5f,0),new Vector2(-459,240),new Vector2(170,170));
             selectChapterButton.onClick.AddListener(()=>{selecting=true;Refresh();});
             var icon=new GameObject("Tent",typeof(RectTransform),typeof(Image)).GetComponent<Image>();icon.transform.SetParent(go.transform,false);icon.sprite=Resources.Load<Sprite>("SharedUI/home");icon.preserveAspect=true;icon.raycastTarget=false;
-            selectChapterButton.targetGraphic = icon;
             Place(icon,Vector2.one*.5f,new Vector2(0,17),new Vector2(112,112));
             var label=new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();label.transform.SetParent(go.transform,false);label.font=UiFonts.Display;label.text="Chapters";label.fontSize=32;label.fontStyle=FontStyle.Bold;label.color=Color.white;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
             Place(label,Vector2.one*.5f,new Vector2(0,-54),new Vector2(170,46));OutlineText(label);

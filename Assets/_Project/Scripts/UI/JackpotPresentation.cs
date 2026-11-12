@@ -49,7 +49,7 @@ namespace Project.UI
         }
         void Cancel(){gameObject.SetActive(false);Destroy(gameObject);}
         void OnDestroy(){if(flow)flow.RunRestarted-=Cancel;}
-        void Update(){if(SharedSettings.IsPaused)return;elapsed+=Time.deltaTime;if(elapsed>=Duration){Destroy(gameObject);return;}Draw();}
+        void Update(){if(SharedSettings.IsPaused)return;elapsed+=Time.unscaledDeltaTime;if(elapsed>=Duration){Destroy(gameObject);return;}Draw();}
         void Draw()
         {
             var pop=Mathf.Clamp01(elapsed/.32f);banner.localScale=Vector3.one*Mathf.Lerp(.85f,1,1-Mathf.Pow(1-pop,3));

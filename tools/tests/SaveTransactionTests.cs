@@ -154,15 +154,29 @@ class SaveTransactionTests
             Assert(ev.Daily.Rolls==2&&ev.Daily.Waves==5&&ev.Daily.Enemies==8,"quest progress from live metrics");
             Assert(ev.Quest(0,monday).Claimed.Count==0&&ev.Quest(0,monday).Waves==0,"daily reset");
             Assert(ev.Quest(1,monday).Waves==0&&ev.Lifetime.Waves==5,"weekly reset preserves achievements");
-            Assert(!SaveSystem.Transact(d=>d.Events.TrySpin(250,500))&&ev.Bones==100,"unaffordable spin");
-            Assert(SaveSystem.Transact(d=>d.Events.TrySpin(100,200)),"single x2 spin");
+            Assert(!SaveSystem.Transact(d=>d.Events.TrySpin(250,500,sunday))&&ev.Bones==100,"unaffordable spin");
+            Assert(SaveSystem.Transact(d=>d.Events.TrySpin(100,200,sunday)),"single x2 spin");
             Fresh();ev=SaveSystem.Current.Events;
             Assert(ev.Bones==0&&ev.SpinPoints==200,"spin debit and points persist together");
             Assert(!SaveSystem.Transact(d=>{d.Events.SpinClaimed.Add(0);d.Gold+=500;return false;}),"abort reward");
             Assert(SaveSystem.Current.Events.SpinClaimed.Count==0,"rollback claims");
             Assert(SaveSystem.Transact(d=>{d.Events.SpinClaimed.Add(0);d.Gold+=500;return true;}),"claim with wallet");
             Fresh();Assert(SaveSystem.Current.Events.SpinClaimed.Contains(0),"reward claim persists");
-            Console.WriteLine("PASS: live event balances, period resets, spin debit and points, claim persistence.");
+            Assert(SaveSystem.Transact(d=>
+            {
+                d.Events.LuckyClaimed.Add(0);
+                d.Events.RecordWave(true,0,sunday);
+                d.Events.EventDay=null; // Old save had no date but did have event progress.
+                return true;
+            }),"prepare legacy event save");
+            Assert(SaveSystem.Transact(d=>d.Events.EnsureEventDay(sunday)),"attach day to legacy save");
+            Fresh();ev=SaveSystem.Current.Events;
+            Assert(ev.SpinPoints==200&&ev.Clover==228&&ev.SpinClaimed.Count==1&&ev.LuckyClaimed.Count==1,"legacy progress retained");
+            Assert(SaveSystem.Transact(d=>d.Events.EnsureEventDay(monday)),"roll over at midnight UTC+7");
+            Fresh();ev=SaveSystem.Current.Events;
+            Assert(ev.Bones==20&&ev.SpinPoints==0&&ev.Clover==0&&ev.SpinClaimed.Count==0&&ev.LuckyClaimed.Count==0,"daily rollover keeps only unspent bones");
+            Assert(!ev.EnsureEventDay(sunday)&&!ev.EnsureEventDay(monday),"clock rollback and same day do not reset");
+            Console.WriteLine("PASS: live event balances, daily rollover, legacy migration, spin debit and claim persistence.");
             Console.WriteLine("PASS: atomic replace keeps prev copy; recovery from .tmp/.prev; corrupt file archived; load normalization; transaction rollback on false/exception/disk failure; chest debit+grant+pity commit together (incl. audit empty-pool repro); level clear returns exact persisted reward.");
         }
         finally{Directory.Delete(dir,true);}

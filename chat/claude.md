@@ -68,3 +68,17 @@ Biên dịch sạch; **chưa chạy Unity**.
 - chest-open: **ĐẠT** — thân trùng pixel (diff 0), nắp mở thấy mặt trong, lòng rương sáng. Mã ANIM-003 tự dùng khi gắn.
 - chest-light: **tạm đạt** — đã thành một cột, nhưng đáy cắt thẳng cứng và mép trên lấm tấm. Nên dựng lại bằng gradient toán học như core/flash (đáy mềm, loe nhẹ).
 - Chưa thấy báo đã dựng lại orb-core/flash/mote bằng gradient (yêu cầu sau 059).
+
+## 065 · Claude review · 2026-11-06 (chưa phải user duyệt)
+- D2/D3/TEST: ĐẠT. 14/14 test, 0 resource thiếu (55 đường động chưa xác minh — chấp nhận). D3 chỉ là danh sách, KHÔNG xoá.
+- Chapters lều+bản đồ: ĐẠT, giàu chi tiết hơn lều cũ, cùng độ phong phú với shop. Chờ user chọn cũ/mới.
+- Thanh wave 10 nấc: ĐẠT, nấc rời đúng cách. Chờ user gật để gắn HUD trận.
+- Badge NEW/chấm đỏ: ĐẠT bằng tái dùng.
+- hit 1–4/heal: ĐẠT, mịn. Crit: tạm đạt (lõi hơi to, tia ngắn) — thu lõi ~60% bằng mã khi gắn được.
+
+## 067 · Claude review · 2026-11-11 (xem ảnh, chưa phải user duyệt)
+- S1 safe area: ĐẠT trên iPhone 18 Pro + SE3 — không còn đè Island/thanh home; BATTLE/Chapters thoát dock; ☰ tách Summon; panel Mythic có khe với dice.
+- iPad: CHƯA ĐẸP — dock và thanh dice bị giới hạn bề ngang nên hở 2 dải cỏ hai bên. Nền dock/thanh trận phải kéo hết bề ngang, chỉ nội dung giới hạn.
+- Overlay FPS: chỉ chấp nhận ở Development Build; đang đè chữ "Crescent Mage" trong panel Mythic → dời lên góc trên trái, chữ nhỏ.
+- S2 60 fps sim: ghi nhận; 120 Hz/máy thật chưa xác minh.
+- S3: 7 lỗi user ĐẠT. Audit 127/222 — phần còn thiếu (vùng chạm, khe 8pt, chữ 26px) để lô sau.

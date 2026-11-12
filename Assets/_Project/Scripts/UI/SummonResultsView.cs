@@ -22,12 +22,12 @@ namespace Project.UI
         }
         void LateUpdate()
         {
-            var area=Screen.safeArea;safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+
             page.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,Mathf.Min((safe.rect.width-35)/1060,(safe.rect.height-40)/2250)));
         }
         void Build(List<AllySummon.Result> results,int rolls)
         {
-            safe=R(transform,"SafeArea",0,0,0,0);safe.anchorMin=Vector2.zero;safe.anchorMax=Vector2.one;safe.offsetMin=safe.offsetMax=Vector2.zero;
+            safe=R(transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
             page=R(safe,"Page",0,0,1060,2250);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;page.anchoredPosition=Vector2.zero;
             // Shared ribbon title (UI-005) instead of a plain navy text box.
             ScreenChrome.Title(page,"SUMMON RESULTS",new Vector2(0,1025),820);

@@ -108,8 +108,7 @@ namespace Project.Gacha
                 if (brain != null) brain.enabled = false;
 
                 Debug.Log($"[RollRewardPlacer] +{def.name} vào ô ({row},{col})", this);
-                Project.Visual.SkillEffects.RecruitArrival(unit,
-                    Project.Visual.PrepUnitRing.ColorForRank(def.Rank), .5f);
+                Project.Visual.MergeReveal.Roll(unit);
             }
             IsDelivering = false;
         }

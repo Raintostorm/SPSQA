@@ -29,8 +29,7 @@ namespace Project.UI
             view.font=UiFonts.Display;
             var r=go.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             go.GetComponent<Image>().color=new Color(.035f,.09f,.15f);
-            view.safe=view.Rect("SafeArea",r,Vector2.zero,Vector2.zero);
-            view.safe.anchorMin=Vector2.zero;view.safe.anchorMax=Vector2.one;view.safe.offsetMin=view.safe.offsetMax=Vector2.zero;
+            view.safe=view.Rect("SafeArea",r,Vector2.zero,Vector2.zero);SafeAreaRoot.Attach(view.safe);
             view.content=view.Rect("Content",view.safe,Vector2.zero,new Vector2(1050,2300));
             view.BuildContent();view.Fit();return view;
         }
@@ -40,7 +39,7 @@ namespace Project.UI
         void Fit()
         {
             if(!safe || !content)return;
-            var area=Screen.safeArea;safe.anchorMin=new Vector2(area.xMin/Screen.width,area.yMin/Screen.height);safe.anchorMax=new Vector2(area.xMax/Screen.width,area.yMax/Screen.height);
+
             float scale=Mathf.Min(safe.rect.width/1080f,safe.rect.height/2330f);content.localScale=Vector3.one*Mathf.Max(.01f,scale);
         }
         void BuildContent()
@@ -144,6 +143,6 @@ namespace Project.UI
         Text Label(Transform parent,string value,Vector2 pos,Vector2 size,int fontSize)
         {var t=Rect("Label",parent,pos,size).gameObject.AddComponent<Text>();t.font=font;t.text=value;t.fontSize=fontSize;t.fontStyle=FontStyle.Bold;t.color=Color.white;t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;var outline=t.gameObject.AddComponent<Outline>();outline.effectColor=new Color(0,0,0,.85f);outline.effectDistance=new Vector2(2,-2);return t;}
         Button Button(Transform parent,string value,Vector2 pos,Vector2 size,UnityEngine.Events.UnityAction action)
-        {var r=Panel(value,parent,pos,size,Color.white);BattleUiSkin.Skin(r.GetComponent<Image>(),BattleUiSkin.Dark);var b=r.gameObject.AddComponent<Button>();b.targetGraphic=r.GetComponent<Image>();b.onClick.AddListener(action);ButtonFamilySkin.States(b);b.gameObject.AddComponent<ScreenChrome.Press>();Label(r,value,Vector2.zero,size-Vector2.one*12,48);return b;}
+        {var r=Panel(value,parent,pos,size,Color.white);BattleUiSkin.Skin(r.GetComponent<Image>(),BattleUiSkin.Dark);var b=r.gameObject.AddComponent<Button>();b.targetGraphic=r.GetComponent<Image>();b.onClick.AddListener(action);ButtonFamilySkin.States(b);ButtonPress.Attach(b);Label(r,value,Vector2.zero,size-Vector2.one*12,48);return b;}
     }
 }
