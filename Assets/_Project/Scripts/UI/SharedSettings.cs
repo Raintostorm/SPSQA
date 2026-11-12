@@ -314,12 +314,12 @@ namespace Project.UI
             view.Label(view.Panel,home?"Are you sure you want\nto leave?":"Restart the current battle?",new Vector2(0,80),new Vector2(800,180),48);
             view.Label(view.Panel,"The current attempt will end.",new Vector2(0,-70),new Vector2(800,75),34,new Color(.82f,.8f,.86f));
             var stay=view.Button(view.Panel,"Stay",new Vector2(-225,-285),new Vector2(420,140),BattleUiSkin.Purple,Close);ScreenChrome.Action(stay,ScreenChrome.Role.Cancel);BattleUiSkin.Icon(stay.GetComponent<Button>(),"Glyphs/stay");
-            ScreenChrome.Action(view.Button(view.Panel,home?"Leave":"Restart",new Vector2(225,-285),new Vector2(420,140),BattleUiSkin.Red,() =>
+            var leaveButton=view.Button(view.Panel,home?"Leave":"Restart",new Vector2(225,-285),new Vector2(420,140),BattleUiSkin.Red,() =>
             {
                 if (leaving) return;
                 leaving = true; paused = false; IsPaused = false; Time.timeScale = 1;
                 if (home) SceneRoutes.GoHome(); else SceneRoutes.PlayLevel(GameProgress.CurrentLevel);
-            }),ScreenChrome.Role.Danger);
+            });ScreenChrome.Action(leaveButton,ScreenChrome.Role.Danger);BattleUiSkin.Icon(leaveButton.GetComponent<Button>(),home?"Glyphs/home":"Glyphs/replay");
         }
 
         void Close()

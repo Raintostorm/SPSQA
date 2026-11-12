@@ -626,6 +626,7 @@ namespace Project.UI
                         if (!ClaimQuestReward(tab, periodKey, index, false, default)) { DrawQuest(); return; }
                         DrawQuest(index);
                     }, true);
+                if (ready) ClaimIcon(button, 74);
                 button.interactable = ready;
                 Label(card.transform, "+20 Quest Points", -275, -19, 405, 55, 34, Gold);
                 SetMeter(Meter(card.transform, 0, -63, 880, Green), (float)progress / task.Target);
