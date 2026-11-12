@@ -212,7 +212,7 @@ namespace Project.UI
         /// đạn bay. Nhân tay từng chỗ thì chắc chắn sẽ sót một chỗ, và sót
         /// chỗ nào thì chỗ đó lệch pha với phần còn lại.
         /// </summary>
-        static readonly Color[] SpeedTints = { new Color(.45f,.75f,1f), new Color(1f,.68f,.3f), new Color(1f,.42f,.4f) };
+        static readonly ScreenChrome.Role[] SpeedRoles = { ScreenChrome.Role.Secondary, ScreenChrome.Role.Primary, ScreenChrome.Role.Danger };
 
         void CycleSpeed()
         {
@@ -225,8 +225,8 @@ namespace Project.UI
             Time.timeScale = Speeds[speedIndex];
             if (speedLabel != null) speedLabel.text = $"x{Speeds[speedIndex]:0}";
             // H2: mau nen theo toc do: x1 xanh duong, x2 cam, x3 do.
-            var plate = speedButton ? speedButton.GetComponent<Image>() : null;
-            if (plate) plate.color = SpeedTints[Mathf.Min(speedIndex, SpeedTints.Length - 1)];
+            // Doi ANH nen theo vai tro, khong doi color: ButtonPress luu/tra color khi nha tay nen se de mat mau.
+            if (speedButton) ScreenChrome.Action(speedButton, SpeedRoles[Mathf.Min(speedIndex, SpeedRoles.Length - 1)]);
         }
 
         // Dang ky o OnEnable chu khong phai Awake, va BO DANG KY o OnDisable.
