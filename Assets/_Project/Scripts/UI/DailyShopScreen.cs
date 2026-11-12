@@ -8,7 +8,7 @@ namespace Project.UI
 {
     public sealed class DailyShopScreen:MonoBehaviour
     {
-        RectTransform safe,layout,content;
+        RectTransform safe,layout,content,modalContent;
         Font font;ShopPrices prices;AllySummon allies;TreasureDatabase relics;
         Text gems,gold,message,countdown;string day;int lastGems,lastGold;bool busy;
         float messageUntil;
@@ -17,9 +17,11 @@ namespace Project.UI
         {
             font=UiFonts.Display;prices=ShopPrices.Load();allies=Resources.Load<AllySummon>("Summon/Catalog");relics=Resources.Load<TreasureDatabase>("Shop/Relics");
             if(!relics)relics=Resources.FindObjectsOfTypeAll<TreasureDatabase>().FirstOrDefault();
+            var background = Box(transform,"Background",0,0,0,0,dark);
+            SafeAreaRoot.Stretch(background.rectTransform);
+            background.raycastTarget=false;
             safe=Rect(transform,"SafeArea",0,0,0,0);SafeAreaRoot.Attach(safe);
             layout=Rect(safe,"ShopLayout",0,0,1125,2436);
-            Box(layout,"Background",0,0,1125,2436,dark);
             var header=Rect(layout,"MerchantHeader",0,968,1125,500).gameObject.AddComponent<RawImage>();header.texture=Resources.Load<Texture2D>("ShopV2/header");header.uvRect=new Rect(.125f,0,.75f,1);header.raycastTarget=false;
             // Shared chrome (UI-005): back top-left (wallets shift right), ribbon title on the counter,
             // no bottom bar — it only held Back and a single "Shop" tab.
@@ -42,6 +44,7 @@ namespace Project.UI
         {
             if(!layout)return;
             layout.localScale=Vector3.one*Mathf.Min(safe.rect.width/1125,safe.rect.height/2436);
+            if(modalContent)modalContent.localScale=layout.localScale;
         }
         void Update()
         {
@@ -140,12 +143,22 @@ namespace Project.UI
             Text(content,"Test only · No payment",0,-3320,1000,65,32);
             content.sizeDelta=new Vector2(1060,3390);
         }
+        RectTransform PurchaseOverlay(string name)
+        {
+            var dim=Box(transform,name,0,0,0,0,new Color(0,0,0,.78f));
+            SafeAreaRoot.Stretch(dim.rectTransform);
+            var modalSafe=Rect(dim.transform,"Safe area",0,0,0,0);
+            SafeAreaRoot.Attach(modalSafe);
+            modalContent=Rect(modalSafe,"Modal content",0,0,1125,2436);
+            modalContent.localScale=layout.localScale;
+            return dim.rectTransform;
+        }
         void Confirm(string product,int quantity,int gemCost,UnitDefinition unit,Sprite productIcon,bool daily,Func<SaveData,bool> transaction)
         {
             if(busy)return;busy=true;
             string presentedDay=day;bool submitted=false;
-            var dim=Box(layout,"PurchaseConfirm",0,0,1125,2436,new Color(0,0,0,.78f));
-            var panel=Card(dim.transform,"Confirmation",0,0,980,1120,Color.white);
+            var dim=PurchaseOverlay("PurchaseConfirm");
+            var panel=Card(modalContent,"Confirmation",0,0,980,1120,Color.white);
             BattleUiSkin.Skin(panel.GetComponent<Image>(),BattleUiSkin.Navy);
             Text(panel,"CONFIRM PURCHASE",0,455,910,110,54);
             var tile=Card(panel,"ProductPortrait",-285,230,265,265,unit?Tier(unit.Rank):new Color(.24f,.20f,.32f));
@@ -188,8 +201,8 @@ namespace Project.UI
         void ShowReceipt(string product,int quantity,UnitDefinition unit,Sprite icon)
         {
             busy=true;
-            var dim=Box(layout,"PurchaseReceipt",0,0,1125,2436,new Color(0,0,0,.78f));
-            var panel=Product(dim.transform,"Reward received",0,0,920,880);
+            var dim=PurchaseOverlay("PurchaseReceipt");
+            var panel=Product(modalContent,"Reward received",0,0,920,880);
             ScreenChrome.Title(panel,"REWARD RECEIVED",new Vector2(0,320),790);
             var tile=Card(panel,"Reward portrait",0,75,280,290,unit?Tier(unit.Rank):new Color(.24f,.20f,.32f));
             if(unit)AllyPortrait(tile,unit,unit.Portrait,0);

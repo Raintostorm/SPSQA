@@ -38,7 +38,7 @@ namespace Project.Visual
             // Additional breathing room for pose changes and sword swings.
             float bottom=field.max.y-field.size.y*.625f+.18f;
             float top=field.max.y-field.size.y*.365f-.18f;
-            float half=cam.orthographicSize*cam.aspect;
+            float half=LetterboxCamera.PlayfieldHalfWidth(cam);
             float left=cam.transform.position.x-half+.14f;
             float right=cam.transform.position.x+half-.14f;
             float centreY=Mathf.Lerp(bottom+group.extents.y,
@@ -85,7 +85,7 @@ namespace Project.Visual
             var cam=Camera.main;
             if(cam)
             {
-                float half=cam.orthographicSize*cam.aspect;
+                float half=LetterboxCamera.PlayfieldHalfWidth(cam);
                 float left=cam.transform.position.x-half+.04f,right=cam.transform.position.x+half-.04f;
                 if(bounds.min.x<left)dx=left-bounds.min.x;
                 if(bounds.max.x+dx>right)dx=right-bounds.max.x;

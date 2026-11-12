@@ -23,7 +23,7 @@ namespace Project.UI
             frames++;
             seconds += Time.unscaledDeltaTime;
             if (seconds < 1f) return;
-            reading = $"FPS {frames / seconds:F1} · target {Application.targetFrameRate}";
+            reading = $"FPS {frames / seconds:F1}";
             frames = 0;
             seconds = 0f;
         }
@@ -33,10 +33,11 @@ namespace Project.UI
             if (Event.current.type != EventType.Repaint) return;
             style ??= new GUIStyle(GUI.skin.box)
             {
-                fontSize = Mathf.Max(16, Screen.width / 38),
+                fontSize = 22,
                 alignment = TextAnchor.MiddleCenter
             };
-            GUI.Box(new Rect(8, Screen.height * .54f, Screen.width * .34f, style.fontSize * 1.6f), reading, style);
+            var safeArea = Screen.safeArea;
+            GUI.Box(new Rect(safeArea.xMin + 8f, Screen.height - safeArea.yMax + 4f, 112f, 32f), reading, style);
         }
     }
 }

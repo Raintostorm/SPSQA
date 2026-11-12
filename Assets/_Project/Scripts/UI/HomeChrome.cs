@@ -54,13 +54,12 @@ namespace Project.UI
             var fill = bottom.gameObject.AddComponent<Image>();
             fill.color = new Color(.18f,.14f,.28f);
             fill.raycastTarget = false;
-            safeRoot.ExtendBottom(bottom);
+            safeRoot.ExtendBottom(bottom, 200);
             self.Wallet(gold,"coin",new Vector2(-710,-160),new Vector2(290,95));
             self.Wallet(keys,"key",new Vector2(-380,-160),new Vector2(250,95));
             self.gemLabel=new GameObject("GemBalance",typeof(RectTransform),typeof(Text)).GetComponent<Text>();self.gemLabel.transform.SetParent(go.transform,false);self.gemLabel.font=self.font;
             self.Wallet(self.gemLabel,"gem",new Vector2(-40,-160),new Vector2(270,95));
             var dock=self.Rect("Navigation",r,new Vector2(.5f,0),Vector2.zero,new Vector2(1125,200));
-            dock.gameObject.AddComponent<Image>().color=new Color(.18f,.14f,.28f);
             for(int i=0;i<5;i++)
             {
                 float x=(i-2)*220;
@@ -93,7 +92,7 @@ namespace Project.UI
 
         void BuildEventList(Transform home)
         {
-            const float width = 204, rowHeight = 164, footerHeight = 88, inset = 10;
+            const float width = 204, rowHeight = 180, footerHeight = 88, inset = 10;
             var list = Rect("Events", transform, Vector2.one, new Vector2(-30, -790), new Vector2(width, 0));
             var background = list.gameObject.AddComponent<Image>();
             BattleUiSkin.Skin(background, BattleUiSkin.Neutral);
@@ -101,7 +100,7 @@ namespace Project.UI
             background.raycastTarget = false;
 
             var top = new Vector2(.5f, 1);
-            var entries = Rect("Event entries", list, top, new Vector2(0, -inset), new Vector2(width, rowHeight * 2));
+            var entries = Rect("Event entries", list, top, new Vector2(0, -inset), new Vector2(width, rowHeight * 2 + 8));
             EventButton(home, entries, "Lucky Reward", "lucky", EventPreviewScreen.Page.Lucky, top, Vector2.zero);
             EventButton(home, entries, "Spin!", "spin", EventPreviewScreen.Page.Spin, top, new Vector2(0, -rowHeight));
 
@@ -119,7 +118,7 @@ namespace Project.UI
 
             void SetExpanded(bool expanded)
             {
-                float rows = expanded ? rowHeight * 2 : 0;
+                float rows = expanded ? rowHeight * 2 + 8 : 0;
                 entries.gameObject.SetActive(expanded);
                 list.sizeDelta = new Vector2(width, rows + footerHeight + inset * 2);
                 footer.anchoredPosition = new Vector2(0, -rows - inset);

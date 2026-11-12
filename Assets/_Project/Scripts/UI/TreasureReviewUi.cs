@@ -92,7 +92,7 @@ namespace Project.UI
             // Shared chrome (UI-005): ribbon title + round back, pinned in this screen's top-edge layout.
             // Gallery replaces the old floating chest; title and wallets remain live UI.
             ScreenChrome.PinTop(ScreenChrome.Title(reviewRoot,"RELICS",Vector2.zero,600,ScreenChrome.Banner.Screen,120),0,118);
-            ScreenChrome.PinTop(ScreenChrome.Back(reviewRoot,Vector2.zero,SceneRoutes.GoHome),-480,10);
+            ScreenChrome.PinTop(ScreenChrome.Back(reviewRoot,Vector2.zero,SceneRoutes.GoHome),-480,42);
             // Gold wallet shifted right so the round back button no longer covers its coin.
             B(reviewRoot,"Gold wallet",-170,23,330,85,new Color(.05f,.08f,.13f,.95f));
             B(reviewRoot,"Key wallet",355,23,260,85,new Color(.05f,.08f,.13f,.95f));
@@ -106,7 +106,7 @@ namespace Project.UI
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.viewport=viewport;
             collection=R(viewport,"Content",0,0,1125,2000);scroll.content=collection;CollectionScrollHint.Install(scroll);scroll.scrollSensitivity=60;
             B(reviewRoot,"Footer",0,2220,1125,216,new Color(.10f,.13f,.18f));
-            openAll=Btn(reviewRoot,"OpenAll",0,2250,1010,145,new Color(1,.76f,.08f),()=>StartCoroutine(OpenEveryKey()));
+            openAll=Btn(reviewRoot,"OpenAll",0,2240,1010,166,new Color(1,.76f,.08f),()=>StartCoroutine(OpenEveryKey()));
             openLabel=T(openAll.transform,"",0,0,980,145,54);
             // Mot hinh chia khoa duy nhat cho ca game: ban o thanh vi (HomeChrome/key).
             Icon(openAll.transform,Resources.Load<Sprite>("HomeChrome/key"),-120,90,40);
@@ -134,7 +134,7 @@ namespace Project.UI
                 {
                     var item=entries[j].item;int index=entries[j].index;var owned=SaveSystem.Current.FindItem(item.Id);
                     // Same roster tiles as Mercenaries (chat 006): icon window top, name + shards in the band.
-                    float x=(j%3-1)*345,row=y+j/3*360;
+                    float x=(j%3-1)*345,row=y+j/3*375;
                     var card=Btn(collection,item.Id,x,row,300,334,owned==null?new Color(.25f,.22f,.31f):TierColor(tier),()=>ShowRelicDetail(index));
                     string skin=RelicChrome066.Key(tier);
                     var face=card.GetComponent<Image>();RelicChrome066.Apply(face,skin+"/inner-bg");face.raycastTarget=true;
@@ -144,19 +144,19 @@ namespace Project.UI
                     if(tier==Rank.Epic||tier==Rank.Legendary){var ornament=Icon(card.transform,RelicChrome066.Get(skin+"/ornament"),0,-12,96);ornament.rectTransform.sizeDelta=new Vector2(96,52);}
                     var window=R(card.transform,"IconWindow",0,20,268,187);
                     var ic=SpriteFit.Place(window,item.Icon,new Vector2(268,187),.8f,.85f,false);if(owned==null)ic.color=new Color(.45f,.45f,.48f);
-                    var nameLabel=T(card.transform,item.DisplayName,0,216,270,40,26);nameLabel.resizeTextForBestFit=true;nameLabel.resizeTextMinSize=16;nameLabel.resizeTextMaxSize=26;
-                    if(owned==null)T(card.transform,"Not owned",0,260,260,36,26);
+                    var nameLabel=T(card.transform,item.DisplayName,0,216,270,40,28);nameLabel.resizeTextForBestFit=true;nameLabel.resizeTextMinSize=28;nameLabel.resizeTextMaxSize=28;
+                    if(owned==null)T(card.transform,"Not owned",0,260,260,36,28);
                     else
                     {
                         var tag=B(card.transform,"Level tag",-88,16,86,38,Color.white);RelicChrome066.Apply(tag,skin+"/level-tag");
-                        var lv=T(tag.transform,"Lv."+owned.Level,0,0,84,38,26);
+                        var lv=T(tag.transform,"Lv."+owned.Level,0,0,84,38,28);
                         bool max=owned.Level>=item.MaxLevel;int need=TreasureItem.ShardsToNext(owned.Level);
                         Progress(card.transform,0,282,264,36,max?1:(float)owned.Shards/need,max?"MAX":owned.Shards+" / "+need,28,tier);
                         // Enough shards for the next level (gold is checked on the detail page).
                         if(!max&&owned.Shards>=need)Icon(card.transform,Resources.Load<Sprite>("Badges/upgrade"),112,10,48);
                     }
                 }
-                y+=Mathf.CeilToInt(entries.Length/3f)*360+15;
+                y+=Mathf.CeilToInt(entries.Length/3f)*375+15;
                 section.rectTransform.sizeDelta=new Vector2(1125,y-sectionTop);
             }
             collection.sizeDelta=new Vector2(1125,y);
@@ -248,7 +248,10 @@ namespace Project.UI
             var page=R(safe,"ResultsContent",0,0,1060,2250);page.anchorMin=page.anchorMax=page.pivot=Vector2.one*.5f;page.anchoredPosition=Vector2.zero;
             for(int i=0;i<15;i++)
             {
-                var diamond=B(page,"Diamond",(i%3-1)*410+(i%2)*70,i/3*510,90,90,new Color(.6f,.5f,.9f,.045f));
+                var diamond=B(full,"Diamond",0,0,90,90,new Color(.6f,.5f,.9f,.045f));
+                diamond.rectTransform.SetAsFirstSibling();
+                diamond.rectTransform.anchorMin=diamond.rectTransform.anchorMax=new Vector2((i%3+.5f)/3,1-(i/3+.5f)/5);
+                diamond.rectTransform.pivot=Vector2.one*.5f;
                 diamond.rectTransform.localRotation=Quaternion.Euler(0,0,45);diamond.raycastTarget=false;
             }
             var ribbon=Icon(page,ResultScreenArt.Get(0),0,0,1040);ribbon.rectTransform.sizeDelta=new Vector2(1040,300);

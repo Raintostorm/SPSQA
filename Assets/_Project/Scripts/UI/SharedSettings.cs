@@ -194,16 +194,25 @@ namespace Project.UI
             if(settings && settings.root)settings.ToggleMenu();
         }
 
+        RectTransform CreateModalShade(string name, out RectTransform safe)
+        {
+            var shade=Rect(name,transform,Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Stretch(shade);
+            safe=Rect("Safe area",shade,Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Attach(safe,true);
+            return shade;
+        }
+
         void ToggleMenu()
         {
             if(closing||leaving)return;
             if(modal){Close();return;}
             Pause();
-            var shade=Rect("MenuOverlay",root,Vector2.zero,Vector2.zero);shade.anchorMin=Vector2.zero;shade.anchorMax=Vector2.one;shade.offsetMin=shade.offsetMax=Vector2.zero;
+            var shade=CreateModalShade("MenuOverlay", out var safe);
             modal=shade.gameObject;
             var blocker=shade.gameObject.AddComponent<Image>();blocker.color=new Color(0,0,0,.12f);
             shade.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-            menu=Rect("Dropdown",shade,new Vector2(440,Battle?340:220),Vector2.zero);menu.anchorMin=menu.anchorMax=menu.pivot=Vector2.one;menu.anchoredPosition=new Vector2(-30,-445);
+            menu=Rect("Dropdown",safe,new Vector2(440,Battle?340:220),Vector2.zero);menu.anchorMin=menu.anchorMax=menu.pivot=Vector2.one;menu.anchoredPosition=new Vector2(-30,-445);
             if(SceneManager.GetActiveScene().name==SceneRoutes.Home)
             {menu.anchorMin=menu.anchorMax=menu.pivot=new Vector2(1,0);menu.anchoredPosition=new Vector2(-30,210);}
             BattleUiSkin.Skin(menu.gameObject.AddComponent<Image>(),BattleUiSkin.Dark);
@@ -226,12 +235,10 @@ namespace Project.UI
         RectTransform Panel(string title)
         {
             if (modal != null) { modal.SetActive(false); Destroy(modal); }
-            var shade = Rect("Modal", root, Vector2.zero, Vector2.zero);
-            shade.anchorMin = Vector2.zero; shade.anchorMax = Vector2.one;
-            shade.offsetMin = shade.offsetMax = Vector2.zero;
+            var shade = CreateModalShade("Modal", out var safe);
             modal = shade.gameObject;
             shade.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, .72f);
-            var panel = Rect("Panel", shade, new Vector2(940, 1050), Vector2.zero);
+            var panel = Rect("Panel", safe, new Vector2(940, 1050), Vector2.zero);
             BattleUiSkin.Skin(panel.gameObject.AddComponent<Image>(),BattleUiSkin.Dark);
             Label(panel, title, new Vector2(0, 425), 56);
             var close=Button(panel,"Close",new Vector2(385,425),Close);close.sizeDelta=new Vector2(95,95);BattleUiSkin.Icon(close.GetComponent<Button>(),"Glyphs/close",true);
@@ -248,9 +255,9 @@ namespace Project.UI
         BattleModalView NewModal(string title,Vector2 size,System.Action close)
         {
             if(modal){modal.SetActive(false);Destroy(modal);}
-            var shade=Rect("BattleModal",root,Vector2.zero,Vector2.zero);shade.anchorMin=Vector2.zero;shade.anchorMax=Vector2.one;shade.offsetMin=shade.offsetMax=Vector2.zero;modal=shade.gameObject;
+            var shade=CreateModalShade("BattleModal",out var safe);modal=shade.gameObject;
             shade.gameObject.AddComponent<Image>().color=new Color(.025f,.015f,.065f,.76f);
-            var fit=Rect("FittedContent",shade,new Vector2(1125,2436),Vector2.zero);
+            var fit=Rect("FittedContent",safe,new Vector2(1125,2436),Vector2.zero);
             Canvas.ForceUpdateCanvases();
             fit.localScale=Vector3.one*Mathf.Min(1,root.rect.width/1020f,root.rect.height/(size.y+100));
             var view=new BattleModalView(fit,font,title,size,close);StartCoroutine(Pop(view.Panel));return view;

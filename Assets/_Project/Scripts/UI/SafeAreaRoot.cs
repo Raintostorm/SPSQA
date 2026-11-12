@@ -12,6 +12,7 @@ namespace Project.UI
         bool constrainWidth;
         RectTransform target;
         RectTransform bottomBackground;
+        float bottomBackgroundHeight;
         CanvasScaler scaler;
         float originalMatch;
         Vector2Int lastSize;
@@ -29,6 +30,13 @@ namespace Project.UI
             return root;
         }
 
+        public static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
         void Awake()
         {
             target = (RectTransform)transform;
@@ -40,9 +48,10 @@ namespace Project.UI
 
         void Update() => Refresh();
 
-        public void ExtendBottom(RectTransform background)
+        public void ExtendBottom(RectTransform background, float height)
         {
             bottomBackground = background;
+            bottomBackgroundHeight = height;
             extendBottomBackground = true;
             ResizeBackground();
         }
@@ -76,7 +85,8 @@ namespace Project.UI
             // The background is a full-bleed sibling of the safe content.
             bottomBackground.anchorMin = Vector2.zero;
             bottomBackground.anchorMax = new Vector2(1f, lastArea.yMin / lastSize.y);
-            bottomBackground.offsetMin = bottomBackground.offsetMax = Vector2.zero;
+            bottomBackground.offsetMin = Vector2.zero;
+            bottomBackground.offsetMax = new Vector2(0, bottomBackgroundHeight);
         }
     }
 }

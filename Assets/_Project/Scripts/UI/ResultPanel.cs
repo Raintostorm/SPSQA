@@ -137,7 +137,7 @@ namespace Project.UI
             int level=GameProgress.CurrentLevel;
             bool hasNext=win&&level<(balance?balance.LevelCount:3);
             Action(content,hasNext?"NEXT LEVEL":"RETRY",hasNext?"next":"replay",1860,false,()=>{Time.timeScale=1;SceneRoutes.PlayLevel(hasNext?level+1:level);});
-            Action(content,"HOME","home",2070,true,()=>{Time.timeScale=1;SceneRoutes.GoHome();});
+            Action(content,"HOME","home",2095,true,()=>{Time.timeScale=1;SceneRoutes.GoHome();});
             Canvas.ForceUpdateCanvases();
             float fit=Mathf.Min(1,Mathf.Min((safe.rect.width-40)/1060,(safe.rect.height-50)/2230));
             StartCoroutine(Reveal(content,Mathf.Max(.1f,fit)));

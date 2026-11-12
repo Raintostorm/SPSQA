@@ -189,8 +189,13 @@ namespace Project.UI
             selectedDetail=null;
             if(!board||!flow||flow.Current!=BattleFlow.Phase.Prep)return;if(modal){modal.SetActive(false);Destroy(modal);}
             if(!recipeSelection)recipeSelection=MythicCatalog.All.First();
-            var blocker=Rect(layout,"Recipe overlay",Vector2.zero,Vector2.zero);blocker.anchorMin=Vector2.zero;blocker.anchorMax=Vector2.one;blocker.offsetMin=blocker.offsetMax=Vector2.zero;blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.08f);modal=blocker.gameObject;
-            var root=Rect(blocker,"Recipe sheet",new Vector2(0,recipeItems?815:1010),new Vector2(1080,recipeItems?880:1260));root.anchorMin=root.anchorMax=new Vector2(.5f,0);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
+            var blocker=Rect(transform,"Recipe overlay",Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Stretch(blocker);
+            blocker.gameObject.AddComponent<Image>().color=new Color(0,0,0,.08f);
+            modal=blocker.gameObject;
+            var safe=Rect(blocker,"Safe area",Vector2.zero,Vector2.zero);
+            SafeAreaRoot.Attach(safe,true);
+            var root=Rect(safe,"Recipe sheet",new Vector2(0,recipeItems?815:1010),new Vector2(1080,recipeItems?880:1260));root.anchorMin=root.anchorMax=new Vector2(.5f,0);BattleChrome.Frame(root.gameObject.AddComponent<Image>());
             // Flat inner surface separates information from clickable actions.
             var surface=Rect(root,"Navy surface",Vector2.zero,root.sizeDelta-new Vector2(40,40));surface.gameObject.AddComponent<Image>().color=new Color32(14,37,58,255);
             float headerY=recipeItems?365:550;
@@ -212,7 +217,7 @@ namespace Project.UI
             Label(root,SkillSummary(def.Mythic),new Vector2(105,305),new Vector2(650,90),32).color=new Color(.72f,.83f,.94f);
             var recipe=MythicFusion.For(def);if(recipe?.ingredients?.Length==3){var holder=Rect(root,"Ingredients",new Vector2(0,40),new Vector2(990,350));IngredientCards(holder,recipe);}
             bool can=MythicFusion.CanFuse(board,def,out _,out var reason);
-            var summon=Button(root,"Summon",new Vector2(0,-185),new Vector2(940,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
+            var summon=Button(root,"Summon",new Vector2(0,-240),new Vector2(940,138),()=>{if(MythicFusion.Fuse(board,def,spawner)){signature=int.MinValue;Open();}});
             ScreenChrome.Action(summon,ScreenChrome.Role.Primary,keepLabelContrast:true);summon.interactable=can;summon.GetComponentInChildren<Text>().fontSize=48;
             if (!can)
             {
@@ -222,7 +227,7 @@ namespace Project.UI
                 Label(summon.transform, reason, new Vector2(0,-32), new Vector2(890,46), 34).color = new Color(1,.7f,.65f);
             }
             Label(root,"Mythic "+MythicFusion.Count+" / "+MythicFusion.Limit,new Vector2(0,-370),new Vector2(800,50),32);
-            var viewport=Rect(root,"Mythic list",new Vector2(-70,-505),new Vector2(860,200));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.02f);
+            var viewport=Rect(root,"Mythic list",new Vector2(-130,-505),new Vector2(720,200));viewport.gameObject.AddComponent<RectMask2D>();viewport.gameObject.AddComponent<Image>().color=new Color(0,0,0,.02f);
             var scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=true;scroll.vertical=false;scroll.viewport=viewport;scroll.movementType=ScrollRect.MovementType.Clamped;
             float savedPosition=listPosition;
             var all=MythicCatalog.All.ToArray();var content=Rect(viewport,"Portraits",Vector2.zero,new Vector2(all.Length*180,190));content.anchorMin=content.anchorMax=content.pivot=new Vector2(0,.5f);scroll.content=content;
@@ -233,7 +238,7 @@ namespace Project.UI
                 Label(button.transform,have+" / 3",new Vector2(0,-62),new Vector2(155,45),32).color=have==3?new Color(.4f,1,.65f):new Color(1,.65f,.6f);
             }
             var next=Button(root,"›",new Vector2(447,-505),new Vector2(138,138),()=>scroll.horizontalNormalizedPosition=scroll.horizontalNormalizedPosition>=.999f?0:Mathf.Clamp01(scroll.horizontalNormalizedPosition+.35f));next.GetComponentInChildren<Text>().fontSize=60;var nextGlyph=Resources.Load<Sprite>("Glyphs/next");if(nextGlyph){next.GetComponentInChildren<Text>().enabled=false;var g=new GameObject("Glyph",typeof(RectTransform),typeof(Image)).GetComponent<Image>();g.transform.SetParent(next.transform,false);g.sprite=nextGlyph;g.preserveAspect=true;g.raycastTarget=false;g.rectTransform.sizeDelta=new Vector2(60,60);}
-            Canvas.ForceUpdateCanvases();scroll.horizontalNormalizedPosition=savedPosition;next.interactable=all.Length*180>860;
+            Canvas.ForceUpdateCanvases();scroll.horizontalNormalizedPosition=savedPosition;next.interactable=all.Length*180>viewport.rect.width;
             scroll.onValueChanged.AddListener(v=>{listPosition=v.x;next.transform.localRotation=Quaternion.Euler(0,0,v.x>=.999f?180:0);});
         }
         void ItemRecipeIcon(Transform parent,int index,Vector2 position,Vector2 size)
