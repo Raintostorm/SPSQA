@@ -261,12 +261,10 @@ namespace Project.Visual
 
             // Cat chop sang TRUOC khi mo dan, khong thi xac sang bat tro lai
             // giua chung roi moi mo lan nua.
-            if (flashRoutine != null)
-            {
-                StopCoroutine(flashRoutine);
-                flashRoutine = null;
-                SetFlash(0f);
-            }
+            // Don chi mang (ke ca instant kill) cung phai chop sang nhu nhan don:
+            // khoi dong lai MOT lan chop ngan, tat truoc khi xac bat dau mo.
+            if (flashRoutine != null) StopCoroutine(flashRoutine);
+            flashRoutine = StartCoroutine(Flash());
 
             pendingImpact = null;
             pendingFinished = null;

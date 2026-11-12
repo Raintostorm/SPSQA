@@ -140,7 +140,7 @@ namespace Project.UI
             var hint=new GameObject("DockHint",typeof(RectTransform),typeof(Text));hint.transform.SetParent(LayoutRoot,false);
             dockHint=hint;
             var text=hint.GetComponent<Text>();text.font=statusLabel.font;text.fontSize=34;text.color=new Color(.65f,.82f,.93f);text.alignment=TextAnchor.MiddleCenter;text.text="Roll to recruit · Drag to arrange";text.raycastTarget=false;
-            BattleUiSkin.Place(text.rectTransform,new Vector2(.5f,0),new Vector2(0,316),new Vector2(950,44));
+            BattleUiSkin.Place(text.rectTransform,new Vector2(.5f,0),new Vector2(0,330),new Vector2(950,44));
             OnCoinsChanged(roll.Run.Coins);
         }
 

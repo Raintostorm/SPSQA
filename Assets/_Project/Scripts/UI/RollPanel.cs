@@ -148,7 +148,7 @@ namespace Project.UI
             while (done < n)
             {
                 if(SharedSettings.IsPaused){yield return null;continue;}
-                elapsed+=Time.unscaledDeltaTime;
+                elapsed+=RollDt;
                 for (var i = done; i < n; i++)
                 {
                     if (icons[i] == null) continue;
@@ -211,7 +211,7 @@ namespace Project.UI
                 while (t < fadeSeconds)
                 {
                     if (SharedSettings.IsPaused) { yield return null; continue; }
-                    t += Time.unscaledDeltaTime;
+                    t += RollDt;
                     if (group != null)
                         group.alpha = Mathf.Clamp01(1f - t / fadeSeconds);
                     yield return null;
@@ -222,13 +222,17 @@ namespace Project.UI
             spin = null;
         }
 
+        // Roll chay theo toc do tran x1/x2/x3 (timeScale), nhung khong bao gio cham hon x1
+        // khi timeScale = 0 (pause da duoc chan rieng bang SharedSettings.IsPaused).
+        static float RollDt => Time.unscaledDeltaTime * Mathf.Max(1f, Time.timeScale);
+
         System.Collections.IEnumerator WaitPresentation(float duration)
         {
             float elapsed = 0;
             while (elapsed < duration)
             {
                 yield return null;
-                if (!SharedSettings.IsPaused) elapsed += Time.unscaledDeltaTime;
+                if (!SharedSettings.IsPaused) elapsed += RollDt;
             }
         }
 

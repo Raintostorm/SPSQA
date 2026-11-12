@@ -51,7 +51,7 @@ namespace Project.UI
             if(readyTray){readyTray.gameObject.SetActive(false);Destroy(readyTray.gameObject);}
             var ready=MythicCatalog.All.Where(d=>MythicFusion.MatchIngredients(board,d,out _,out _)).ToArray();
             if(ready.Length==0)return;
-            readyTray=Rect(layout,"Ready Mythics",new Vector2(-105,-850),new Vector2(175,510));readyTray.anchorMin=readyTray.anchorMax=new Vector2(1,1);
+            readyTray=Rect(layout,"Ready Mythics",new Vector2(-105,-605),new Vector2(175,510));/* mep tren = mep tren nut toc do (-350): hai nut cung mot hang */readyTray.anchorMin=readyTray.anchorMax=new Vector2(1,1);
             readyTray.gameObject.AddComponent<RectMask2D>();var scroll=readyTray.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.viewport=readyTray;
             var content=Rect(readyTray,"Summon controls",Vector2.zero,new Vector2(175,Mathf.Max(510,ready.Length*170)));content.anchorMin=content.anchorMax=content.pivot=new Vector2(.5f,1);content.anchoredPosition=Vector2.zero;scroll.content=content;
             for(int i=0;i<ready.Length;i++)

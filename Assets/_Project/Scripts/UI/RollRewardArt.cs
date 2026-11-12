@@ -109,7 +109,7 @@ namespace Project.UI
         void Update()
         {
             if(SharedSettings.IsPaused)return;
-            elapsed+=Time.unscaledDeltaTime;
+            elapsed+=Time.unscaledDeltaTime*Mathf.Max(1f,Time.timeScale);
             if(frames.Length==0||elapsed>=delay+seconds){Destroy(gameObject);return;}
             if(elapsed<delay)return;
             art.enabled=true;float t=Mathf.Clamp01((elapsed-delay)/seconds);
