@@ -154,13 +154,15 @@ namespace Project.UI
             ActionLabel(rollButton,"",Vector2.zero,new Vector2(160,130),48);
             ActionLabel(startButton,"",Vector2.zero,new Vector2(270,130),50);
             BattleChrome.Draw(rollButton.transform,1,new Vector2(-95,0),new Vector2(170,150));
-            var coin=BattleChrome.Draw(rollButton.transform,1,new Vector2(75,0),new Vector2(65,65));coin.sprite=ApprovedUiArt.Get("coin");
+            var coin=BattleChrome.Draw(rollButton.transform,1,new Vector2(62,0),new Vector2(96,96));coin.sprite=BattleCoin;coin.preserveAspect=true;
             var price=new GameObject("RollPrice",typeof(RectTransform),typeof(Text));price.transform.SetParent(rollButton.transform,false);
-            rollPrice=price.GetComponent<Text>();rollPrice.font=statusLabel.font;rollPrice.fontSize=44;rollPrice.fontStyle=FontStyle.Bold;
+            rollPrice=price.GetComponent<Text>();rollPrice.font=statusLabel.font;rollPrice.fontSize=66;rollPrice.fontStyle=FontStyle.Bold;
             rollPrice.color=Color.white;rollPrice.alignment=TextAnchor.MiddleCenter;rollPrice.raycastTarget=false;
-            BattleUiSkin.Place(rollPrice.rectTransform,Vector2.one*.5f,new Vector2(155,0),new Vector2(110,100));
+            BattleUiSkin.Place(rollPrice.rectTransform,Vector2.one*.5f,new Vector2(175,0),new Vector2(140,110));
             var coinParent=coinLabel.transform.parent;
-            ActionIcon(coinParent,2,new Vector2(-170,0),new Vector2(55,55));
+            ActionIcon(coinParent,2,new Vector2(-170,0),new Vector2(64,64));
+            var coinIcon=coinParent.Find("BattleIcon")?.GetComponent<Image>();
+            if(coinIcon&&Resources.Load<Sprite>("Glyphs/battle-coin")){coinIcon.sprite=BattleCoin;coinIcon.preserveAspect=true;}
             BattleUiSkin.Place(coinLabel.rectTransform,Vector2.one*.5f,new Vector2(25,0),new Vector2(330,70));
         }
         void ActionLabel(Button button,string value,Vector2 pos,Vector2 size,int fontSize)
@@ -170,6 +172,10 @@ namespace Project.UI
             label.text=value;label.fontSize=fontSize;label.fontStyle=FontStyle.Bold;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
             BattleUiSkin.Place(label.rectTransform,Vector2.one*.5f,pos,size);
         }
+        // Tien TRONG TRAN (Gold de roll) phai khac icon vang ngoai sanh (HomeChrome/coin).
+        // Co art Glyphs/battle-coin thi dung, chua co thi tam dung coin cu.
+        static Sprite BattleCoin => Resources.Load<Sprite>("Glyphs/battle-coin") ?? ApprovedUiArt.Get("coin");
+
         void ActionIcon(Transform parent,int index,Vector2 pos,Vector2 size)
         {
             var go=new GameObject("BattleIcon",typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
