@@ -106,6 +106,13 @@ namespace Project.Visual
         {
             var want = phase == BattleFlow.Phase.Prep ? prepSprite : battleSprite;
             if (want == null) return;
+            // Chapter 2+ co nen rieng trong Resources/Backgrounds/ch{N}-{prep|battle}.
+            var chapter = Project.Data.GameBalance.ChapterOf(Project.Meta.GameProgress.CurrentLevel);
+            if (chapter >= 2)
+            {
+                var alt = Resources.Load<Sprite>($"Backgrounds/ch{chapter}-" + (phase == BattleFlow.Phase.Prep ? "prep" : "battle"));
+                if (alt) want = alt;
+            }
 
             sr.sprite = want;
             sr.color = tint;
