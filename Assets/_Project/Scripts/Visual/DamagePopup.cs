@@ -43,6 +43,7 @@ namespace Project.Visual
         public static void ShowHealing(Vector3 worldPos,float amount)=>ShowAmount(worldPos,amount,new Color(.25f,1f,.4f),"+","",true,true);
         public static void ShowHealingFull(Vector3 worldPos,float attempted)=>ShowAmount(worldPos,attempted,new Color(.25f,1f,.4f),"+","",false,true);
         public static void ShowCoins(Vector3 worldPos,int coins)=>ShowAmount(worldPos,coins,new Color(1f,.84f,.15f),"+"," coin",false);
+        public static void ShowStronger(Vector3 worldPos,int percent)=>ShowAmount(worldPos,percent,new Color(1f,.55f,.15f),"+","% STRONGER",false);
         static void ShowAmount(Vector3 worldPos,float amount,Color color,string prefix,string suffix,bool numbersOnly,bool healing=false)
         {
             if(amount<=0||numbersOnly&&!Project.UI.SharedSettings.DamageNumbersEnabled)return;

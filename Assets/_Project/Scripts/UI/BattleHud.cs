@@ -266,8 +266,27 @@ namespace Project.UI
             Time.timeScale = 1f;
         }
 
+        Text hurryLabel;int hurryShown=int.MinValue;
+        // Dong ho buff Hurry or Stronger: nam ben phai chu Wave trong khung header, chi hien khi dang dem.
+        void UpdateHurry()
+        {
+            float left=EffectBuffSystem.Current?EffectBuffSystem.Current.HurrySecondsLeft:-1;
+            bool show=left>=0&&flow&&flow.Current==BattleFlow.Phase.Fighting;
+            int secs=show?Mathf.CeilToInt(left):-1;if(secs==hurryShown)return;hurryShown=secs;
+            if(!hurryLabel&&statusLabel)
+            {
+                hurryLabel=Instantiate(statusLabel,statusLabel.transform.parent);hurryLabel.name="HurryTimer";
+                BattleUiSkin.Place(hurryLabel.rectTransform,Vector2.one*.5f,new Vector2(250,0),new Vector2(150,90));
+                hurryLabel.fontSize=40;hurryLabel.alignment=TextAnchor.MiddleCenter;
+            }
+            if(!hurryLabel)return;
+            hurryLabel.gameObject.SetActive(show);
+            if(show){hurryLabel.text=$"{secs}s";hurryLabel.color=secs<=5?new Color(1f,.45f,.3f):new Color(1f,.85f,.3f);}
+        }
+
         void Update()
         {
+            UpdateHurry();
             if (roll?.Run != null) UpdateButtons(roll.Run.Coins);
             var run=roll?.Run;
             var buffs=run!=null?new Vector4(run.HpPct,run.DmgPct,run.AtkSpeedPct,run.CritChance):Vector4.zero;

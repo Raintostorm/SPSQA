@@ -31,7 +31,7 @@ namespace Project.Battle
             gameObject.AddComponent<Project.UI.EffectBuffHud>().Bind(this);
         }
         void OnDestroy(){if(flow){flow.PhaseChanged-=Phase;flow.RunRestarted-=ResetRun;}if(view)Destroy(view.gameObject);if(Current==this)Current=null;ClearTiles();}
-        public void ResetRun(){harvest.Reset();paidWave=-1;active.Clear();choices.Clear();pendingAllies.Clear();pendingItems.Clear();selecting=false;if(view)Destroy(view.gameObject);ClearTiles();rescueWave=-1;rescueArmed=false;foreach(var u in UnitRegistry.All)if(u)u.GetComponent<EffectBuffUnit>()?.ResetRun();}
+        public void ResetRun(){harvest.Reset();hurryTimer=0;hurryFired=false;hurryStacks=0;paidWave=-1;active.Clear();choices.Clear();pendingAllies.Clear();pendingItems.Clear();selecting=false;if(view)Destroy(view.gameObject);ClearTiles();rescueWave=-1;rescueArmed=false;foreach(var u in UnitRegistry.All)if(u)u.GetComponent<EffectBuffUnit>()?.ResetRun();}
 #if UNITY_EDITOR
         // Explicit diagnostic action: temporary run buffs only, never changes save data.
         public void PreviewGroundTiles()
@@ -54,6 +54,7 @@ namespace Project.Battle
         void Update()
         {
             if(!flow||!roll)return;
+            TickHurry();
             if(flow.Current==BattleFlow.Phase.Prep)
             {
                 if(Time.unscaledTime>=nextDelivery){nextDelivery=Time.unscaledTime+.15f;DeliverPending();}
@@ -126,6 +127,9 @@ namespace Project.Battle
         {
             if(phase==BattleFlow.Phase.Marching&&rescueArmed&&rescueWave!=flow.Wave)rescueArmed=false;
             if(phase==BattleFlow.Phase.Marching&&Has(EffectBuffKind.Bodyguard))foreach(var u in UnitRegistry.All)if(u&&u.IsAlive&&u.Team==UnitTeam.Ally)u.Effects?.WaveShield(flow.Wave);
+            if(phase==BattleFlow.Phase.Marching){hurryTimer=0;hurryFired=false;}
+            if(phase==BattleFlow.Phase.Finished&&flow.Winner==UnitTeam.Ally&&!hurryFired&&Level(EffectBuffKind.HurryOrStronger)>0)
+            {hurryFired=true;int bonus=50*Level(EffectBuffKind.HurryOrStronger);roll.Run.AddCoins(bonus);FloatingCoin(Vector3.zero,bonus);}
             if(phase==BattleFlow.Phase.Finished&&flow.Winner==UnitTeam.Ally&&paidWave!=flow.Wave)
             {paidWave=flow.Wave;int coins=EffectBuffMath.WaveCoins(Level(EffectBuffKind.WaveDividend),flow.Wave);if(coins>0){roll.Run.AddCoins(coins);FloatingCoin(Vector3.zero,coins);}}
             if(phase==BattleFlow.Phase.Prep)
@@ -137,7 +141,29 @@ namespace Project.Battle
             TilePhase(phase);
         }
         readonly HarvestGrowth harvest=new();int paidWave=-1;
-        public float HpMultiplier(Unit unit)=>unit&&unit.Team==UnitTeam.Ally?harvest.Multiplier:1;
+        public float HpMultiplier(Unit unit)=>unit&&unit.Team==UnitTeam.Ally?harvest.Multiplier*(1+.05f*hurryStacks):1;
+        public float CritBonus(Unit unit)=>unit&&unit.Team==UnitTeam.Ally?.01f*hurryStacks:0;
+
+        // Hurry or Stronger (user chot 2026-11-13): dem GIO TRONG GAME khi dang danh (x3 thi chay nhanh x3).
+        // Moc 30s, wave co boss song thi 60s. Cham moc ma chua thang: +5%/level HP-ATK va +1%/level crit,
+        // cong don ca van. Thang truoc moc: +50 coin/level. Moi wave chi nhan MOT trong hai.
+        float hurryTimer;bool hurryFired;int hurryStacks;
+        void TickHurry()
+        {
+            int level=Level(EffectBuffKind.HurryOrStronger);
+            if(level<=0||hurryFired||!flow||flow.Current!=BattleFlow.Phase.Fighting||Project.UI.SharedSettings.IsPaused)return;
+            hurryTimer+=Time.deltaTime;
+            if(hurryTimer<HurryLimit())return;
+            hurryFired=true;hurryStacks+=level;
+            foreach(var u in UnitRegistry.All)if(u&&u.IsAlive&&u.Team==UnitTeam.Ally)
+            {u.Visual?.PlayHit();Project.Visual.DamagePopup.ShowStronger(u.transform.position+Vector3.up*.9f,5*level);}
+        }
+        static float HurryLimit()
+        {
+            foreach(var u in UnitRegistry.All)if(u&&u.IsAlive&&u.Team==UnitTeam.Enemy&&u.Definition&&u.Definition.EnemyTier==UnitDefinition.EnemyClass.Boss)return 60f;
+            return 30f;
+        }
+        public float HurrySecondsLeft=>Level(EffectBuffKind.HurryOrStronger)>0&&!hurryFired?Mathf.Max(0,HurryLimit()-hurryTimer):-1;
         public float AttackMultiplier(Unit unit)=>HpMultiplier(unit)*(unit&&unit.Team==UnitTeam.Ally&&unit.Definition.Rank==Rank.Mythic?1+.25f*Level(EffectBuffKind.MythicMight):1);
         public float ManaMultiplier(Unit unit)=>unit&&unit.Team==UnitTeam.Ally?1+.2f*Level(EffectBuffKind.ManaFlow):1;
         public string Describe(EffectBuffKind kind)=>EffectBuffScaling.Describe(kind,Level(kind))+(kind==EffectBuffKind.SoulHarvest?$"\nActive: +{harvest.ActivePercent:0}% HP / ATK · Next wave: +{harvest.PendingPercent:0}%":"");

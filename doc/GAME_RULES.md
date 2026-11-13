@@ -47,3 +47,9 @@ Cập nhật: 2026-11-03. Thay các bảng cân bằng/handoff cũ; xác nhận 
 ## Test đang bật — không được nhầm là luật release
 - Chapter 1-2 có starter recipe/item fixture riêng; giữ nguyên trừ khi user yêu cầu bỏ.
 - Gỡ/cô lập các test hook là task release riêng, không âm thầm bỏ trong lúc UI QA.
+
+## Chapter 2 · Zombie (user chốt 2026-11-13)
+- Màn toàn cục 1..6: 1-1..1-3 rồi 2-1..2-3. Chọn chương bằng mũi tên ở Select Chapter; qua 1-3 mở 2-1.
+- Địch: 6 zombie thay 6 slime cùng vai trò (Walker, Spitter tầm xa, Brute, Bone Archer tầm xa, Gravedigger elite, Zombie King boss). Chỉ số gốc ×1.5.
+- Số wave 2-1/2-2/2-3 = 5/10/20. Luật từng màn theo màn tương ứng Chapter 1 (2-2 như 1-2 nhân đôi địch; 2-3 như 1-3: 8 địch, boss mỗi 5 wave, tắt buff và ghép Mythic). Quà khởi đầu/kit Mythic của 1-2 KHÔNG lặp ở 2-2.
+- Thưởng vàng/chìa/gem Chapter 2 = ×1.5 màn tương ứng Chapter 1.

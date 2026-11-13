@@ -15,6 +15,7 @@ namespace Project.Battle
             EffectBuffKind.WaveDividend=>$"After victory: gain {3*level} coins × wave number.",
             EffectBuffKind.MythicMight=>$"Mythics gain {25*level}% ATK.",
             EffectBuffKind.SoulHarvest=>$"Each enemy defeated grants +{level}% ATK and HP from next wave. Unlimited stacks.",
+            EffectBuffKind.HurryOrStronger=>$"Win a wave within 30s (boss 60s): +{50*level} coins. Otherwise at the mark: +{5*level}% HP/ATK and +{level}% crit, stacking for the run.",
             _=>""
         };
     }

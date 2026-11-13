@@ -206,6 +206,7 @@ namespace Project.Battle
             get { var definition=self?self.Definition:null;return !definition?0:definition.IsRanged?definition.AttackRange:Mathf.Min(definition.AttackRange,.55f); }
         }
         public float CriticalChance => Mathf.Clamp01(RunBuffs.Crit(self.Team) +
+            (EffectBuffSystem.Current != null ? EffectBuffSystem.Current.CritBonus(self) : 0f) +
             UnitUpgrades.Milestones(self.Definition, self.Team).Crit);
 
         float AttackSpeedMultiplier =>

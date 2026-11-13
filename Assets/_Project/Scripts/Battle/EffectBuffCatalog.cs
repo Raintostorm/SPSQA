@@ -3,7 +3,7 @@ using System.Linq;
 using Project.Data;
 namespace Project.Battle
 {
-    public enum EffectBuffKind { BloodTile,GoldTile,DoubleStrike,Bodyguard,FrostTouch,GrandAscension,Reinforcements,WeaponSupplies,WarChest,SecondWind,EmberTouch,ManaFlow,WaveDividend,MythicMight,SoulHarvest }
+    public enum EffectBuffKind { BloodTile,GoldTile,DoubleStrike,Bodyguard,FrostTouch,GrandAscension,Reinforcements,WeaponSupplies,WarChest,SecondWind,EmberTouch,ManaFlow,WaveDividend,MythicMight,SoulHarvest,HurryOrStronger }
     public sealed class EffectBuffDefinition
     {
         public readonly EffectBuffKind Kind;public readonly Rank Rank;public readonly string Name,Description,Scope;
@@ -26,7 +26,8 @@ namespace Project.Battle
             new(EffectBuffKind.ManaFlow,Rank.Legendary,"Mana Flow","Receive 20% more mana from all sources.","MANA USERS"),
             new(EffectBuffKind.WaveDividend,Rank.Legendary,"Wave Dividend","After victory: gain 3 coins × wave number.","BATTLE WALLET"),
             new(EffectBuffKind.MythicMight,Rank.Legendary,"Mythic Might","Mythics gain 25% ATK.","MYTHICS"),
-            new(EffectBuffKind.SoulHarvest,Rank.Legendary,"Soul Harvest","Each enemy defeated grants +1% ATK and HP from the next wave. Unlimited stacks.","ALL ALLIES")
+            new(EffectBuffKind.SoulHarvest,Rank.Legendary,"Soul Harvest","Each enemy defeated grants +1% ATK and HP from the next wave. Unlimited stacks.","ALL ALLIES"),
+            new(EffectBuffKind.HurryOrStronger,Rank.Legendary,"Hurry or Stronger","Win a wave within 30s: +50 coins. Still fighting at 30s: allies gain +5% HP/ATK and +1% crit for the run.","ALL ALLIES · BATTLE WALLET")
         };
         public static bool Persistent(EffectBuffKind kind)=>(int)kind<5||(int)kind>=10;
         public static EffectBuffDefinition[] Draw(Rank rank,Random random,Func<EffectBuffKind,bool> allowed)

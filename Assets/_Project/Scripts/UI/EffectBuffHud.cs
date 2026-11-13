@@ -7,7 +7,7 @@ namespace Project.UI
     public sealed class EffectBuffHud:MonoBehaviour
     {
         EffectBuffSystem effects;GameObject root,detailPanel,overflowPanel,dismiss;RectTransform page;
-        readonly Text[] overflowLevels=new Text[6];readonly Image[] overflowIcons=new Image[6];readonly RectTransform[] overflowSlots=new RectTransform[6];
+        readonly Text[] overflowLevels=new Text[9];readonly Image[] overflowIcons=new Image[9];readonly RectTransform[] overflowSlots=new RectTransform[9];
         Text overflowCount;bool expanded;bool warnedMissingSlot;
 #if UNITY_EDITOR
         EffectBuffKind[] preview;
@@ -45,7 +45,7 @@ namespace Project.UI
             overflowCount=Label(slots[4],0,-24,120,80,54);
             var drop=Rect(page,"MoreBuffs",150,-580,440,168);overflowPanel=drop.gameObject;
             var dropImage=drop.gameObject.AddComponent<Image>();BattleUiSkin.Skin(dropImage,BattleUiSkin.Navy);
-            for(int i=0;i<6;i++)
+            for(int i=0;i<9;i++)
             {
                 int index=i+4;var r=Rect(drop,"ExtraBuff",(i%3-1)*140,-20-(i/3)*144,128,128);overflowSlots[i]=r;
                 var frame=r.gameObject.AddComponent<Image>();BattleUiSkin.Skin(frame,BattleUiSkin.Navy);
@@ -80,10 +80,10 @@ namespace Project.UI
             overflowPanel.SetActive(expanded);dismiss.SetActive(expanded||inspected.HasValue);
             int count=Mathf.Max(0,buffs.Length-4);
             int columns=Mathf.Min(3,Mathf.Max(1,count));float width=columns*140+20;
-            var rect=(RectTransform)overflowPanel.transform;rect.sizeDelta=new Vector2(width,count>3?312:168);
+            var rect=(RectTransform)overflowPanel.transform;rect.sizeDelta=new Vector2(width,count>6?456:count>3?312:168);
             // Align the dropdown's right edge under the +N tile.
             rect.anchoredPosition=new Vector2(360-width*.5f,-580);
-            for(int i=0;i<6;i++)
+            for(int i=0;i<9;i++)
             {
                 overflowSlots[i].gameObject.SetActive(i<count);
                 overflowSlots[i].anchoredPosition=new Vector2((i%columns-(columns-1)*.5f)*140,-20-(i/columns)*144);

@@ -4,11 +4,12 @@ namespace Project.UI
 {
     public static class EffectBuffArt
     {
-        static Texture2D atlas;static readonly Sprite[] icons=new Sprite[15];
+        static Texture2D atlas;static readonly Sprite[] icons=new Sprite[16];
         public static Sprite Get(EffectBuffKind kind)
         {
             int i=(int)kind;
             if(icons[i])return icons[i];
+            if(kind==EffectBuffKind.HurryOrStronger)return icons[i]=Resources.Load<Sprite>("EffectBuffs/hurry");
             if(i>=10){var names=new[]{"ember","mana-flow","wave-income","mythic-might","soul-harvest"};var data=Resources.Load<TextAsset>("EffectBuffs/"+names[i-10]);if(!data)return null;var texture=new Texture2D(2,2);texture.LoadImage(data.bytes);icons[i]=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),Vector2.one*.5f,100);return icons[i];}
             if(kind==EffectBuffKind.BloodTile||kind==EffectBuffKind.GoldTile)
             {

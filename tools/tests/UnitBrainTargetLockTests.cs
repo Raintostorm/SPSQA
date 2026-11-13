@@ -90,4 +90,5 @@ namespace Project.Battle
 
 namespace Project.Battle { public static class RangedShotStyle { public static UnityEngine.Vector3 Origin(Unit unit,UnityEngine.Transform anchor)=>anchor!=null?anchor.position:unit.HitPoint; } }
 
+namespace Project.Battle { public sealed class EffectBuffSystem { public static EffectBuffSystem Current; public float CritBonus(Unit u)=>0; } }
 namespace Project.Battle { public static class MeleeAttackEffect { public static void Play(Unit unit,bool empowered){} } }

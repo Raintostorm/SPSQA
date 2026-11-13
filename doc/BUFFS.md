@@ -3,7 +3,7 @@ Cập nhật: 2026-11-03. Nguồn: EffectBuffCatalog/System/Scaling/Ground/Unit 
 
 ## Chọn / level / HUD
 - Chọn 1 trong 3 khác loại, cùng độ hiếm của kết quả roll. Epic tím, Legendary vàng.
-- Có 6 Epic / 9 Legendary; 10 loại duy trì có level. Chọn lại loại duy trì tăng level; thưởng tức thời không tạo icon duy trì giả.
+- Có 6 Epic / 10 Legendary; 11 loại duy trì có level. Chọn lại loại duy trì tăng level; thưởng tức thời không tạo icon duy trì giả.
 - HUD: tối đa 5 ô. Nếu >5 loại: 4 icon + “+N”, N = tổng loại−4. Bấm mở phần còn lại; tăng level không tăng số loại.
 - Scope box dưới card chỉ hiện khi có Mythic liên quan. Hiện đang giới hạn 3 nhóm; UI-002 sẽ xử lý overflow.
 - Reset ván xóa buff, pending reward, growth, trạng thái chiến đấu. Không lưu buff ván vào meta save.
@@ -31,6 +31,7 @@ Cập nhật: 2026-11-03. Nguồn: EffectBuffCatalog/System/Scaling/Ground/Unit 
 | Mana Flow | +20% mana nhận mỗi level; vẫn tôn trọng khóa hồi mana |
 | Wave Dividend | Thắng wave: 3 × số wave vừa thắng × level buff coin; Lv.1 wave 5 = 15 |
 | Mythic Might | Mythic +25% ATK mỗi level |
+| Hurry or Stronger | (user chốt 2026-11-13) Đếm giờ trong game lúc Fighting; mốc 30s, wave có boss sống 60s. Thắng trước mốc: +50 coin × level. Chạm mốc khi chưa thắng: +5% HP/ATK và +1% crit × level, cộng dồn cả ván, quân chớp sáng + chữ "+N% STRONGER". Mỗi wave chỉ nhận một trong hai; thua trước mốc không nhận gì. HUD hiện đồng hồ cạnh chữ Wave |
 | Soul Harvest | Mỗi enemy bị hạ: tích +1 điểm % ATK/HP toàn ally × level, chỉ áp dụng từ wave sau; cộng dồn không cap trong ván |
 
 Soul Harvest tích pending theo mạng chết, khi vào Prep kế tiếp chuyển sang active; tooltip hiện active và pending. Pending nhận trước khi có buff không được tính ngược.
