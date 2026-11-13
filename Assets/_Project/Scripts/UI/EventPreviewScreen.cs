@@ -370,6 +370,33 @@ namespace Project.UI
         }
 
         // Icon nhan thuong dung chung (Glyphs/claim-reward), dat sat mep trai nut.
+        // 3 trang thai nhiem vu, mau tuoi va KHAC NHAU (truoc day In progress va Claimed cung xam):
+        // Ready = xanh la + icon ruong; In progress = xanh duong sang; Claimed = nen toi + dau tick, ca the mo di.
+        // Khong tat interactable (tat thi DimWhenDisabled lai to xam ca hai); nut chua san sang chi khong lam gi.
+        static void QuestState(Image card, Button button, bool ready, bool claimed)
+        {
+            var face = button.targetGraphic as Image;
+            if (face) BattleUiSkin.Skin(face, ready ? BattleUiSkin.Green : claimed ? BattleUiSkin.Navy : BattleUiSkin.Blue);
+            var label = button.GetComponentInChildren<Text>();
+            if (label) label.color = claimed ? new Color(1f, .86f, .35f) : Color.white;
+            if (ready) { ClaimIcon(button, 74); button.gameObject.AddComponent<QuestReadyPulse>(); }
+            if (claimed)
+            {
+                var tick = new GameObject("ClaimedTick", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                tick.transform.SetParent(button.transform, false);
+                tick.sprite = Resources.Load<Sprite>("Badges/check"); tick.preserveAspect = true; tick.raycastTarget = false;
+                var r = tick.rectTransform; r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, .5f);
+                r.anchoredPosition = new Vector2(14, 0); r.sizeDelta = Vector2.one * 60;
+                var group = card.GetComponent<CanvasGroup>() ?? card.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = .62f;
+            }
+        }
+
+        sealed class QuestReadyPulse : MonoBehaviour
+        {
+            void Update() { float s = 1f + .04f * Mathf.Sin(Time.unscaledTime * 6f); transform.localScale = new Vector3(s, s, 1); }
+        }
+
         static void ClaimIcon(Button button, float size)
         {
             var icon = new GameObject("ClaimIcon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -623,11 +650,11 @@ namespace Project.UI
                 var button = Action(card.transform, claimText,
                     340, 45, 272, 101, () =>
                     {
+                        if (!ready) return;
                         if (!ClaimQuestReward(tab, periodKey, index, false, default)) { DrawQuest(); return; }
                         DrawQuest(index);
                     }, true);
-                if (ready) ClaimIcon(button, 74);
-                button.interactable = ready;
+                QuestState(card, button, ready, claimed);
                 Label(card.transform, "+20 Quest Points", -275, -19, 405, 55, 34, Gold);
                 SetMeter(Meter(card.transform, 0, -63, 880, Green), (float)progress / task.Target);
                 Label(card.transform, $"{progress} / {task.Target}", 0, -98, 880, 38, 30);
