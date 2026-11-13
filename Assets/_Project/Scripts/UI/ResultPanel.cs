@@ -113,7 +113,7 @@ namespace Project.UI
             rewardCards.Clear();
             var ribbon=Art(content,"ResultBanner",win?0:1,25,new Vector2(1040,315));
             Label(ribbon,win?"VICTORY!":"DEFEAT",new Vector2(.5f,.5f),new Vector2(0,25),new Vector2(900,180),110,Color.white);
-            Label(content,$"Chapter 1-{GameProgress.CurrentLevel}",new Vector2(.5f,1),new Vector2(0,-365),new Vector2(1000,80),48,Color.white);
+            Label(content,$"Chapter {Data.GameBalance.LevelName(GameProgress.CurrentLevel)}",new Vector2(.5f,1),new Vector2(0,-365),new Vector2(1000,80),48,Color.white);
             Art(content,"ResultIllustration",win?2:3,460,new Vector2(990,600));
             var stats=Rect("BattleSummary",content,new Vector2(.5f,1),new Vector2(0,-1090),new Vector2(1000,220));BattleUiSkin.Skin(stats.gameObject.AddComponent<Image>(),BattleUiSkin.Navy);
             int total=flow?Mathf.Max(1,flow.TotalWaves):Mathf.Max(1,balance?balance.WavesForLevel(GameProgress.CurrentLevel):Data.GameBalance.DefaultWavesForLevel(GameProgress.CurrentLevel));
@@ -135,7 +135,7 @@ namespace Project.UI
             Reward(content,"Clover",flow?flow.RunClover:0,-169,eventY,"EventPreview/lucky");
             Reward(content,"Bone Coin",flow?flow.RunBoneCoins:0,169,eventY,"EventPreview/bone");
             int level=GameProgress.CurrentLevel;
-            bool hasNext=win&&level<(balance?balance.LevelCount:3);
+            bool hasNext=win&&level<Data.GameBalance.TotalLevels;
             Action(content,hasNext?"NEXT":"RETRY",hasNext?"next":"replay",.125f,false,()=>{Time.timeScale=1;SceneRoutes.PlayLevel(hasNext?level+1:level);});
             Action(content,"HOME","home",.035f,true,()=>{Time.timeScale=1;SceneRoutes.GoHome();});
             Canvas.ForceUpdateCanvases();

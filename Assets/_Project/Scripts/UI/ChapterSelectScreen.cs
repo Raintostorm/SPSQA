@@ -22,6 +22,12 @@ namespace Project.UI
         Button enter;
         int selected;
         GameObject notice;
+        // Chuong dang xem (1..ChapterCount). Hang i cua chuong c = man toan cuc (c-1)*3+i+1.
+        int chapter=1;
+        Text badgeText,titleText;Image banner;Button prevChapter,nextChapter;
+        readonly Text[] rowNames=new Text[3],rowWaves=new Text[3];
+        static readonly string[] ChapterTitles={"Verdant Frontier","Haunted Hollow"};
+        int LevelAt(int row)=>(chapter-1)*GameBalance.StagesPerChapter+row+1;
         public static ChapterSelectScreen Build(Transform parent,GameBalance balance,Action<int> confirm,Action cancel)
         {
             var go=new GameObject("ChooseLevelScreen",typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
@@ -60,18 +66,23 @@ namespace Project.UI
             ScreenChrome.Back(content,new Vector2(-460,1065),()=>cancel());
             var frame=Panel("BannerFrame",content,new Vector2(0,690),new Vector2(1000,560),new Color(.025f,.035f,.06f));
             Art(frame,"ChapterSelect/banner",Vector2.zero,new Vector2(980,540));
-            var info=Button(content,"i",new Vector2(460,1065),new Vector2(90,90),()=>ShowNotice("Chapter 1","Choose a stage, then Confirm to return Home.\nBattle starts the selected stage."));
+            banner=frame.GetChild(frame.childCount-1).GetComponent<Image>();
+            // Mui ten doi chuong hai ben banner (icon, khong chu).
+            prevChapter=Button(content,"",new Vector2(-445,690),new Vector2(110,110),()=>ShowChapter(chapter-1));
+            nextChapter=Button(content,"",new Vector2(445,690),new Vector2(110,110),()=>ShowChapter(chapter+1));
+            BattleUiSkin.Icon(prevChapter,"Glyphs/back",true);BattleUiSkin.Icon(nextChapter,"Glyphs/next",true);
+            var info=Button(content,"i",new Vector2(460,1065),new Vector2(90,90),()=>ShowNotice($"Chapter {chapter}","Choose a stage, then Confirm to return Home.\nBattle starts the selected stage."));
             BattleUiSkin.Skin(info.GetComponent<Image>(),BattleUiSkin.Info);
             var badge=Panel("ChapterBadge",content,new Vector2(0,340),new Vector2(280,75),Color.white);BattleUiSkin.Skin(badge.GetComponent<Image>(),BattleUiSkin.Green);
-            Label(badge,"CHAPTER 1",Vector2.zero,new Vector2(260,70),38);
-            Label(content,"Verdant Frontier",new Vector2(0,240),new Vector2(1000,110),68);
+            badgeText=Label(badge,"CHAPTER 1",Vector2.zero,new Vector2(260,70),38);
+            titleText=Label(content,"Verdant Frontier",new Vector2(0,240),new Vector2(1000,110),68);
             for(int i=0;i<3;i++)
             {
-                int level=i+1;
-                rows[i]=Button(content,"",new Vector2(0,75-i*190),new Vector2(980,175),()=>Select(level));
+                int row=i;
+                rows[i]=Button(content,"",new Vector2(0,75-i*190),new Vector2(980,175),()=>Select(LevelAt(row)));
                 var label=rows[i].GetComponentInChildren<Text>();label.gameObject.SetActive(false);
-                var left=Label(rows[i].transform,$"1-{level}",new Vector2(-300,30),new Vector2(300,80),62);left.alignment=TextAnchor.MiddleLeft;
-                var waves=Label(rows[i].transform,$"{Waves(level)} Waves",new Vector2(-300,-43),new Vector2(300,65),38);waves.alignment=TextAnchor.MiddleLeft;
+                var left=rowNames[i]=Label(rows[i].transform,"",new Vector2(-300,30),new Vector2(300,80),62);left.alignment=TextAnchor.MiddleLeft;
+                var waves=rowWaves[i]=Label(rows[i].transform,"",new Vector2(-300,-43),new Vector2(300,65),38);waves.alignment=TextAnchor.MiddleLeft;
                 status[i]=Label(rows[i].transform,"",new Vector2(300,0),new Vector2(300,90),34);
                 // Dau tick nam ben trai chu trang thai, khong de len chu.
                 var tick=Rect("Cleared",rows[i].transform,new Vector2(130,0),new Vector2(64,64));
@@ -104,17 +115,30 @@ namespace Project.UI
             ScreenChrome.Action(enter,ScreenChrome.Role.Primary);
         }
         int Waves(int level)=>balance?balance.WavesForLevel(level):Data.GameBalance.DefaultWavesForLevel(level);
-        public void Refresh(int level){selected=Mathf.Clamp(level,1,Mathf.Min(3,GameProgress.Unlocked));Draw();}
+        public void Refresh(int level){selected=Mathf.Clamp(level,1,Mathf.Min(GameBalance.TotalLevels,GameProgress.Unlocked));chapter=GameBalance.ChapterOf(selected);Draw();}
+        void ShowChapter(int c)
+        {
+            c=Mathf.Clamp(c,1,GameBalance.ChapterCount);if(c==chapter)return;chapter=c;
+            // Chon man mo cao nhat trong chuong vua chuyen toi, neu co.
+            int best=0;for(int i=0;i<3;i++)if(LevelAt(i)<=GameProgress.Unlocked)best=LevelAt(i);
+            if(best>0)selected=best;
+            Draw();
+        }
         void Select(int level){if(level>GameProgress.Unlocked)return;selected=level;Draw();}
         void Draw()
         {
+            badgeText.text=$"CHAPTER {chapter}";titleText.text=ChapterTitles[Mathf.Clamp(chapter-1,0,ChapterTitles.Length-1)];
+            var art=Resources.Load<Sprite>(chapter==1?"ChapterSelect/banner":$"ChapterSelect/banner-ch{chapter}");if(banner&&art)banner.sprite=art;
+            prevChapter.interactable=chapter>1;nextChapter.interactable=chapter<GameBalance.ChapterCount;
             for(int i=0;i<3;i++)
             {
-                bool open=i+1<=GameProgress.Unlocked,chosen=i+1==selected;
+                int level=LevelAt(i);
+                rowNames[i].text=GameBalance.LevelName(level);rowWaves[i].text=$"{Waves(level)} Waves";
+                bool open=level<=GameProgress.Unlocked,chosen=level==selected;
                 rows[i].interactable=open;
                 BattleUiSkin.Skin(rows[i].GetComponent<Image>(),chosen?BattleUiSkin.Blue:BattleUiSkin.Navy);
                 rows[i].GetComponent<Image>().color=chosen?Color.white:new Color(.8f,.77f,.95f);
-                bool done=SaveSystem.Current.HighestLevelUnlocked>i+1;
+                bool done=SaveSystem.Current.HighestLevelUnlocked>level;
                 status[i].text=!open?"Locked":chosen?"Selected":done?"Completed":"";
                 // Hien ca khi dang chon: man da qua van la da qua, khong vi chon ma mat dau.
                 if(cleared[i])cleared[i].enabled=open&&done;

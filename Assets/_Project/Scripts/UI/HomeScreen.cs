@@ -238,7 +238,7 @@ namespace Project.UI
 
         void Refresh()
         {
-            if (chapterLabel != null) chapterLabel.text = $"Chapter 1-{selectedLevel}";
+            if (chapterLabel != null) chapterLabel.text = $"Chapter {Data.GameBalance.LevelName(selectedLevel)}";
             if(waveCount){waveCount.text=$"{(balance?balance.WavesForLevel(selectedLevel):Data.GameBalance.DefaultWavesForLevel(selectedLevel))}";waveCount.gameObject.SetActive(!selecting);}
             if(waveHeading)waveHeading.gameObject.SetActive(!selecting);
             if(chapterBadge)chapterBadge.gameObject.SetActive(!selecting);

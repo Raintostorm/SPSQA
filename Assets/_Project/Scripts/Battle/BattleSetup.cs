@@ -110,7 +110,7 @@ namespace Project.Battle
         /// </summary>
         void SpawnEnemies(int wave)
         {
-            var multiplier = Project.Meta.GameProgress.CurrentLevel == 2 ? 2 : 1;
+            var multiplier = GameBalance.StageOf(Project.Meta.GameProgress.CurrentLevel) == 2 ? 2 : 1;
             if (enemies == null || enemies.Length == 0) return;
             if (ChapterThree)
             {
@@ -206,7 +206,7 @@ namespace Project.Battle
             {
                 var templates = new UnitDefinition[enemies.Length];
                 for(int i=0;i<enemies.Length;i++)templates[i]=enemies[i].definition;
-                slimeRoster = new ChapterOneSlimes(templates);
+                slimeRoster = new ChapterOneSlimes(templates, GameBalance.ChapterOf(Project.Meta.GameProgress.CurrentLevel));
             }
             SpawnSide(allies,  allyBoard,  UnitTeam.Ally);
             SpawnEnemies(1);

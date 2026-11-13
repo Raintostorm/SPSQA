@@ -26,7 +26,7 @@ class UiContractsTests{
   AnimatedCounter.Wallet(t,120,"test-wallet");for(int i=0;i<4;i++)Tick(t);Check(t.color.g==1&&t.color.r<.3,"increase is green");for(int i=0;i<20;i++)Tick(t);Check(t.color.r==1,"restores normal after hold");
   AnimatedCounter.Wallet(t,50,"test-wallet");Tick(t);Check(t.color.r==1&&t.text==50.ToString("N0"),"decrease immediately normal");
   var reopened=Label();AnimatedCounter.Wallet(reopened,80,"test-wallet");for(int i=0;i<4;i++)Tick(reopened);Check(reopened.color.r<.3,"new screen remembers prior wallet");
-  var b=new GameBalance();for(int level=1;level<=5;level++)Check(b.WavesForLevel(level)==(level==2?10:level==3?20:3),"chapter waves "+level);b.WavesPerLevel=7;Check(b.WavesForLevel(1)==7&&b.WavesForLevel(2)==10&&b.WavesForLevel(3)==20,"serialized default applies to 1-1, explicit chapters stay fixed");
+  var b=new GameBalance();var expected=new[]{3,10,20,5,10,20};for(int level=1;level<=6;level++)Check(b.WavesForLevel(level)==expected[level-1],"chapter waves "+level);b.WavesPerLevel=7;Check(b.WavesForLevel(1)==7&&b.WavesForLevel(2)==10&&b.WavesForLevel(3)==20,"serialized default applies to 1-1, explicit chapters stay fixed");
   foreach(int pity in new[]{1,80,int.MaxValue})foreach(int since in new[]{0,1,79,80,81,int.MaxValue})Check(PityExpression.Remaining(pity,since)>=1,"pity underflow");
   Check(PityExpression.Remaining(80,79)==1&&PityExpression.Remaining(80,80)==1&&PityExpression.Remaining(80,0)==80,"pity boundaries");
   Console.WriteLine("PASS: production wallet first/increase/decrease/reopen/restore; production waves1-5; source-bound pity boundaries.");

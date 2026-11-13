@@ -113,7 +113,15 @@ namespace Project.Data
         public const int ChapterThreeBossInterval = 5;
         public const int ChapterThreeBossMultiplier = 20;
 
-        public static bool IsChapterThree(int level) => level == 3;
+        // Man toan cuc 1..6: Chapter = (level-1)/3+1, man trong chapter = (level-1)%3+1.
+        // "ChapterThree" trong code cu nghia la MAN THU 3 cua chapter (1-3, 2-3), khong phai Chapter 3.
+        public const int StagesPerChapter = 3, ChapterCount = 2, TotalLevels = StagesPerChapter * ChapterCount;
+        public static int ChapterOf(int level) => (System.Math.Max(1, level) - 1) / StagesPerChapter + 1;
+        public static int StageOf(int level) => (System.Math.Max(1, level) - 1) % StagesPerChapter + 1;
+        public static string LevelName(int level) => $"{ChapterOf(level)}-{StageOf(level)}";
+        /// <summary>Chapter 2 (zombie): chi so dich va thuong x1.5 (user chot 2026-11-13).</summary>
+        public static float ChapterScale(int level) => ChapterOf(level) >= 2 ? 1.5f : 1f;
+        public static bool IsChapterThree(int level) => StageOf(level) == 3;
         public static bool IsChapterThreeBossWave(int wave) => wave >= ChapterThreeBossInterval
             && wave <= DefaultWavesForLevel(3) && wave % ChapterThreeBossInterval == 0;
         public static int ChapterThreeRegularEnemies(int wave) =>
@@ -121,17 +129,17 @@ namespace Project.Data
         public static int ChapterThreeHpBonus(int wave) => System.Math.Max(0, wave - 1) * 50;
         public static int ChapterThreeAttackBonus(int wave) => System.Math.Max(0, wave - 1) * 10;
 
-        public static int DefaultWavesForLevel(int level, int defaultWaves = 3) => level switch
+        public static int DefaultWavesForLevel(int level, int defaultWaves = 3) => StageOf(level) switch
         {
             2 => 10,
             3 => 20,
-            _ => defaultWaves
+            _ => ChapterOf(level) >= 2 ? 5 : defaultWaves
         };
         public int WavesForLevel(int level) => DefaultWavesForLevel(level, WavesPerLevel);
-        public int GoldForLevel(int level, bool firstClear) => level == 2 ? 5000 :
-            (firstClear ? GoldPerLevelClear : GoldPerLevelReplay);
-        public int KeysForLevel(int level, bool firstClear) => level == 2 ? 30 :
-            (firstClear ? KeysPerLevelClear : KeysPerLevelReplay);
+        public int GoldForLevel(int level, bool firstClear) => (int)(ChapterScale(level) * (StageOf(level) == 2 ? 5000 :
+            (firstClear ? GoldPerLevelClear : GoldPerLevelReplay)));
+        public int KeysForLevel(int level, bool firstClear) => (int)(ChapterScale(level) * (StageOf(level) == 2 ? 30 :
+            (firstClear ? KeysPerLevelClear : KeysPerLevelReplay)));
 
         [Header("Grid")]
         public int GridRows = 4;

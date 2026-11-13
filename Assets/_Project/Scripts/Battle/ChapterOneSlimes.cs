@@ -17,23 +17,44 @@ namespace Project.Battle
         public bool Ready { get; private set; }
         public UnitDefinition[] Entries => new[]{common[0],common[2],common[1],common[3],elite,boss};
 
-        public ChapterOneSlimes(UnitDefinition[] templates)
+        // Chapter 2 dung CUNG cau truc 6 dich (4 thuong + elite + boss) nhung la zombie.
+        // Zombie: moi con 1 sheet 4x4 + 1 sheet danh 6 khung (_bite), ke ca con tam xa.
+        readonly bool zombies;
+        string Folder => zombies ? "ChapterTwoZombies/" : "ChapterOneSlimes/";
+
+        public ChapterOneSlimes(UnitDefinition[] templates, int chapter = 1)
         {
+            zombies = chapter >= 2;
             var ranged = templates.FirstOrDefault(d => d && d.IsRanged);
             var melee = templates.Where(d => d && !d.IsRanged).ToArray();
             if (!ranged || melee.Length == 0) return;
             try
             {
-                common[0] = Build("amber", "Amber Slime", melee[0]);
-                common[1] = Build("green", "Green Slime", ranged);
-                common[2] = Build("stone", "Stone Slime", melee[melee.Length-1]);
-                common[3] = Build("violet", "Violet Slime", ranged);
-                elite = Build("elite", "Bramble Slime", melee[0]);
-                boss = Build("boss", "Slime Overlord", melee[melee.Length-1]);
+                if (zombies)
+                {
+                    common[0] = Build("walker", "Walker", melee[0]);
+                    common[1] = Build("spitter", "Spitter", ranged);
+                    common[2] = Build("brute", "Brute", melee[melee.Length-1]);
+                    common[3] = Build("bonearcher", "Bone Archer", ranged);
+                    elite = Build("elite", "Gravedigger", melee[0]);
+                    boss = Build("boss", "Zombie King", melee[melee.Length-1]);
+                }
+                else
+                {
+                    common[0] = Build("amber", "Amber Slime", melee[0]);
+                    common[1] = Build("green", "Green Slime", ranged);
+                    common[2] = Build("stone", "Stone Slime", melee[melee.Length-1]);
+                    common[3] = Build("violet", "Violet Slime", ranged);
+                    elite = Build("elite", "Bramble Slime", melee[0]);
+                    boss = Build("boss", "Slime Overlord", melee[melee.Length-1]);
+                }
                 elite.EnemyTier = UnitDefinition.EnemyClass.Elite;
                 boss.EnemyTier = UnitDefinition.EnemyClass.Boss;
                 elite.BaseHp *= 1.75f; elite.BaseAttack *= 1.2f; elite.Scale *= 1.15f;
                 boss.BaseHp *= 4f; boss.BaseAttack *= 1.5f; boss.Scale *= 1.5f;
+                if (zombies)
+                    foreach (var d in new[]{common[0],common[1],common[2],common[3],elite,boss})
+                    { d.BaseHp *= Data.GameBalance.ChapterScale(4); d.BaseAttack *= Data.GameBalance.ChapterScale(4); }
                 Ready = true;
             }
             catch (Exception ex) { Debug.LogWarning("[ChapterOneSlimes] Keeping original enemies: " + ex.Message); }
@@ -50,17 +71,17 @@ namespace Project.Battle
         UnitDefinition Build(string id, string display, UnitDefinition template)
         {
             var def = UnityEngine.Object.Instantiate(template); owned.Add(def);
-            def.name = def.UnitId = "enemy_slime_" + id; def.DisplayName = display;
+            def.name = def.UnitId = (zombies ? "enemy_zombie_" : "enemy_slime_") + id; def.DisplayName = display;
             def.Race = Race.Monster; def.Rank = Rank.Common;
             var anim = ScriptableObject.CreateInstance<UnitAnimationSet>(); owned.Add(anim);
             anim.name = "Anim_" + def.UnitId; anim.BakedMotion = true; anim.SourceFacesLeft = true;
-            bool green = id == "green";
+            bool green = !zombies && id == "green";
             float pixelsPerUnit = 0;
             anim.Idle = Clip(id,"idle",green,ref pixelsPerUnit);
             anim.Walk = Clip(id,"walk",green,ref pixelsPerUnit);
             anim.Attack = Clip(id,"attack",green,ref pixelsPerUnit);
             anim.Dead = Clip(id,"dead",green,ref pixelsPerUnit);
-            anim.ImpactStep = id == "violet" ? 2 : 3;
+            anim.ImpactStep = !zombies && id == "violet" ? 2 : 3;
             if (id == "boss")
             {
                 anim.Skill = anim.Attack;
@@ -73,15 +94,15 @@ namespace Project.Battle
                 var sheet=Resources.Load<Texture2D>("ChapterOneSlimes/green_attack");
                 var glob=Sprite.Create(sheet,new Rect(45,175,125,90),Vector2.one*.5f,450,0,SpriteMeshType.FullRect);
                 owned.Add(glob);def.ProjectileSpriteOverride=glob;
-                def.ProjectileTint=id=="violet"?new Color(.7f,.35f,1f):Color.white;
+                def.ProjectileTint=id=="violet"?new Color(.7f,.35f,1f):id=="spitter"?new Color(.55f,1f,.35f):id=="bonearcher"?new Color(1f,.95f,.8f):Color.white;
             }
             return def;
         }
 
         UnitAnimationSet.Clip Clip(string id, string state, bool green, ref float ppu)
         {
-            bool bite = !green && id != "violet" && state == "attack";
-            string path = "ChapterOneSlimes/" + id + (green ? "_" + state : bite ? "_bite" : "");
+            bool bite = !green && (zombies || id != "violet") && state == "attack";
+            string path = Folder + id + (green ? "_" + state : bite ? "_bite" : "");
             var texture = Resources.Load<Texture2D>(path);
             if (!texture || !texture.isReadable) throw new InvalidOperationException(path + " missing or not readable");
             var data = Resources.Load<TextAsset>(path+"_layout");

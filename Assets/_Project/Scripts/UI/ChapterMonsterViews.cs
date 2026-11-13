@@ -8,13 +8,14 @@ namespace Project.UI
 {
     public sealed partial class ChapterSelectScreen
     {
-        ChapterOneSlimes monsterRoster;
+        ChapterOneSlimes monsterRoster;int monsterChapter;
         UnitDefinition[] Monsters()
         {
+            if(monsterRoster!=null&&monsterChapter!=chapter){monsterRoster.Dispose();monsterRoster=null;}
             if(monsterRoster==null)
             {
                 var source=Resources.Load<AllySummon>("ChapterSelect/EnemyTemplates");
-                if(source && source.Units!=null)monsterRoster=new ChapterOneSlimes(source.Units);
+                if(source && source.Units!=null){monsterRoster=new ChapterOneSlimes(source.Units,chapter);monsterChapter=chapter;}
             }
             return monsterRoster!=null&&monsterRoster.Ready?monsterRoster.Entries:new UnitDefinition[0];
         }

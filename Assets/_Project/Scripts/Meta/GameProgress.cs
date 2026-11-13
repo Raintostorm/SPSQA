@@ -31,7 +31,8 @@ namespace Project.Meta
         public static int Gold => SaveSystem.Current.Gold;
         public static int Keys => SaveSystem.Current.TreasureKeys;
         public static int Gems => SaveSystem.Current.Gems;
-        public static int GemsForLevel(int level) => level==1?80:level==2?250:0;
+        // Man 1..6: chuong 2 (level>=4) x1.5, cung luat GameBalance.ChapterScale (tinh tai cho de test luu khong phu thuoc GameBalance).
+        public static int GemsForLevel(int level) { int stage=(System.Math.Max(1,level)-1)%3+1; int gems=stage==1?80:stage==2?250:0; return level>=4?gems*3/2:gems; }
         public static void AddGems(int amount)
         {
             if(amount<=0)return;
